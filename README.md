@@ -7,6 +7,8 @@ velocity, temperature, pressure, stress and heat flux, and the force and the hea
 It takes meshes of blockMesh, snappyHexMesh or a converter (gmshToFoam, fluentMeshToFoam), with cells of any shape. Slow
 flow, flow driven by pressure or by moving walls, bodies in subsonic and supersonic streams, and normal shocks are solved by the same program.
 
+Results, an interactive view of the shocks and first steps are on the [web page of momentFoam](https://ehsan-roohi.github.io/Boltzmann-SI/momentFoam/).
+
 Version 0.1, December 2026, a first version. Developed by Ehsan Roohi, University of Massachusetts Amherst, with the AI assistant Claude.
 "What it does not do" below names the limits that were found. Beyond the reach of R13, at larger Knudsen numbers,
 [boltzmannFoam](https://github.com/Ehsan-Roohi/boltzmannFoam) solves the Boltzmann equation itself on the same kind of mesh.
