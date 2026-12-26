@@ -1,5 +1,6 @@
 FoamFile { version 2.0; format ascii; class dictionary; object momentProperties; }
 // Cylinder at Mach 2, Kn = 0.1, diffuse wall at the temperature of the stream.
+// momentFoamR26 needs thinner cells at the wall: with system/blockMeshDict of the tutorial cylinderMach1.8 it gets to this speed.
 // Units: diameter, pressure and temperature of the stream, R = 1. The viscosity is then mu/(rho sqrt(RT) L) = Kn/sqrt(pi/2)
 // with Kn = lambda/L and lambda = mu sqrt(pi R T/2)/p.
 

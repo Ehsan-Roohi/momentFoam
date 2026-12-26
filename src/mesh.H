@@ -1,5 +1,5 @@
 /*---------------------------------------------------------------------------*\
-  momentFoamR13: what the solver needs of a finite-volume mesh, free of OpenFOAM.
+  momentFoam: what the solver needs of a finite-volume mesh, free of OpenFOAM.
 
   Any polyhedral mesh. Interior faces (pairs of cyclic faces among them), faces on planes of symmetry, and boundary
   faces that carry their own thirteen unknowns (walls, free stream, pressure ports).

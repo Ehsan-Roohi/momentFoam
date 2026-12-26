@@ -1,5 +1,5 @@
 /*---------------------------------------------------------------------------*\
-  momentFoamR13: molecules that come back through a normal shock.
+  momentFoam: molecules that come back through a normal shock.
 
   In front of a strong shock the few molecules that run upstream carry most of the stress, the heat flux and the higher
   moments, and no expression in local gradients gives them. The kinetic-precursor closure of E. Roohi, Regularised moment

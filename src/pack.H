@@ -1,5 +1,5 @@
 /*---------------------------------------------------------------------------*\
-  momentFoamR13: eight numbers that go through the kernels together.
+  momentFoam: eight numbers that go through the kernels together.
 
   Pack stands in for the scalar type T of the kernels and of Residual<DIM, T>. Every
   lane carries its own state, so one evaluation of the residual gives the residuals

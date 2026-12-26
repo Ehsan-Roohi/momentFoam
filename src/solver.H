@@ -1,5 +1,5 @@
 /*---------------------------------------------------------------------------*\
-  momentFoamR13: pseudo-transient Newton-Krylov solution of the coupled equations.
+  Pseudo-transient Newton-Krylov solution of the coupled equations, for both sets of equations (M).
 
     (J + D/dtau) dx = -r,   D = d(densities of the balance laws)/dx (|u| + c)/h in the cells, 0 on the rows of the faces,
     dtau: a Courant number, raised by (|r_old|/|r_new|)^1.5 and at least by 1.2 after a full step; a step is accepted if |r|
@@ -45,6 +45,7 @@ struct Controls
 {
     double tol = 1e-9, krylovTol = 1e-3;
     int maxIter = 400, krylov = 0, lineSearch = 8;      // krylov 0: 30 for lu, 100 for ilu
+    double leastStep = 1e-5;                            // Courant number of the pseudo-time below which a solution is given up
     std::string linear = "auto";
     int threads = 1, fill = -1;                         // fill: levels of fill of the incomplete factorisation; -1: 2, above 15000 cells in three dimensions 1
     int coarseCells = -1;                               // cells in a group of the coarse correction; 0: none, -1: 50 above 15000 cells
@@ -53,15 +54,22 @@ struct Controls
     bool verbose = true;
 };
 
-template<int DIM> class Solver
+// M: the equations (Model at the end of residual.H and residual26.H)
+template<int DIM, class M = Model> class Solver
 {
 public:
-    enum { NV = Vars<DIM>::NV, NB2 = NV*NV };
+    typedef typename M::template Vars<DIM> Var;
+    typedef typename M::Problem Problem;
+    template<class T> using Res = typename M::template Residual<DIM, T>;
+    enum { NV = Var::NV, NB2 = NV*NV };
+    // cells and boundary faces up to which the direct factorisation is taken. Its memory goes with NV^2: wedges and flow in one
+    // dimension, for which it is needed, as long as it stays below about 6 GB; planar flow where it does not take too long
 #ifdef MF_USE_PARDISO
-    enum { DIRECT = 40000 };                            // cells and boundary faces up to which planar flow is solved directly
+    enum { MOST = 40000 };
 #else
-    enum { DIRECT = 6000 };
+    enum { MOST = 6000 };
 #endif
+    int directLimit() const { return m.thin ? std::min(int(MOST), 3000000/NB2) : MOST*81/NB2; }
     typedef float real;                                 // of the preconditioner
     const Mesh& m;
     Problem P;
@@ -78,7 +86,9 @@ public:
 #ifdef _OPENMP
         omp_set_num_threads(ctl.threads);
 #endif
-        setup(ctl.linear == "lu" || ctl.linear == "clu" || (ctl.linear == "auto" && m.thin && NE < DIRECT));
+        setup(ctl.linear == "lu" || ctl.linear == "clu" || (ctl.linear == "auto" && m.thin && NE < directLimit()));
+        if (m.thin && !direct && ctl.linear == "auto")
+            log("more than " + std::to_string(directLimit()) + " cells and faces: no direct factorisation. If this does not converge: \"preconditioner lu;\" and much memory");
     }
 
     // Preconditioner: a direct factorisation of the whole Jacobian where a slice of cells lies between two planes of symmetry (wedges,
@@ -95,7 +105,7 @@ public:
         fp.clear(); group.clear(); clu.reset(); lu.reset(); Sval.clear();
         buildPattern();
         colour();
-        resD.reset(new Residual<DIM, double>(m, P));
+        resD.reset(new Res<double>(m, P));
         char s[200];
         std::snprintf(s, sizeof s, "%d unknowns, %.1f blocks of %d x %d per row, %d colours, %s, %d threads", int(n), double(ci.size())/NE, int(NV), int(NV),
                       nCol, direct ? "direct factorisation" : "incomplete factorisation", ctl.threads);
@@ -105,12 +115,12 @@ public:
     // where the incomplete factorisation has not led to a solution: planar flow by a direct one
     bool switchToDirect()
     {
-        if (direct || ctl.linear != "auto" || DIM == 3 || NE >= DIRECT) return false;
+        if (direct || ctl.linear != "auto" || DIM == 3 || NE >= directLimit()) return false;
         setup(true);
         return true;
     }
 
-    const Residual<DIM, double>& last() const { return *resD; }
+    const Res<double>& last() const { return *resD; }
 
     bool residual(const std::vector<double>& X, std::vector<double>& R)
     {
@@ -185,10 +195,10 @@ public:
             {
                 size_t k = 0;
                 for (size_t i = 0; i < n; ++i) if (std::fabs(r[i]) > std::fabs(r[k])) k = i;
-                const int e = int(k/NV), v = int(k % NV), iT = Vars<DIM>::iT, iS = Vars<DIM>::iS;
+                const int e = int(k/NV), v = int(k % NV);
                 const Vec& x = e < m.N ? m.C[e] : m.bx[e - m.N];
                 char w[80];
-                std::snprintf(w, sizeof w, "  %s (%.3g %.3g %.3g)", e >= m.N ? "wall or port" : v == 0 ? "mass" : v < iT ? "momentum" : v == iT ? "energy" : v < iS ? "heat flux" : "stress", x[0], x[1], x[2]);
+                std::snprintf(w, sizeof w, "  %s (%.3g %.3g %.3g)", e >= m.N ? "wall or port" : M::template row<DIM>(v), x[0], x[1], x[2]);
                 std::snprintf(s, sizeof s, "  %3d  max|r| %.2e  dtau %.2e  %s %3d its %.0e  step %.3g  |r| %.2e -> %.2e%s", it, pk, dtau,
                               fresh ? "new" : "   ", its, rel, ok ? alpha : 0.0, rn, tn, w);
                 log(s);
@@ -198,7 +208,7 @@ public:
             {
                 dtau *= 0.25;
                 haveFactor = false;
-                if (dtau < 1e-5) { log("the pseudo-time step has become too small"); return false; }
+                if (dtau < ctl.leastStep) { log("the pseudo-time step has become too small"); return false; }
                 continue;
             }
             X.swap(Y);
@@ -307,8 +317,8 @@ private:
     std::vector<std::vector<int>> members;
     std::vector<int> part;                              // first row of every part
     std::vector<real> A, F;
-    std::unique_ptr<Residual<DIM, double>> resD;
-    std::vector<std::unique_ptr<Residual<DIM, Pack>>> resP;
+    std::unique_ptr<Res<double>> resD;
+    std::vector<std::unique_ptr<Res<Pack>>> resP;
     std::vector<std::vector<Pack>> Xp, Rp;
 
     void buildPattern()
@@ -368,7 +378,7 @@ private:
             x = {N + b, m.bown[b], m.bback[b]};
             if (low) continue;
             for (int k = m.tStart[b]; k < m.tStart[b + 1]; ++k) x.push_back(N + m.tIdx[k]);
-            const bool ex = Residual<DIM, double>::extrapolatesClosure(P.patch[m.bpatch[b]], m.bn[b]);
+            const bool ex = Res<double>::extrapolatesClosure(P.patch[m.bpatch[b]], m.bn[b]);
             if (ex || mag(m.be1[b]) > 0) x.insert(x.end(), S[m.bown[b]].begin(), S[m.bown[b]].end());
             if (ex || mag(m.be2[b]) > 0) x.insert(x.end(), S[m.bback[b]].begin(), S[m.bback[b]].end());
         }
@@ -426,7 +436,7 @@ private:
         nCol = int(members.size());
     }
 
-    bool evaluate(Residual<DIM, Pack>& res, const std::vector<Pack>& x, std::vector<Pack>& R) const
+    bool evaluate(Res<Pack>& res, const std::vector<Pack>& x, std::vector<Pack>& R) const
     {
         return !low ? res(x.data(), R.data()) : res.lowOrder(x.data(), R.data(), ctl.phi, ctl.phiRC);
     }
@@ -447,8 +457,8 @@ private:
 #ifdef _OPENMP
             tid = omp_get_thread_num();
 #endif
-            if (!resP[tid]) resP[tid].reset(new Residual<DIM, Pack>(m, P));
-            Residual<DIM, Pack>& res = *resP[tid];
+            if (!resP[tid]) resP[tid].reset(new Res<Pack>(m, P));
+            Res<Pack>& res = *resP[tid];
             res.P = P;
             res.P.pinLocal = true;                      // the preconditioner pins the density of one cell
             std::vector<Pack>&x = Xp[tid], &R = Rp[tid];
@@ -516,8 +526,8 @@ private:
         double top = 0;
         for (int e = 0; e < m.N; ++e)
         {
-            const State<double> s = Vars<DIM>::state(&X[size_t(e)*NV]);
-            itau[e] = (std::sqrt(s.u[0]*s.u[0] + s.u[1]*s.u[1] + s.u[2]*s.u[2]) + 2.13*std::sqrt(s.th))/std::sqrt(m.hc2[e]);
+            const auto s = Var::state(&X[size_t(e)*NV]);
+            itau[e] = (std::sqrt(s.u[0]*s.u[0] + s.u[1]*s.u[1] + s.u[2]*s.u[2]) + M::signal*std::sqrt(s.th))/std::sqrt(m.hc2[e]);
             top = std::max(top, itau[e]);
         }
         (void)top;
@@ -525,9 +535,9 @@ private:
     // block of cell e, added to B (row by row), or its product with v, added to o
     template<class R> void addTime(int e, const std::vector<double>& X, double ic, R* B) const
     {
-        const State<double> s = Vars<DIM>::state(&X[size_t(e)*NV]);
+        const auto s = Var::state(&X[size_t(e)*NV]);
         const double f = ic*itau[e];
-        const int iT = Vars<DIM>::iT;
+        const int iT = Var::iT;
         if (e != P.pinCell) B[0] += R(f);
         double k = 0;
         for (int i = 0; i < DIM; ++i)
@@ -543,9 +553,9 @@ private:
     }
     void timeProduct(int e, const std::vector<double>& X, double ic, const double* v, double* o) const
     {
-        const State<double> s = Vars<DIM>::state(&X[size_t(e)*NV]);
+        const auto s = Var::state(&X[size_t(e)*NV]);
         const double f = ic*itau[e];
-        const int iT = Vars<DIM>::iT;
+        const int iT = Var::iT;
         if (e != P.pinCell) o[0] += f*v[0];
         double k = 0, w = 0;
         for (int i = 0; i < DIM; ++i)
@@ -953,7 +963,7 @@ private:
         std::uniform_real_distribution<double> rnd(-1.0, 1.0);
         std::vector<double> Y(n);
         for (int e = 0; e < NE; ++e) for (int v = 0; v < NV; ++v)
-            Y[size_t(e)*NV + v] = v == 0 || v == Vars<DIM>::iT ? 1.0 + 0.1*rnd(gen) : 0.05*rnd(gen);
+            Y[size_t(e)*NV + v] = v == 0 || v == Var::iT ? 1.0 + 0.1*rnd(gen) : 0.05*rnd(gen);
         jacobian(Y, true);
         std::vector<int> outer(n + 1, 0), inner;
         Sval.clear();
@@ -962,7 +972,7 @@ private:
             double top = 0;
             for (int k = rp[i]; k < rp[i + 1]; ++k) for (int b = 0; b < NV; ++b) top = std::max(top, std::fabs(double(A[size_t(k)*NB2 + a*NV + b])));
             for (int k = rp[i]; k < rp[i + 1]; ++k) for (int b = 0; b < NV; ++b)
-                if (std::fabs(A[size_t(k)*NB2 + a*NV + b]) > 1e-8*top || (ci[k] == i && (a == b || (a <= Vars<DIM>::iT && b <= Vars<DIM>::iT))))
+                if (std::fabs(A[size_t(k)*NB2 + a*NV + b]) > 1e-8*top || (ci[k] == i && (a == b || (a <= Var::iT && b <= Var::iT))))
                 {
                     inner.push_back(ci[k]*NV + b);
                     Sval.push_back(size_t(k)*NB2 + a*NV + b);
@@ -990,8 +1000,8 @@ private:
             double B[NB2];
             for (int a = 0; a < NB2; ++a) B[a] = 0;
             addTime(ent[i], Xf, 1.0/dtau, B);
-            for (int a = 0; a <= Vars<DIM>::iT; ++a) for (int b = 0; b <= Vars<DIM>::iT; ++b) if (B[a*NV + b] != 0) S.coeffRef(i*NV + a, i*NV + b) += B[a*NV + b];
-            for (int a = Vars<DIM>::iT + 1; a < NV; ++a) S.coeffRef(i*NV + a, i*NV + a) += B[a*NV + a];
+            for (int a = 0; a <= Var::iT; ++a) for (int b = 0; b <= Var::iT; ++b) if (B[a*NV + b] != 0) S.coeffRef(i*NV + a, i*NV + b) += B[a*NV + b];
+            for (int a = Var::iT + 1; a < NV; ++a) S.coeffRef(i*NV + a, i*NV + a) += B[a*NV + a];
         }
         for (int pass = 0; pass < 2; ++pass)
         {

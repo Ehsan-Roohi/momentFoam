@@ -1,0 +1,12 @@
+FoamFile { version 2.0; format ascii; class dictionary; object momentProperties; }
+// Channel between two plates, driven by a weak body force, Kn = mu/(rho sqrt(RT) L) = 0.4, gas of the relaxation model of Shakhov:
+// compared with the solution of the linearised kinetic equation of this model (results/kinetic). Units: distance of the plates,
+// pressure and temperature of the gas, R = 1.
+
+gas { viscosity 0.4; collisions Shakhov; }
+meanDensity 1;
+acceleration (1e-5 0 0);
+closure R13-linear;                     // of the R13 equations
+// wallConditions Onsager;
+
+boundary { walls { type wall; T 1; } }

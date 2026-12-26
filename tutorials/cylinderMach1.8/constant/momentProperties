@@ -1,0 +1,16 @@
+FoamFile { version 2.0; format ascii; class dictionary; object momentProperties; }
+// Cylinder at Mach 1.8, Kn = 0.1, diffuse wall at the temperature of the stream: the R26 equations against DSMC.
+// R26 needs thin cells at the wall here: with a first cell of 0.7 % of the diameter, as in this mesh, Mach 2 is reached too (in two
+// minutes), with 3.9 % the run ends at Mach 1.86.
+// Units: diameter, pressure and temperature of the stream, R = 1. The viscosity is then mu/(rho sqrt(RT) L) = Kn/sqrt(pi/2)
+// with Kn = lambda/L and lambda = mu sqrt(pi R T/2)/p.
+
+gas { viscosity 0.0797885; }
+
+// A stream faster than sound sets by itself: closure R13-2003 in the gas and R13-linear at walls, a dissipation of third
+// order in the place of the flux of Rhie and Chow, and a start by stages of first-order dissipation (1 0.3 0.1 0).
+boundary
+{
+    cylinder { type wall; T 1; accommodation 1; }
+    stream   { type freeStream; p 1; T 1; U (2.323790008 0 0); }
+}

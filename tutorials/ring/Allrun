@@ -1,6 +1,8 @@
 #!/bin/sh
+# ./Allrun: the R13 equations; ./Allrun R26: the R26 equations
 cd "${0%/*}" || exit 1
 . $WM_PROJECT_DIR/bin/tools/RunFunctions
 runApplication blockMesh
-runApplication momentFoamR13
+runApplication momentFoam${1:-R13}
+[ ${1:-R13} = R13 ] || exit 0
 python3 ../../results/ring.py .      # error against the exact solution

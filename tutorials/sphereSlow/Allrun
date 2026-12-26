@@ -1,0 +1,7 @@
+#!/bin/sh
+# ./Allrun: the R26 equations; ./Allrun R13: the R13 equations
+cd "${0%/*}" || exit 1
+. $WM_PROJECT_DIR/bin/tools/RunFunctions
+runApplication blockMesh
+runApplication momentFoam${1:-R26}
+python3 ../../results/sphere.py .      # drag against experiments

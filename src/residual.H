@@ -1,5 +1,5 @@
 /*---------------------------------------------------------------------------*\
-  momentFoamR13: discrete steady R13 equations on a polyhedral mesh.
+  momentFoam: discrete steady R13 equations on a polyhedral mesh.
 
   Unknowns: NV = 13 (three dimensions) or 9 (planar) per cell and per boundary face. The closure fields R, m and Delta
   (kernels.H) are put in, not solved for:
@@ -44,6 +44,7 @@ struct Problem
     std::vector<char> jumpFree;                         // per boundary face: 1 = extrapolate p, u_a, theta
     Variant variant, wallVariant;                       // of the closure: in the gas, and at walls
     std::vector<double> wallDistance;                   // of the cells; empty: variant everywhere
+    bool wallClosure = true;                            // the closure at walls is another one than in the gas
     double wallRange = 3.0;                             // the variants pass into each other over this many local mean free paths
     // Rusanov dissipation: eps2 on the differences of the cell values (stages on the way to the solution), eps4 on the
     // differences of the values that both cells give at the face by linear reconstruction, epsS times the relative
@@ -73,7 +74,7 @@ public:
 
     std::vector<T> G, Gb, Ub, fl;                       // gradients; owner and second-cell values at walls; face fluxes
     std::vector<Split<T>> rem;
-    std::vector<Closure<T>> cc;                         // closure fields of the cells
+    std::vector<Closure<T>> cc, cb;                     // closure fields of the cells and boundary faces
     std::vector<T> muc;
     std::vector<T> bMass;                               // mass flux out through every boundary face
 
@@ -109,7 +110,7 @@ public:
             if (!allPositive(X[size_t(e)*NV]) || !allPositive(X[size_t(e)*NV + Var::iT])) return false;
         if (P.kp) precursor(X);
         G.resize(size_t(N)*DIM*NV); Gb.resize(size_t(NB)*DIM*NV); Ub.resize(size_t(NB)*2*NV);
-        fl.resize(size_t(NF + NS + NB)*NV); rem.resize(N); cc.resize(N); muc.resize(N); bMass.resize(NB);
+        fl.resize(size_t(NF + NS + NB)*NV); rem.resize(N); cc.resize(N); cb.resize(NB); muc.resize(N); bMass.resize(NB);
 
 #pragma omp parallel num_threads(threads) if(threads > 1)
         {
@@ -214,6 +215,7 @@ public:
                 sp.c.D = Z1*cc[o].D + Z2*cc[k2].D;
             }
             else sp.c = closure(s, grad<DIM>(g), viscosity(P.mu0, P.omega, s.th), P.patch[m.bpatch[b]].type == WALL ? P.wallVariant : P.variant);
+            cb[b] = sp.c;
             for (int i = 0; i < 6; ++i) sp.s[i] = s.s[i];
             for (int i = 0; i < 3; ++i) sp.q[i] = s.q[i];
             const T vn = dot(s.u, n.data());
@@ -607,6 +609,21 @@ private:
         R[1] = rel ? even(dot(s.u, n), dot(a1.u, n), dot(a2.u, n)) : lin(dot(s.u, n), dot(a1.u, n), dot(a2.u, n));
         for (int a = 0; a < DIM - 1; ++a) R[2 + a] = rel ? even(dot(s.u, tg[a]), dot(a1.u, tg[a]), dot(a2.u, tg[a])) : dot(s.u, tg[a]);
         if (pd.type == PRESSURE_INLET) R[iT] = s.th - pd.T;
+    }
+};
+
+// what the solver (solver.H) asks of a set of equations
+struct Model
+{
+    typedef r13::Problem Problem;
+    template<int DIM> using Vars = r13::Vars<DIM>;
+    template<int DIM, class T> using Residual = r13::Residual<DIM, T>;
+    static constexpr double signal = 2.13;              // fastest wave of Grad's 13 equations over sqrt(theta)
+    static const char* name() { return "R13"; }
+    template<int DIM> static const char* row(int v)
+    {
+        typedef r13::Vars<DIM> V;
+        return v == 0 ? "mass" : v < V::iT ? "momentum" : v == V::iT ? "energy" : v < V::iS ? "heat flux" : "stress";
     }
 };
 

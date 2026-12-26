@@ -1,5 +1,5 @@
 /*---------------------------------------------------------------------------*\
-  momentFoamR13: the nonlinear R13 equations at one point, in three dimensions.
+  momentFoam: the nonlinear R13 equations at one point, in three dimensions.
 
   Thirteen unknowns: rho, u_i, theta = R T, q_i, sigma_ij (trace-free). The closure fields follow from them and
   from their gradients (Rana, Torrilhon & Struchtrup, J. Comput. Phys. 236 (2013) 169, Maxwell molecules,

@@ -1,0 +1,12 @@
+FoamFile { version 2.0; format ascii; class dictionary; object blockMeshDict; }
+// a piece of an endless channel: two cells along the stream between cyclic patches, 80 cells across, four times finer at the walls
+scale 1;
+vertices ( (0 0 0) (0.025 0 0) (0.025 1 0) (0 1 0) (0 0 1) (0.025 0 1) (0.025 1 1) (0 1 1) );
+blocks ( hex (0 1 2 3 4 5 6 7) (2 80 1) simpleGrading (1 ((0.5 0.5 4) (0.5 0.5 0.25)) 1) );
+boundary
+(
+    left  { type cyclic; neighbourPatch right; faces ((0 4 7 3)); }
+    right { type cyclic; neighbourPatch left; faces ((1 2 6 5)); }
+    walls { type wall; faces ((0 1 5 4) (3 7 6 2)); }
+    sides { type empty; faces ((0 3 2 1) (4 5 6 7)); }
+);

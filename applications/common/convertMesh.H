@@ -1,5 +1,5 @@
 /*---------------------------------------------------------------------------*\
-  momentFoamR13: r13::Mesh from any OpenFOAM mesh.
+  momentFoam: r13::Mesh from any OpenFOAM mesh.
 
   Three dimensions, or planar flow on a mesh one cell thick with empty patches. The patch types of OpenFOAM decide
   about cyclic, symmetryPlane, symmetry and wedge patches (a wedge is solved as a slice between two planes of
@@ -47,7 +47,7 @@ inline r13::Mesh convertMesh(const fvMesh& mesh, const labelList& typeOf, const 
     const Vector<label>& sd = mesh.solutionD();
     label nd = 0, empty = -1;
     for (direction d = 0; d < 3; ++d) { if (sd[d] == 1) ++nd; else empty = d; }
-    if (nd < 2) FatalErrorInFunction << "the mesh has " << nd << " solved direction(s); momentFoamR13 needs two or three" << exit(FatalError);
+    if (nd < 2) FatalErrorInFunction << "the mesh has " << nd << " solved direction(s); two or three are needed" << exit(FatalError);
     m.dim = nd;
     // a wedge has no empty direction but its slice is one cell thick: three dimensions
     if (nd == 2) { map.ax[2] = empty; map.ax[0] = empty == 0 ? 1 : 0; map.ax[1] = empty == 2 ? 1 : 2; }

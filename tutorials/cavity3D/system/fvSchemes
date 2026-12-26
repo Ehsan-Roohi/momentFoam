@@ -1,5 +1,5 @@
 FoamFile { version 2.0; format ascii; class dictionary; object fvSchemes; }
-// momentFoamR13 has its own scheme; OpenFOAM asks for the entries
+// momentFoam has its own scheme; OpenFOAM asks for the entries
 ddtSchemes { default steadyState; }
 gradSchemes { default Gauss linear; }
 divSchemes { default none; }

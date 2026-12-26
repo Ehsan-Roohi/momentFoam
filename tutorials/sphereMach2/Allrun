@@ -1,8 +1,9 @@
 #!/bin/sh
+# ./Allrun: the R13 equations; ./Allrun R26: the R26 equations
 cd "${0%/*}" || exit 1
 . $WM_PROJECT_DIR/bin/tools/RunFunctions
 runApplication blockMesh
 runApplication snappyHexMesh -overwrite
 runApplication checkMesh
-runApplication momentFoamR13
+runApplication momentFoam${1:-R13}
 python3 ../../results/bodies.py .      # wall loads and comparison with DSMC

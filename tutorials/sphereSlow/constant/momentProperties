@@ -1,0 +1,11 @@
+FoamFile { version 2.0; format ascii; class dictionary; object momentProperties; }
+// Sphere in a slow stream at Kn = lambda/D = 0.4: the drag against experiments. Units: diameter, pressure and temperature
+// of the gas, R = 1; viscosity = Kn/sqrt(pi/2). The stream is so slow (2e-4) that the flow is linear.
+
+gas { viscosity 0.3191538243; }
+
+boundary
+{
+    sphere { type wall; T 1; }
+    outer  { type freeStream; p 1; T 1; U (0.0002 0 0); }
+}

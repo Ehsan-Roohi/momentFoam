@@ -1,0 +1,14 @@
+FoamFile { version 2.0; format ascii; class dictionary; object momentProperties; }
+// Couette flow of Gu & Emerson (2009), figure 3: argon at 273 K between walls that move at +-50 m/s, Kn = 0.1. The ratio of the heat
+// flux along the wall to that into the wall. Units: distance of the walls, pressure and temperature of the gas, R = 1:
+// 50 m/s = 0.20976 sqrt(RT), viscosity = Kn/sqrt(pi/2).
+
+gas { viscosity 0.0797884561; viscosityExponent 0.81; }
+meanDensity 1;
+// closureCoefficients { divm -2; }     // with this wrong sign in the balance of R the R26 curve of the paper is met (README)
+
+boundary
+{
+    bottom { type wall; T 1; U (-0.2097573 0 0); }
+    top    { type wall; T 1; U ( 0.2097573 0 0); }
+}

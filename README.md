@@ -1,53 +1,63 @@
 # momentFoam
 
-Steady rarefied gas flow by the nonlinear regularized 13-moment (R13) equations on any OpenFOAM mesh, in two or three
-dimensions. You give a geometry, a mesh and the conditions on its patches, as for any OpenFOAM solver; the program `momentFoamR13` gives density,
-velocity, temperature, pressure, stress and heat flux, and the force and the heat on every wall.
+Steady rarefied gas flow by the nonlinear regularized moment equations, with 13 moments (R13) and with 26 (R26), on any OpenFOAM mesh, in two or three
+dimensions. You give a geometry, a mesh and the conditions on its patches, as for any OpenFOAM solver; the programs `momentFoamR13` and `momentFoamR26` give
+density, velocity, temperature, pressure, stress and heat flux, and the force and the heat on every wall. Both read the same case.
 
-It takes meshes of blockMesh, snappyHexMesh or a converter (gmshToFoam, fluentMeshToFoam), with cells of any shape. Slow
-flow, flow driven by pressure or by moving walls, bodies in subsonic and supersonic streams, and normal shocks are solved by the same program.
+They take meshes of blockMesh, snappyHexMesh or a converter (gmshToFoam, fluentMeshToFoam), with cells of any shape. Slow
+flow, flow driven by pressure or by moving walls, bodies in subsonic and supersonic streams, and normal shocks are solved by the same programs.
 
 Results, an interactive view of the shocks and first steps are on the [web page of momentFoam](https://ehsan-roohi.github.io/Boltzmann-SI/momentFoam/).
 
-Version 0.1, December 2026, a first version. Developed by Ehsan Roohi, University of Massachusetts Amherst, with the AI assistant Claude.
-"What it does not do" below names the limits that were found. Beyond the reach of R13, at larger Knudsen numbers,
+Version 0.2, December 2026: the R26 equations are new. Developed by Ehsan Roohi, University of Massachusetts Amherst, with the AI assistant Claude.
+"What it does not do" below names the limits that were found. Beyond the reach of both sets of equations, at larger Knudsen numbers,
 [boltzmannFoam](https://github.com/Ehsan-Roohi/boltzmannFoam) solves the Boltzmann equation itself on the same kind of mesh.
+
+**R13 or R26?** Take R26 for slow flow along walls at Knudsen numbers from about 0.1 to 1: the flow rate of a channel is within 5.3 % of the kinetic solution up to Kn 1.5
+(R13: 55 % too large there), the drag of a sphere within 7 % of experiments at Kn 0.4 (R13: 17 % too small). Take R13 for shocks: those of R26 are 10 % too thin at Mach 2
+and 28 % at Mach 4. R26 costs two to ten times the time and three to four times the memory. The numbers are under "Checks".
 
 ## Build
 
     git clone https://github.com/Ehsan-Roohi/momentFoam.git
     cd momentFoam
     source <OpenFOAM>/etc/bashrc          # openfoam.com; tried with v1912 and v2412
-    applications/momentFoamR13/Allwmake
+    applications/Allwmake                 # both programs, two to three minutes; one: applications/Allwmake momentFoamR26
 
 The headers of Eigen 3 are needed (package `libeigen3-dev`, or `EIGEN_INC=<folder>`). Intel's MKL (`MKL_DIR` or `MKLROOT`) is used if it is found, for the direct factorisation
-in wedges and in one dimension; without it Eigen does this more slowly, with the same results to 14 digits. On Unity (UMass) the script loads the modules
+in wedges and in one dimension; without it Eigen does this more slowly, with the same results. On Unity (UMass) the script loads the modules
 `openmpi/4.1.6 openfoam/2512` by itself; the build with v2512 has not been tried yet.
 
-    tests/Alltest                         # eleven cases against reference loads, one to two minutes on two cores
+    tests/Alltest                         # eleven cases with R13 and ten with R26 against reference loads, four to five minutes on two cores
+    python3 tests/equations/equations.py  # the R26 equations against integration over the molecular velocity (g++, numpy)
 
 On a cluster run the tests as a job, for example `srun -c 4 --mem=8G -t 30 tests/Alltest`.
 
 ## Run
 
-    cd tutorials/particle && ./Allrun
+    cd tutorials/particle && ./Allrun     # the R13 equations
+    ./Allrun R26                          # the R26 equations (on the same mesh; the fields of time 1 are written anew)
 
-| tutorial | flow | cells | time |
-|---|---|---|---|
-| `particle` | a grain given as STL surface, snappyHexMesh, slow stream, Kn 0.1 | 9 988 | 7 s |
-| `sphereMach2` | sphere at Mach 2, Kn 0.1, snappyHexMesh, compared with DSMC | 10 464 | 24 s |
-| `cylinderMach5` | cylinder at Mach 5, Kn 0.1, compared with DSMC | 3 072 | 5 s |
-| `cylinderMach2` | cylinder at Mach 2, Kn 0.1, compared with DSMC | 2 048 | 1 s |
-| `normalShock` | shock at Mach 4, compared with DSMC | 260 | 0.2 s |
-| `normalShockPrecursor` | shock at Mach 8 with the kinetic-precursor closure, compared with DSMC | 560 | 2 s |
-| `ring` | gas between two rotating cylinders of different temperature, compared with the exact solution of the linear R13 equations | 2 048 | 2 s |
-| `channel` | channel driven by a body force, cyclic patches, compared with a published R13 code | 64 | 0.1 s |
-| `cavity3D` | lid-driven flow in a cube, Kn 0.1 | 4 000 | 4 s |
-| `backwardStep` | step between two pressures | 4 352 | 2 s |
-| `ductSI` | argon through a square duct, SI units | 1 536 | 1 s |
+| tutorial | flow | cells | R13 | R26 |
+|---|---|---|---|---|
+| `particle` | a grain given as STL surface, snappyHexMesh, slow stream, Kn 0.1 | 9 988 | 14 s | 52 s |
+| `sphereMach2` | sphere at Mach 2, Kn 0.1, snappyHexMesh, compared with DSMC | 10 464 | 44 s | 4 min |
+| `cylinderMach1.8` | cylinder at Mach 1.8, Kn 0.1, compared with DSMC | 3 072 | 4 s | 17 s |
+| `cylinderMach2` | cylinder at Mach 2, Kn 0.1, compared with DSMC | 2 048 | 3 s | ends at Mach 1.86 |
+| `cylinderMach5` | cylinder at Mach 5, Kn 0.1, compared with DSMC | 3 072 | 13 s | - |
+| `sphereSlow` | sphere in a slow stream, Kn 0.4, a wedge, compared with experiments | 1 280 | 3 s | 18 s |
+| `normalShock` | shock at Mach 4, compared with DSMC | 260 | 0.3 s | 0.8 s |
+| `normalShockPrecursor` | shock at Mach 8 with the kinetic-precursor closure, compared with DSMC | 560 | 2 s | - |
+| `ring` | gas between two rotating cylinders of different temperature, compared with the exact solution of the linear R13 equations | 2 048 | 2 s | 6 s |
+| `channel` | channel driven by a body force, cyclic patches, compared with a published R13 code | 64 | 0.05 s | 0.1 s |
+| `channelShakhov` | the same with the relaxation model, Kn 0.4, compared with the kinetic equation | 160 | 0.1 s | 0.7 s |
+| `couette` | Couette flow of Gu and Emerson (2009), Kn 0.1 | 160 | 0.05 s | 0.2 s |
+| `cavity3D` | lid-driven flow in a cube, Kn 0.1 | 4 000 | 8 s | 29 s |
+| `backwardStep` | step between two pressures | 4 352 | 6 s | 13 s |
+| `ductSI` | argon through a square duct, SI units | 1 536 | 2 s | 8 s |
 
-Times on two cores of a cloud machine. Start from the tutorial that is closest to your flow. A sphere in 78 214 cells (a million unknowns) takes 95 s and 3.4 GB of memory on
-the same two cores.
+Solver times on two cores of a cloud machine with MKL, all in one afternoon; at other hours the same machine was twice as fast. Start from the tutorial that is closest to your flow. A sphere in 78 214 cells
+(a million unknowns) takes R13 95 s and 3.4 GB of memory at the faster speed.
 
 **Your own geometry.** Make the mesh, look at the names of its patches in `constant/polyMesh/boundary`, and give each of them a
 condition in `constant/momentProperties`:
@@ -68,7 +78,7 @@ are more accurate: the drag of a sphere in a slow stream was then within 0.15 % 
 
 **Mesh size.** Four cells per mean free path are enough for a shock with `R13-2003` (with eight and sixteen the numbers change by less than 1 %).
 In slow flow the first cell at a wall may be as thick as a mean free path (1.4 for the sphere at Kn 0.01 below). In a fast stream the gas at the front of a body is dense and
-its mean free path short: at Mach 5, Kn 0.1 it is 0.8 % of the diameter, and the first cell has to be about as thin, or the run stops at a lower Mach number.
+its mean free path short: at Mach 5, Kn 0.1 it is 0.8 % of the diameter, and the first cell has to be about as thin, or the run stops at a lower Mach number. R26 needs thin cells at the wall of a body from Mach 2 on (0.7 % of the diameter at Kn 0.1, see "Checks").
 `checkMesh` tells about bad cells; the solver prints how many faces are non-orthogonal or skewed.
 
 ## constant/momentProperties
@@ -76,7 +86,7 @@ its mean free path short: at Mach 5, Kn 0.1 it is 0.8 % of the diameter, and the
 | entry | meaning | default |
 |---|---|---|
 | `gas { gasConstant; viscosity; referenceTemperature; viscosityExponent; }` | mu = viscosity (T/referenceTemperature)^viscosityExponent | 1; -; reference temperature; 1 |
-| `gas { collisions; }` | `Maxwell` molecules, or `Shakhov` for the relaxation model: the coefficients in the closures of m, R and Delta are then 3/2, 7/6 and 2/3 times those of Maxwell molecules | `Maxwell` |
+| `gas { collisions; }` | `Maxwell` molecules, or `Shakhov` for the relaxation model. R13: the coefficients in the closures of m, R and Delta are then 3/2, 7/6 and 2/3 times those of Maxwell molecules. R26: all moments but the heat flux decay at the rate p/mu | `Maxwell` |
 | `reference { length; pressure; temperature; }` | scales of the equations | 1 |
 | `initial { p; T; U; startLayer; }` | uniform start state; startLayer: thickness of the layer of slow gas at walls at the start | those of the free stream |
 | `initial { shock { position; thickness; } }` | start from a normal shock in the stream | |
@@ -84,14 +94,24 @@ its mean free path short: at Mach 5, Kn 0.1 it is 0.8 % of the diameter, and the
 | `precursor { velocities; from; to; width; allTerms; }` | normal shock on one row of cells: molecules that come back through the shock from the kinetic equation, see "Kinetic precursor" | not used; 16; 0.1; 0.3; 0.5; on for Maxwell molecules, off for `Shakhov` |
 | `meanDensity` | of a closed domain | p/(RT) of the start |
 | `acceleration (x y z)` | body force per mass | 0 |
-| `closure` | see below | `R13-2013`; `R13-2003` if a stream is faster than sound |
+| `closure` | of the R13 equations, see below | `R13-2013`; `R13-2003` if a stream is faster than sound |
 | `wallClosure`, `wallClosureRange` | closure next to walls, and over how many mean free paths it passes into the other | `R13-linear` if the closure of the gas has Navier-Stokes products, else the same; 3 |
-| `wallConditions` | `Maxwell` or `Onsager` | `Maxwell` |
+| `wallConditions` | `Maxwell` or `Onsager`, see "Equations" | `Maxwell` |
 | `wallPressure` | `normal`: the effective pressure of Maxwell's conditions, p + sigma_nn/2 - Delta/(120 RT) - R_nn/(28 RT); `tangential`: with sigma_tt, planar only | `normal` |
 | `wallExtrapolation` | what is extrapolated from the gas to a wall: `waves` (p and the waves that run to the wall) or `flux` (p, shear stress, heat flux) | `waves` |
 | `cornerFaces` | layers of wall faces next to concave edges that get p, tangential velocity and temperature from the gas | 2 |
 | `rhieChowLength`, `rhieChowViscous`, `rhieChowKinetic` | pressure-velocity coupling | `faces`; 1; 16/15 |
 | `portSecondCellRatio`, `wallSecondCellRatio` | choice of the second cell behind a boundary face | 2.5; 1.5 |
+
+For `momentFoamR26` besides:
+
+| entry | meaning | default |
+|---|---|---|
+| `closureProducts` | weight of the products of moments and gradients in the closures of phi, psi and Omega; 0: only the gradients of m, R and Delta | 1 |
+| `wallClosureProducts` | the same next to walls (passes into the other over `wallClosureRange`), and weight of the terms of second and higher order in slip and temperature jump in the conditions for these moments | 0 if a stream is faster than sound, else as `closureProducts` |
+| `closureCoefficients { C1; C2; Y1; Y2; Y3; }` | of the closures | 2.097; 0.291; 1.698; 1.203; 0.854 (Maxwell molecules) |
+| `wallExtrapolation` | `waves`, or `moments`: p and the moments that are odd in the normal velocity | `waves` |
+| `publishedWallWeights` | planar flow: two of the wall conditions, those for psi_nnn and psi_ntt, with the weights c_n^5 and c_n c_t^4 of Gu and Emerson; the program takes c^2 c_n^3 and c^2 c_n c_t^2, which exist in three dimensions too | off |
 
 Conditions in `boundary`, one per patch:
 
@@ -113,14 +133,20 @@ kinetic part of the flux of Rhie and Chow), `dissipationStages (1 0.3 0.1 0)` (f
 shock: faster streams are reached from there by steps, halved where one fails), `stageTolerance`. `viscosityFactors (3 1)` starts from a larger
 viscosity. If a stage fails, the results are those of the stage before it, and the log says which one that was.
 
+`momentFoamR26` solves the R13 equations first and starts from their solution. For a body in a stream faster than sound it leaves R13 after the first stage and goes through
+the others itself, and where they do not lead to the speed asked for it begins again at Mach 2, 1.8, 1.5 and 2.5; what came nearest to
+that speed is written. A `startMach` of your own, which may lie above the speed, replaces this search; `atFullSpeed on` starts it from the R13 solution at full speed instead. If the folder of the start time holds `R Delta mx my mz` too, it starts from these fields without R13.
+
 ## Results
 
-- `<time>/`: `rho p T U q sigma`, in the cells and on the patches (paraFoam, foamToVTK).
-- `postProcessing/momentFoamR13/<time>/patches.csv`: area, force of the gas, heat and mass flow of every patch. For planar flow per unit depth. The heat
+- `<time>/`: `rho p T U q sigma`, in the cells and on the patches (paraFoam, foamToVTK). R26 besides: `R` (R_ij), `Delta`, and m_ijk as three symmetric tensors, `mx` = m_xjk, `my` = m_yjk, `mz` = m_zjk.
+- `postProcessing/momentFoamR13/<time>/patches.csv` (or `momentFoamR26`): area, force of the gas, heat and mass flow of every patch. For planar flow per unit depth. The heat
   of a wall is q_n plus the work of the shear stress on the slip, as DSMC counts it.
 - `postProcessing/momentFoamR13/<time>/surface.csv`: position, normal, pressure, traction, heat, velocity and temperature on every face.
 
 ## Equations
+
+### R13
 
 Balances of mass, momentum, energy, stress and heat flux for Maxwell molecules, closed by algebraic expressions for m_ijk, R_ij and Delta.
 The names of the closures are those of Timokhin, Struchtrup, Kokhanchik and Bondar (2017), who compared them for shocks:
@@ -138,12 +164,104 @@ The names of the closures are those of Timokhin, Struchtrup, Kokhanchik and Bond
 Walls: nine conditions (planar: six) from Maxwell's accommodation model (Torrilhon and Struchtrup 2008). `wallConditions Onsager` changes the coefficients
 to those of Rana and Struchtrup (2016), in the form of Theisen and Torrilhon (2021); the comparisons with their code below use them.
 
-Method: finite volumes with one unknown vector (13 numbers, planar 9) per cell and per boundary face; least-squares gradients; the split of
+### R26
+
+The equations of Gu and Emerson (2009): balances of m_ijk, R_ij and Delta are added to those of R13, and algebraic expressions close the moments phi_ijkl, psi_ijk and Omega_i of the
+next orders. Walls: seventeen conditions (planar: eleven) from Maxwell's accommodation model, one for every moment that is odd in the normal velocity. They were derived anew for three
+dimensions, are those of Gu and Emerson in planar flow but for two weights (`publishedWallWeights`), and in linear flow those of Rana et al. (2021), who published them for walls of any shape. `wallConditions Onsager` takes the
+coefficients of phi, psi and Omega of that paper that keep Onsager's reciprocity.
+
+In streams faster than sound the products in the closures of phi, psi and Omega are left out within three mean free paths of walls. This is a choice made here: with them the equations soon
+have no solution next to a wall.
+
+### Method
+
+Finite volumes with one unknown vector (R13: 13 numbers, planar 9; R26: 26, planar 17) per cell and per boundary face; least-squares gradients; the split of
 Gu and Emerson (2007) for stress, heat flux and closure terms; fully coupled Newton method with pseudo-time, GMRES and a preconditioner from the Jacobian.
 
 ## Checks
 
-### Against published solutions of the R13 equations
+### R26 against other solutions, DSMC and experiments
+
+**The equations in the program.** `tests/equations/equations.py` integrates the distribution function that belongs to the 26 moments, phi, psi and Omega over the molecular velocity, with random
+numbers for all of them and for their gradients, and compares the balances, the closures and the conditions at walls with those of the program: the largest difference is 2e-13. The closures are compared
+for the relaxation model, whose collision term is simple; the coefficients for Maxwell molecules are those of Gu and Emerson. A cube turned in space gives the same fields to 14 digits.
+
+**Couette flow of Gu and Emerson (2009)**, their figure 3: argon between walls that move at 50 m/s in opposite directions, |q_x|/|q_y| at the wall. Kn = lambda/L:
+
+| Kn | 0.1 | 0.25 | 0.5 | 0.75 | 1 |
+|---|---|---|---|---|---|
+| `momentFoamR26` | 0.755 | 0.840 | 0.753 | 0.656 | 0.588 |
+| another R26 solver, arXiv:2609.27892, table 11 | 0.755 | 0.840 | 0.753 | 0.657 | 0.590 |
+| `momentFoamR26` with `closureCoefficients { divm -2; }` | 1.050 | 1.270 | 1.454 | 1.544 | 1.594 |
+| the R26 curve of Gu and Emerson | 1.070 | 1.277 | 1.461 | 1.551 | 1.601 |
+| their DSMC | 1.249 | 1.443 | 1.603 | 1.663 | 1.698 |
+| `momentFoamR13` | 1.603 | 1.969 | 2.254 | 2.357 | 2.399 |
+
+The published R26 curve comes out only with the wrong sign of the term 2 theta d_k m_ijk in the balance of R_ij, as arXiv:2609.27892 found. The program has the right sign; the
+ratio is then 40 to 65 % below DSMC.
+
+**Channel driven by a weak force, relaxation model of Shakhov**, against the solution of the linear kinetic equation (`results/kinetic`). Kn = mu/(rho sqrt(RT) L); differences in %:
+
+| Kn | 0.05 | 0.1 | 0.2 | 0.4 | 0.7 | 1 | 1.5 |
+|---|---|---|---|---|---|---|---|
+| flow rate: R26 | -1.0 | -2.1 | -3.8 | -5.1 | -3.8 | -0.9 | +5.3 |
+| R26, `wallConditions Onsager` | -0.6 | -1.1 | -1.6 | -0.5 | +3.5 | +8.6 | +18 |
+| R13 | -2.7 | -3.2 | -1.3 | +5.9 | +19 | +32 | +55 |
+| R13, `wallConditions Onsager` | -1.0 | +1.7 | +12 | +36 | +75 | +113 | +173 |
+| heat flow along the channel: R26 | -2 | -3 | 0 | +18 | +53 | +89 | +145 |
+| R26, `wallConditions Onsager` | +4 | +7 | +19 | +57 | +119 | +179 | +272 |
+| R13 | -7 | -11 | -27 | -69 | wrong sign | wrong sign | wrong sign |
+| R13, `wallConditions Onsager` | -2 | 0 | 0 | -7 | -15 | -21 | -28 |
+
+For the flow rate R26 is the better model, for the heat flow it is R13 with Onsager's conditions.
+
+**Sphere in a slow stream**, wedge of 10 degrees, 1 280 cells (tutorial `sphereSlow`). Rana et al. (2021) solved the linear R26 equations around a sphere in closed form. Drag over that of Stokes, with
+`wallConditions Onsager`, the conditions of that solution; Kn = lambda/D:
+
+| Kn | 0.05 | 0.1 | 0.2 | 0.4 | 0.7 | 1 |
+|---|---|---|---|---|---|---|
+| Rana et al., read from the curve in their figure 10 (to about 0.005) | 0.903 | 0.819 | 0.689 | 0.520 | 0.389 | 0.318 |
+| `momentFoamR26` | 0.895 | 0.815 | 0.686 | 0.518 | 0.386 | 0.314 |
+
+Drag over the measured one (Allen and Raabe 1985, as for R13 below):
+
+| Kn | 0.05 | 0.1 | 0.2 | 0.4 | 0.7 | 1 |
+|---|---|---|---|---|---|---|
+| R26 | 1.000 | 1.006 | 1.018 | 1.070 | 1.17 | 1.26 |
+| R13 | 1.005 | 1.003 | 0.965 | 0.83 | 0.64 | 0.51 |
+
+`wallConditions Onsager` changes the numbers of R26 by less than 0.5 % and makes those of R13 worse (0.72 at Kn 0.4). 2 880 cells in place of 1 280 give 1.074 at Kn 0.4.
+
+**Cylinder at Kn 0.1**, against DSMC, 48 x 64 cells with a first cell of 0.7 % of the diameter at the wall (tutorial `cylinderMach1.8`):
+
+| Mach | drag: DSMC, R26, R13 | heat: DSMC, R26, R13 |
+|---|---|---|
+| 1.8 | 5.047, -0.7 %, -1.5 % | 2.204, -1.5 %, +1.4 % |
+| 2 | 6.077, -0.7 %, -1.3 % | 3.072, -2.2 %, +0.5 % |
+
+On the sides, 90 to 120 degrees from the front, the normal stress of R26 at Mach 1.8 is within 3 % of DSMC, that of R13 11 to 23 % too small. At the rear both are wrong: 0.16 in DSMC, 0.09 with R26,
+0.27 with R13 (units of p). R26 needs thin cells at the wall: with a first cell of 3.9 % of the diameter (32 x 64 cells, tutorial `cylinderMach2`) the heat at Mach 1.8 is 3.9 % low, and the run ends at Mach 1.86.
+With 0.7 % it reaches Mach 2 in two minutes and ends near Mach 2.9. At Kn 0.05 it reaches at least Mach 4.2; Mach 3 at Kn 0.03 and 0.05 takes 11 s on 32 x 64 cells.
+
+**Sphere at Mach 2, Kn 0.1**, in three dimensions on a mesh of snappyHexMesh, against DSMC (tutorial `sphereMach2`): drag 4.767 in DSMC, R26 +0.3 %, R13 -2.2 %; heat 3.343, R26 -2.3 %, R13 -2.4 %.
+On the sides, 80 to 100 degrees from the front, the normal stress of R26 is 1 to 6 % below DSMC, that of R13 11 %. At the rear both are wrong: the normal stress at 172 degrees is 0.06 in DSMC, -0.07 with
+R26 and 0.32 with R13 (at the front 7.0), and beyond 140 degrees the heat flux of R26 has the wrong sign, up to 5 % of its value at the front.
+
+**Normal shocks** (Maxwell molecules, same DSMC and same units as in the table for R13 below: thickness, largest stress, largest heat flux):
+
+| Mach | DSMC | R26 | R13-2003 |
+|---|---|---|---|
+| 2 | 5.35, 0.111, 0.187 | 4.82, 0.108, 0.201 | 5.40, 0.113, 0.187 |
+| 3 | | 3.84, 0.150, 0.351 | |
+| 4 | 5.39, 0.176, 0.372 | 3.89, 0.168, 0.427 | 5.77, 0.175, 0.372 |
+
+R26 shocks are too steep, and the more so the stronger they are; at Mach 6 a front forms that becomes steeper on every finer mesh, at Mach 8 the equations with their products did not converge.
+With `collisions Shakhov` the thickness at Mach 3 is 4.00, 3.90 and 3.84 on 1 600, 3 200 and 6 400 cells, against 3.83 in arXiv:2612.01790. For shocks take R13, with the kinetic precursor if they are strong.
+
+![R26 and R13: sphere, channel, cylinder and shocks](results/r26.png)
+
+### R13 against published solutions of the R13 equations
 
 These show whether the program solves the R13 equations, apart from how good these equations are. The first five flows are linear: the program is
 nonlinear and runs them with amplitudes of 1e-4. Kn is mu/(rho sqrt(RT) L); the factor chi~ = 1 of these papers is `accommodation 1.1124`.
@@ -164,7 +282,7 @@ rate of fenicsR13 is divided by the force that is left in the middle (0.96 to 1.
 What is not resolved: the slow flow that the temperatures drive between the eccentric cylinders (1e-4 of the scale of the heat flow) differs by 14 % at Kn 0.4 and by more
 at smaller Kn on this mesh.
 
-### Normal shocks against DSMC
+### R13: normal shocks against DSMC
 
 **R13 alone** against DSMC (SPARTA, VHS molecules with viscosity ~ T; the data are in `results/dsmc`), eight cells per mean free path. The three numbers are the thickness from the
 largest slope of the density, the largest stress and the largest heat flux, in units of lambda_1, p_2 and p_2 sqrt(R T_2):
@@ -208,7 +326,7 @@ keeping it is closer to DSMC.
 
 ![R13 shocks against published R13, and with the kinetic precursor against DSMC](results/shocks_published_precursor.png)
 
-### Bodies
+### R13: bodies
 
 **Bodies in supersonic streams**, Kn 0.1, diffuse wall at the temperature of the stream, against DSMC (SPARTA; units p D and p sqrt(RT) D per depth, for the sphere p D^2 and
 p sqrt(RT) D^2):
@@ -228,11 +346,12 @@ flux has the wrong sign, at less than 1 % of its value at the front.
 The closure `R13-linear` next to walls, over three local mean free paths, is a choice made here and not one from the literature. With the products of `R13-2008` in its place the heat at Mach 2 is 5.5 % low
 instead of 1.8 %, and the cylinder converges up to Mach 3.8 only.
 
-**Sphere in a slow stream** against Millikan's drag, that is, against experiments (fit of Allen and Raabe, corrected for the finite distance of the outer boundary), wedge of 10 degrees, 1 280 cells, 3 s each. Kn = lambda/D:
+**Sphere in a slow stream** against the drag that Allen and Raabe (1985) measured on solid spheres in an improved Millikan apparatus (their fit, corrected for the finite distance of the outer boundary),
+wedge of 10 degrees, 1 280 cells, 3 s each. Kn = lambda/D:
 
 | Kn | 0.01 | 0.02 | 0.05 | 0.1 | 0.2 | 0.4 |
 |---|---|---|---|---|---|---|
-| drag / Millikan | 0.999 | 1.001 | 1.005 | 1.003 | 0.965 | 0.83 |
+| drag / measured | 0.999 | 1.001 | 1.005 | 1.003 | 0.965 | 0.83 |
 
 Up to Kn 0.1 within 0.5 %. Beyond Kn 0.2 the R13 equations themselves are at their end.
 
@@ -241,11 +360,15 @@ of the author to 14 digits. A cube turned in space gives the same fields to 15 d
 
 ## What it does not do
 
-- Bodies in fast streams have been tried at Kn 0.01 to 0.1 at Mach 2, and up to Mach 10 at Kn 0.1. At Mach 10 with Kn 0.25 and at Mach 5 with Kn 0.5 the run did not get to its Mach number within minutes; R13 is not meant for these.
+- Bodies in fast streams have been tried with R13 at Kn 0.01 to 0.1 at Mach 2, and up to Mach 10 at Kn 0.1. At Mach 10 with Kn 0.25 and at Mach 5 with Kn 0.5 the run did not get to its Mach number within minutes; R13 is not meant for these.
 - The kinetic precursor is for a normal shock on one row of cells, not for the bow shock of a body.
-- Steady flow only; one monatomic gas; no R26.
-- Threads on one machine, no MPI. Memory: about 45 kB per cell in three dimensions, so that a million cells need 45 GB.
-- R13 is a theory for small Knudsen numbers: trust it up to 0.1 or 0.2 (lambda over the size of the body), less for strong shocks close to a body.
+- R26: the equations with their nonlinear closure do not have a steady solution for every flow. Heat conduction between two plates, followed in small steps on fine
+  meshes, ends at a ratio of the temperatures of 6.1, 3.9 and 2.7 at Kn 0.05, 0.1 and 0.3, the cylinder at Kn 0.1 near Mach 2.9. With `closureProducts 0` the solutions go further, but these are other equations.
+- R26: heat flux along walls and in cavities is poor. In the cavity of Yang et al. (2019) at Kn 0.1 the heat that goes into the four walls has the sign and size of their R26 solution, and that is wrong on three walls:
+  the solutions of the kinetic equation and DSMC in the same paper have the other sign there.
+- Steady flow only; one monatomic gas.
+- Threads on one machine, no MPI. Memory: about 45 kB per cell in three dimensions, so that a million cells need 45 GB; with R26 120 kB. Wedges need more: R26 on 1 280 cells 1.3 to 1.5 GB.
+- Both are theories for small and moderate Knudsen numbers: trust R13 up to 0.1 or 0.2 (lambda over the size of the body), less for strong shocks close to a body, and R26 for slow flow up to about 0.4, in channels up to 1.
 
 ## Licence
 
@@ -267,4 +390,9 @@ endorsed by OpenCFD Limited.
 9. Himanshi, L. Theisen, A. S. Rana, M. Torrilhon, V. K. Gupta, A generalized fundamental solution technique for the regularized 13-moment system in rarefied gas flows, J. Comput. Phys. (2026), doi:10.1016/j.jcp.2025.114591; arXiv:2504.18261.
 10. M. Torrilhon, Slow gas microflow past a sphere: analytical solution based on moment equations, Phys. Fluids 22 (2010) 072001.
 11. J. C. Padrino, J. E. Sprittles, D. A. Lockerby, Thermophoresis of a spherical particle: modelling through moment-based, macroscopic transport equations, J. Fluid Mech. 862 (2019) 312.
-12. E. Roohi, Regularised moment equations in strong shock waves: a kinetic-precursor closure and the origin of kinks, arXiv:2612.01790 (2026).
+12. X. J. Gu, D. R. Emerson, A high-order moment approach for capturing non-equilibrium phenomena in the transition regime, J. Fluid Mech. 636 (2009) 177.
+13. A. S. Rana, V. K. Gupta, J. E. Sprittles, M. Torrilhon, H-theorem and boundary conditions for the linear R26 equations: application to flow past an evaporating droplet, J. Fluid Mech. 924 (2021) A16; arXiv:2106.14873.
+14. E. Roohi, Competing contributions of stress and fourth-order moments to anti-Fourier heat flow in a rarefied cavity, arXiv:2609.27892 (2026).
+15. W. Yang, S. Tang, H. Yang, Analysis of the moment method and the discrete velocity method in modeling non-equilibrium rarefied gas flows: a comparative study, Appl. Sci. 9 (2019) 2733.
+16. M. D. Allen, O. G. Raabe, Slip correction measurements of spherical solid aerosol particles in an improved Millikan apparatus, Aerosol Sci. Technol. 4 (1985) 269.
+17. E. Roohi, Regularised moment equations in strong shock waves: a kinetic-precursor closure and the origin of kinks, arXiv:2612.01790 (2026).

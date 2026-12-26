@@ -16,3 +16,8 @@ def read(path):
 def last(case):
     import os
     t = [x for x in os.listdir(case) if x.replace('.', '', 1).isdigit() and float(x) > 0]; return max(t, key=float)
+def model(case):
+    """R13 or R26: the program that ran last"""
+    import os
+    f = lambda m: '%s/postProcessing/momentFoam%s/%s/patches.csv' % (case, m, last(case))
+    return max((m for m in ('R13', 'R26') if os.path.exists(f(m))), key=lambda m: os.path.getmtime(f(m)))

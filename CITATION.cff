@@ -1,6 +1,6 @@
 cff-version: 1.2.0
 message: "If you use momentFoam, please cite it as below."
-title: "momentFoam: the regularized 13-moment equations of rarefied gas flow on OpenFOAM meshes"
+title: "momentFoam: the regularized 13- and 26-moment equations of rarefied gas flow on OpenFOAM meshes"
 type: software
 authors:
   - family-names: Roohi
@@ -10,11 +10,13 @@ authors:
 repository-code: "https://github.com/Ehsan-Roohi/momentFoam"
 url: "https://ehsan-roohi.github.io/Boltzmann-SI/momentFoam/"
 license: GPL-3.0-or-later
-version: "0.1"
+version: "0.2"
 date-released: "2026-12-26"
 keywords:
   - regularized 13-moment equations
   - R13
+  - regularized 26-moment equations
+  - R26
   - rarefied gas dynamics
   - moment method
   - OpenFOAM
