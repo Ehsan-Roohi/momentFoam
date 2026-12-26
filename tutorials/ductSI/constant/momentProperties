@@ -1,0 +1,18 @@
+FoamFile { version 2.0; format ascii; class dictionary; object momentProperties; }
+// Argon through a square duct, SI units; Kn = lambda/L = 0.1 at the outlet.
+gas
+{
+    gasConstant          208.13;     // J/(kg K)
+    viscosity            2.117e-5;   // Pa s at the reference temperature
+    referenceTemperature 300;
+    viscosityExponent    1;          // mu ~ T^omega; the coefficients of the R13 equations are those of Maxwell molecules, omega = 1
+}
+reference { length 1e-6; pressure 66299.3; temperature 300; }     // scales of the equations
+
+initial { p 66299.3; }
+boundary
+{
+    inlet  { type pressureInlet; p 72929.2; T 300; }
+    outlet { type pressureOutlet; p 66299.3; }
+    walls  { type wall; T 300; }
+}

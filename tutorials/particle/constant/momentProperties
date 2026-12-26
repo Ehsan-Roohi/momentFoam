@@ -1,0 +1,9 @@
+FoamFile { version 2.0; format ascii; class dictionary; object momentProperties; }
+// A grain in a slow stream of rarefied gas. Units: length of the grain, pressure and temperature of the stream (R = 1), so
+// that the viscosity is mu/(rho sqrt(RT) L) = Kn/sqrt(pi/2) with Kn = lambda/L, lambda = mu sqrt(pi R T/2)/p. Here Kn = 0.1.
+gas { viscosity 0.0797885; }
+boundary
+{
+    particle { type wall; T 1; }
+    stream   { type freeStream; p 1; T 1; U (0.2 0 0); }
+}

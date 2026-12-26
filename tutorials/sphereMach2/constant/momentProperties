@@ -1,0 +1,10 @@
+FoamFile { version 2.0; format ascii; class dictionary; object momentProperties; }
+// Sphere at Mach 2, Kn = 0.1, diffuse wall at the temperature of the stream; three dimensions, a quarter of the space.
+// Units: diameter, pressure and temperature of the stream, R = 1. The viscosity is then mu/(rho sqrt(RT) L) = Kn/sqrt(pi/2)
+// with Kn = lambda/L and lambda = mu sqrt(pi R T/2)/p.
+gas { viscosity 0.0797885; }
+boundary
+{
+    body   { type wall; T 1; }
+    stream { type freeStream; p 1; T 1; U (2.581988897 0 0); }     // M sqrt(5/3)
+}

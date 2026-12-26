@@ -1,0 +1,16 @@
+FoamFile { version 2.0; format ascii; class dictionary; object momentProperties; }
+// Channel between two plates, driven by a weak body force, far from its ends (cyclic patches). Kn = 0.25, near the smallest flow rate
+// ("Knudsen's paradox"). Compared with fenicsR13, the code of L. Theisen and M. Torrilhon for the linear R13 equations.
+// Units: distance of the plates, pressure and temperature of the gas, R = 1; Kn is mu/(rho sqrt(RT) L), the viscosity here.
+// The force is small, so that the flow is linear; velocity, heat flux and stress are given per unit of the force.
+
+gas { viscosity 0.25; }
+meanDensity 1;
+acceleration (1e-4 0 0);
+closure R13-linear;
+wallConditions Onsager;
+
+boundary
+{
+    walls { type wall; T 1; accommodation 1.11241847424669; }     // chi~ = sqrt(2/pi) chi/(2 - chi) = 1 of their equations
+}

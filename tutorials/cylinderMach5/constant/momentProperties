@@ -1,0 +1,15 @@
+FoamFile { version 2.0; format ascii; class dictionary; object momentProperties; }
+// Cylinder at Mach 5, Kn = 0.1, diffuse wall at the temperature of the stream. Gas at the front of the wall is dense and its
+// mean free path 0.8 % of the diameter: the first cell has to be about as thin.
+// Units: diameter, pressure and temperature of the stream, R = 1. The viscosity is then mu/(rho sqrt(RT) L) = Kn/sqrt(pi/2)
+// with Kn = lambda/L and lambda = mu sqrt(pi R T/2)/p.
+
+gas { viscosity 0.0797885; }
+
+// A stream faster than sound sets by itself: closure R13-2003 in the gas and R13-linear at walls, a dissipation of third
+// order in the place of the flux of Rhie and Chow, and a start by stages of first-order dissipation (1 0.3 0.1 0).
+boundary
+{
+    cylinder { type wall; T 1; accommodation 1; }
+    stream   { type freeStream; p 1; T 1; U (6.454972244 0 0); }
+}

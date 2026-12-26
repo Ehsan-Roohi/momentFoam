@@ -1,0 +1,16 @@
+EXE_INC = \
+    -fopenmp \
+    -Wno-psabi \
+    -Wno-unused-variable \
+    $(MF_ARCH) \
+    $(MF_LU_FLAGS) \
+    -I$(LIB_SRC)/finiteVolume/lnInclude \
+    -I$(LIB_SRC)/meshTools/lnInclude \
+    -I../../src \
+    -isystem $(EIGEN_INC)
+
+EXE_LIBS = \
+    -lfiniteVolume \
+    -lmeshTools \
+    -fopenmp \
+    $(MF_LU_LIBS)

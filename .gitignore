@@ -1,0 +1,13 @@
+__pycache__/
+lnInclude/
+applications/*/Make/linux*/
+tests/run/
+tutorials/*/log.*
+tutorials/*/processor*/
+tutorials/*/postProcessing/
+tutorials/*/constant/polyMesh/
+tutorials/*/constant/extendedFeatureEdgeMesh/
+tutorials/*/constant/triSurface/*.eMesh
+tutorials/*/[0-9]*/
+tutorials/*/profile.csv
+tutorials/*/shock.png

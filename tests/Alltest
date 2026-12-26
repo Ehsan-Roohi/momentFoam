@@ -1,0 +1,10 @@
+#!/bin/sh
+# Runs the tutorials in tests/run and compares the loads of their patches with those in tests/reference:
+#   tests/Alltest [case ...]      (all together: about a minute on two cores)
+cd "${0%/*}" || exit 1
+mkdir -p run
+for c in ${*:-normalShock normalShockPrecursor ring channel backwardStep ductSI cavity3D particle cylinderMach2 cylinderMach5 sphereMach2}; do
+    rm -rf "run/$c"; mkdir "run/$c"; cp -r "../tutorials/$c/system" "../tutorials/$c/constant" "../tutorials/$c/Allrun" "run/$c"; rm -rf "run/$c/constant/polyMesh"
+    ( cd "run/$c" && sed '/^python3/d' Allrun > Alltest.run && chmod +x Alltest.run && ./Alltest.run > log.Allrun 2>&1 )
+    python3 compare.py "run/$c" "reference/$c.csv"
+done

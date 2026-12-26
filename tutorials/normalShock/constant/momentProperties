@@ -1,0 +1,18 @@
+FoamFile { version 2.0; format ascii; class dictionary; object momentProperties; }
+// Normal shock at Mach 4 in a gas of Maxwell molecules (viscosity in proportion to the temperature).
+// Units: mean free path of the stream, pressure and temperature of the stream, R = 1. The viscosity is then mu/(rho sqrt(RT) L) = Kn/sqrt(pi/2)
+// with Kn = lambda/L and lambda = mu sqrt(pi R T/2)/p.
+
+gas { viscosity 0.797885; }
+
+// R13-2003 | R13-2003restricted | R13-2005 | R13-2008NSF | R13-2008 | R13-2013 | R13-linear
+closure R13-2003;
+
+initial { shock { position (0 0 0); thickness 8; } }        // stream in front, Rankine-Hugoniot state behind
+fixedMass on;                                               // the mass of the start state holds the shock in its place
+
+boundary
+{
+    inlet  { type freeStream; p 1; T 1; U (5.163977795 0 0); }     // M sqrt(5/3)
+    outlet { type pressureOutlet; p 19.75; }                 // (5 M^2 - 1)/4
+}

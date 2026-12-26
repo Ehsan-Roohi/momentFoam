@@ -1,0 +1,19 @@
+FoamFile { version 2.0; format ascii; class dictionary; object momentProperties; }
+// Normal shock at Mach 8 in a gas of Maxwell molecules, with the molecules that come back through the shock taken from the
+// kinetic equation: the kinetic-precursor closure of E. Roohi, arXiv:2612.01790 (2026).
+// Units: mean free path of the stream, pressure and temperature of the stream, R = 1. The viscosity is then mu/(rho sqrt(RT) L) = Kn/sqrt(pi/2)
+// with Kn = lambda/L and lambda = mu sqrt(pi R T/2)/p.
+
+gas { viscosity 0.797885; }                                 // collisions Shakhov; for the relaxation model of the paper
+
+closure R13-2003;
+precursor { velocities 16; }                                // delete this line for R13 alone
+
+initial { shock { position (0 0 0); thickness 10; } }
+fixedMass on;
+
+boundary
+{
+    inlet  { type freeStream; p 1; T 1; U (10.32795559 0 0); }     // M sqrt(5/3)
+    outlet { type pressureOutlet; p 79.75; }                       // (5 M^2 - 1)/4
+}

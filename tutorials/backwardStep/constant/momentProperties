@@ -1,0 +1,14 @@
+FoamFile { version 2.0; format ascii; class dictionary; object momentProperties; }
+// Backward-facing step between two pressures.
+// Units: height of the channel behind the step, pressure and temperature of the inlet, R = 1. The viscosity is then mu/(rho sqrt(RT) L) = Kn/sqrt(pi/2)
+// with Kn = lambda/L and lambda = mu sqrt(pi R T/2)/p.
+
+gas { viscosity 0.0398942; }
+
+initial { p 0.75; }
+boundary
+{
+    inlet  { type pressureInlet; p 1; T 1; }
+    outlet { type pressureOutlet; p 0.5; }
+    walls  { type wall; T 1; }
+}

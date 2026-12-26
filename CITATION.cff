@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "If you use momentFoam, please cite it as below."
+title: "momentFoam: the regularized 13-moment equations of rarefied gas flow on OpenFOAM meshes"
+type: software
+authors:
+  - family-names: Roohi
+    given-names: Ehsan
+    orcid: "https://orcid.org/0000-0001-5739-3210"
+    affiliation: "University of Massachusetts Amherst"
+repository-code: "https://github.com/Ehsan-Roohi/momentFoam"
+license: GPL-3.0-or-later
+version: "0.1"
+date-released: "2026-12-26"
+keywords:
+  - regularized 13-moment equations
+  - R13
+  - rarefied gas dynamics
+  - moment method
+  - OpenFOAM
+  - shock wave

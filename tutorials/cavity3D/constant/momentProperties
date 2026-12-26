@@ -1,0 +1,13 @@
+FoamFile { version 2.0; format ascii; class dictionary; object momentProperties; }
+// Lid-driven flow in a cube, Kn = 0.1.
+// Units: edge, pressure and temperature of the gas at rest, R = 1. The viscosity is then mu/(rho sqrt(RT) L) = Kn/sqrt(pi/2)
+// with Kn = lambda/L and lambda = mu sqrt(pi R T/2)/p.
+
+gas { viscosity 0.0797885; }
+meanDensity 1;
+
+boundary
+{
+    lid   { type wall; T 1; U (0.1 0 0); }
+    walls { type wall; T 1; }
+}

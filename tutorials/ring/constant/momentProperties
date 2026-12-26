@@ -1,0 +1,18 @@
+FoamFile { version 2.0; format ascii; class dictionary; object momentProperties; }
+// Gas between two rotating cylinders of different temperature, Kn = 0.1: the linear R13 equations have an exact solution, published by
+// L. Theisen and M. Torrilhon, ACM Trans. Math. Softw. 47 (2021) 17 (test r13_01_coeffs_nosources_rot_noinflow of fenicsR13).
+// Its walls have the temperatures 1 and 2 and the speeds -1 and 1. Here these are times 1e-4, so that the products in the balances of
+// stress and heat flux do not count.
+// Units: length, pressure and temperature of the gas, R = 1. Their Kn is mu/(rho sqrt(RT) L), the viscosity here. Their factor
+// chi~ = 1 is sqrt(2/pi) chi/(2 - chi) with the accommodation chi = 1.1124 (more than one, for this comparison only).
+
+gas { viscosity 0.1; }
+meanDensity 1;
+closure R13-linear;
+wallConditions Onsager;
+
+boundary
+{
+    inner { type wall; T 1.0001; omega (0 0 -2e-4); accommodation 1.11241847424669; }
+    outer { type wall; T 1.0002; omega (0 0 5e-5); accommodation 1.11241847424669; }
+}

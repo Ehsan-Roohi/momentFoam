@@ -1,0 +1,31 @@
+seed 12345
+units si
+dimension 3
+global gridcut 0.0 comm/sort yes
+boundary o p p
+create_box -20.0 15.0 0 0.25 0 0.25
+create_grid 140 1 1
+balance_grid rcb cell
+species shock.species Ar
+mixture up Ar nrho 2.2097087e+18 vstream 645.1865 0 0 temp 300.0
+mixture down Ar nrho 5.0507627e+18 vstream 282.26909 0 0 temp 623.4375
+global nrho 2.2097087e+18 fnum 8.6316746e+13
+region left block INF 0 INF INF INF INF
+region right block 0 INF INF INF INF INF
+create_particles up n 0 region left
+create_particles down n 0 region right
+collide vss all shock.vss
+fix in emit/face up xlo
+fix out emit/face down xhi
+timestep 4.4808473e-05
+stats 2000
+stats_style step cpu np ncoll
+run 8000
+compute g grid all all n nrho u
+compute t thermal/grid all all temp
+compute p pflux/grid all all momxx momyy
+compute e eflux/grid all all heatx
+fix a ave/grid all 2 2000 4000 c_g[*] c_t[*] c_p[*] c_e[*] ave running
+dump d grid all 4000 M2.grid id xc f_a[*]
+
+run 40000
