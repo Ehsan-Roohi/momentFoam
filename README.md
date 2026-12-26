@@ -28,7 +28,7 @@ The headers of Eigen 3 are needed (package `libeigen3-dev`, or `EIGEN_INC=<folde
 in wedges and in one dimension; without it Eigen does this more slowly, with the same results. On Unity (UMass) the script loads the modules
 `openmpi/4.1.6 openfoam/2512` by itself; the build with v2512 has not been tried yet.
 
-    tests/Alltest                         # eleven cases with R13 and ten with R26 against reference loads, four to five minutes on two cores
+    tests/Alltest                         # eleven cases with R13 and ten with R26 against reference loads, four to seven minutes on two cores
     python3 tests/equations/equations.py  # the R26 equations against integration over the molecular velocity (g++, numpy)
 
 On a cluster run the tests as a job, for example `srun -c 4 --mem=8G -t 30 tests/Alltest`.
@@ -41,7 +41,7 @@ On a cluster run the tests as a job, for example `srun -c 4 --mem=8G -t 30 tests
 | tutorial | flow | cells | R13 | R26 |
 |---|---|---|---|---|
 | `particle` | a grain given as STL surface, snappyHexMesh, slow stream, Kn 0.1 | 9 988 | 14 s | 52 s |
-| `sphereMach2` | sphere at Mach 2, Kn 0.1, snappyHexMesh, compared with DSMC | 10 464 | 44 s | 4 min |
+| `sphereMach2` | sphere at Mach 2, Kn 0.1, snappyHexMesh, compared with DSMC | 10 464 | 44 s | 4 to 7 min |
 | `cylinderMach1.8` | cylinder at Mach 1.8, Kn 0.1, compared with DSMC | 3 072 | 4 s | 17 s |
 | `cylinderMach2` | cylinder at Mach 2, Kn 0.1, compared with DSMC | 2 048 | 3 s | ends at Mach 1.86 |
 | `cylinderMach5` | cylinder at Mach 5, Kn 0.1, compared with DSMC | 3 072 | 13 s | - |
