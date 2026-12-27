@@ -1,14 +1,14 @@
-"""compare.py <case> <reference.csv>: loads of the patches against those of the reference run"""
+"""compare.py <case> <reference.csv> [program]: loads of the patches against those of the reference run"""
 import csv, os, re, sys
-case, ref = sys.argv[1:3]
+case, ref = sys.argv[1:3]; exe = sys.argv[3] if len(sys.argv) > 3 else 'momentFoamR13'
 name = os.path.basename(case.rstrip('/'))
 tol = 0.03 if name in ('particle', 'sphereMach2') else 1e-5             # snappyHexMesh makes another mesh in every version of OpenFOAM
-log = os.path.join(case, 'log.momentFoamR13')
+log = os.path.join(case, 'log.' + exe)
 text = open(log).read() if os.path.exists(log) else ''
-m = re.search(r'momentFoamR13 converged: ([\d.eE+-]+) s', text)
+m = re.search(exe + r' converged: ([\d.eE+-]+) s', text)
 if not m:
     print('%-20s FAILED: not converged, see %s' % (name, log)); sys.exit(1)
-d = os.path.join(case, 'postProcessing', 'momentFoamR13'); t = max(os.listdir(d), key=float)
+d = os.path.join(case, 'postProcessing', exe); t = max(os.listdir(d), key=float)
 read = lambda p: {r['patch']: r for r in csv.DictReader(open(p))}
 A, B = read(os.path.join(d, t, 'patches.csv')), read(ref)
 worst, kinds = 0., (('Fx', 'Fy', 'Fz'), ('heat',), ('massFlow',))

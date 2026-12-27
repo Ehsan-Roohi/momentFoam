@@ -1,17 +1,21 @@
 /*---------------------------------------------------------------------------*\
 Application
-    momentFoamR13
+    momentFoamR13, momentFoamR26
 
 Description
     Steady rarefied gas flow by the nonlinear regularized 13-moment (R13)
-    equations on any OpenFOAM mesh in two or three dimensions: walls of any
-    shape with slip and temperature jump, free stream, pressure inlets and
-    outlets, planes of symmetry, wedges and cyclic patches.
+    or 26-moment (R26) equations on any OpenFOAM mesh in two or three
+    dimensions: walls of any shape with slip and temperature jump, free
+    stream, pressure inlets and outlets, planes of symmetry, wedges and
+    cyclic patches. One source for two programs: MF_MODEL = 13 or 26
+    (../momentFoamR26/Make).
 
     Input:  constant/momentProperties, system/momentSolution (optional),
-            fields rho U T q sigma of the start time (optional).
-    Output: rho p T U q sigma, forces and heat of every patch, and
-            postProcessing/momentFoamR13/<time>/{patches,surface}.csv.
+            fields rho U T q sigma of the start time (optional; R26: also
+            mx my mz R Delta, zero if they are missing).
+    Output: rho p T U q sigma (R26: also mx my mz R Delta), forces and heat
+            of every patch, and
+            postProcessing/<program>/<time>/{patches,surface}.csv.
 \*---------------------------------------------------------------------------*/
 
 #include "argList.H"
@@ -32,6 +36,17 @@ Description
 
 using namespace Foam;
 
+#ifndef MF_MODEL
+#define MF_MODEL 13
+#endif
+#if MF_MODEL == 26
+#define MF_NAME "momentFoamR26"
+enum { MODEL = 100 };                                   // r13::Vars<102>, <103>
+#else
+#define MF_NAME "momentFoamR13"
+enum { MODEL = 0 };                                     // r13::Vars<2>, <3>
+#endif
+
 struct Scales { scalar L, p, T, R, rho, a, q; };
 
 template<class Type>
@@ -48,12 +63,137 @@ autoPtr<GeometricField<Type, fvPatchField, volMesh>> field(const fvMesh& mesh, c
     return autoPtr<F>::New(io, mesh, dimensioned<Type>("init", dims, init), types);
 }
 
-template<int DIM>
-int run(Time& runTime, fvMesh& mesh, const r13::Mesh& md, const MeshMap& map, r13::Problem P, r13::Controls ctl, const Scales& s,
-        const dictionary& props, const dictionary& sol)
+// the moments that R26 has beyond R13: mx_jk = m_xjk, my, mz, R and Delta as fields
+struct Higher
 {
-    typedef r13::Vars<DIM> Var;
-    enum { NV = Var::NV };
+    typedef GeometricField<symmTensor, fvPatchField, volMesh> F2;
+    typedef GeometricField<scalar, fvPatchField, volMesh> F0;
+    autoPtr<F2> m[3], R;
+    autoPtr<F0> D;
+    bool found = false;
+    void read(const fvMesh& mesh, const wordList& types)
+    {
+        static const char* name[3] = {"mx", "my", "mz"};
+        const dimensionSet d3(dimMass/pow3(dimTime)), d4(dimPressure*sqr(dimVelocity));
+        for (int i = 0; i < 3; ++i) m[i] = field<symmTensor>(mesh, name[i], d3, Zero, types, found);
+        R = field<symmTensor>(mesh, "R", d4, Zero, types, found);
+        D = field<scalar>(mesh, "Delta", d4, 0, types, found);
+    }
+    void write() { for (int i = 0; i < 3; ++i) m[i]->write(); R->write(); D->write(); }
+    void constraints(label pi)
+    {
+        for (int i = 0; i < 3; ++i) m[i]->boundaryFieldRef()[pi].evaluate();
+        R->boundaryFieldRef()[pi].evaluate(); D->boundaryFieldRef()[pi].evaluate();
+    }
+};
+// one entity: cell i (pi < 0) or face i of the patch pi
+inline void getHigher(r13::State<double>&, const Higher&, label, label, const MeshMap&, const Scales&) {}
+inline void putHigher(const r13::State<double>&, Higher&, label, label, const MeshMap&, const Scales&) {}
+template<class F> auto at(F& f, label pi, label i) -> decltype(f[i]) { return pi < 0 ? f[i] : f.boundaryField()[pi][i]; }
+inline void getHigher(r13::State26<double>& a, const Higher& h, label pi, label i, const MeshMap& map, const Scales& s)
+{
+    tensor M[3];
+    for (int k = 0; k < 3; ++k) M[k] = tensor(at(*h.m[k], pi, i));
+    const tensor R(at(*h.R, pi, i));
+    for (int k = 0; k < 10; ++k) a.m[k] = M[map.ax[r13::S3I[k]]][3*map.ax[r13::S3J[k]] + map.ax[r13::S3K[k]]]/s.q;
+    static const int I[6] = {0, 0, 0, 1, 1, 2}, J[6] = {0, 1, 2, 1, 2, 2};
+    for (int k = 0; k < 6; ++k) a.R[k] = R[3*map.ax[I[k]] + map.ax[J[k]]]/(s.p*sqr(s.a));
+    a.D = at(*h.D, pi, i)/(s.p*sqr(s.a));
+}
+inline void putHigher(const r13::State26<double>& a, Higher& h, label pi, label i, const MeshMap& map, const Scales& s)
+{
+    for (int k = 0; k < 3; ++k)                         // solver direction k
+    {
+        double t[6];
+        for (int j = 0; j < 3; ++j) for (int l = j; l < 3; ++l) t[r13::SY[j][l]] = a.m[r13::SY3[k][j][l]];
+        const symmTensor x(map.outS(t)*s.q);
+        Higher::F2& f = *h.m[map.ax[k]];
+        if (pi < 0) f.primitiveFieldRef()[i] = x; else f.boundaryFieldRef()[pi][i] = x;
+    }
+    const symmTensor x(map.outS(a.R)*(s.p*sqr(s.a)));
+    const scalar d = a.D*s.p*sqr(s.a);
+    if (pi < 0) { h.R->primitiveFieldRef()[i] = x; h.D->primitiveFieldRef()[i] = d; }
+    else { h.R->boundaryFieldRef()[pi][i] = x; h.D->boundaryFieldRef()[pi][i] = d; }
+}
+
+inline void scaleHigher(r13::State<double>&, scalar, scalar) {}
+inline void scaleHigher(r13::State26<double>& a, scalar f3, scalar f4)
+{
+    for (int i = 0; i < 10; ++i) a.m[i] *= f3;
+    for (int i = 0; i < 6; ++i) a.R[i] *= f4;
+    a.D *= f4;
+}
+
+template<int K>
+int run(Time& runTime, fvMesh& mesh, const r13::Mesh& md, const MeshMap& map, r13::Problem P, r13::Controls ctl, const Scales& s,
+        const dictionary& props, const dictionary& sol, std::vector<double>* result = nullptr);
+
+// R26 starts from the solution of the R13 equations: m, R and Delta from their closure
+template<int K> struct FromR13
+{
+    enum { L = K - 100, NV = r13::Vars<K>::NV, NL = r13::Vars<L>::NV };
+    static int solve(Time& runTime, fvMesh& mesh, const r13::Mesh& md, const MeshMap& map, const r13::Problem& P, r13::Controls ctl, const Scales& s,
+                     const dictionary& props, const dictionary& sol, std::vector<double>& X)
+    {
+        ctl.tol = std::max(ctl.tol, 1e-4);
+        return run<L>(runTime, mesh, md, map, P, ctl, s, props, sol, &X);
+    }
+    static void convert(const r13::Mesh& md, const r13::Problem& P, const std::vector<double>& Y, std::vector<double>& X)
+    {
+        r13::Residual<L, double> res(md, P);
+        std::vector<double> R(Y.size());
+        if (!res(Y.data(), R.data())) return;
+        for (int e = 0; e < md.N + md.NB; ++e)
+        {
+            const r13::State<double> a = r13::Vars<L>::state(&Y[size_t(e)*NL]);
+            const int b = e - md.N;
+            r13::Closure<double> c = res.cc[b < 0 ? e : md.bown[b]];
+            if (b >= 0 && P.patch[md.bpatch[b]].type == r13::WALL)
+            {
+                r13::Grad<double> g;
+                r13::gradient<L>(&res.Gb[size_t(b)*r13::Vars<L>::DIM*NL], g);
+                c = r13::closure(a, g, r13::viscosity(P.mu0, P.omega, a.th), P.wallVariant);
+            }
+            r13::State26<double> x;
+            x.r = a.r; x.th = a.th; x.D = c.D;
+            for (int i = 0; i < 3; ++i) { x.u[i] = a.u[i]; x.q[i] = a.q[i]; }
+            for (int i = 0; i < 6; ++i) { x.s[i] = a.s[i]; x.R[i] = c.R[i]; }
+            for (int i = 0; i < 10; ++i) x.m[i] = c.m[i];
+            r13::Vars<K>::put(x, &X[size_t(e)*NV]);
+        }
+    }
+    // the 13 moments of X
+    static std::vector<double> lower(const std::vector<double>& X)
+    {
+        std::vector<double> Y(X.size()/NV*NL);
+        for (size_t e = 0; e < X.size()/NV; ++e)
+        {
+            const r13::State26<double> a = r13::Vars<K>::state(&X[e*NV]);
+            r13::State<double> x;
+            x.r = a.r; x.th = a.th;
+            for (int i = 0; i < 3; ++i) { x.u[i] = a.u[i]; x.q[i] = a.q[i]; }
+            for (int i = 0; i < 6; ++i) x.s[i] = a.s[i];
+            r13::Vars<L>::put(x, &Y[e*NL]);
+        }
+        return Y;
+    }
+};
+struct NoR13
+{
+    static int solve(Time&, fvMesh&, const r13::Mesh&, const MeshMap&, const r13::Problem&, const r13::Controls&, const Scales&, const dictionary&, const dictionary&, std::vector<double>&) { return 1; }
+    static void convert(const r13::Mesh&, const r13::Problem&, const std::vector<double>&, std::vector<double>&) {}
+    static std::vector<double> lower(const std::vector<double>& X) { return X; }
+};
+template<> struct FromR13<2> : NoR13 {};
+template<> struct FromR13<3> : NoR13 {};
+
+template<int K>
+int run(Time& runTime, fvMesh& mesh, const r13::Mesh& md, const MeshMap& map, r13::Problem P, r13::Controls ctl, const Scales& s,
+        const dictionary& props, const dictionary& sol, std::vector<double>* result)
+{
+    typedef r13::Vars<K> Var;
+    typedef typename Var::template StateOf<double> St;
+    enum { NV = Var::NV, DIM = Var::DIM };
     const polyBoundaryMesh& pbm = mesh.boundaryMesh();
     const label N = md.N, NB = md.NB;
 
@@ -76,27 +216,45 @@ int run(Time& runTime, fvMesh& mesh, const r13::Mesh& md, const MeshMap& map, r1
     autoPtr<volVectorField> q = field<vector>(mesh, "q", dimMass/pow3(dimTime), Zero, types, found);
     autoPtr<volSymmTensorField> S = field<symmTensor>(mesh, "sigma", dimPressure, Zero, types, found);
 
+    const bool is26 = K > 100;
+    Higher higher;
+    if (is26) higher.read(mesh, types);
+
     std::vector<double> X(size_t(N + NB)*NV);
-    auto get = [&](double* x, scalar r, scalar t, const vector& u, const vector& qq, const symmTensor& sg)
+    auto get = [&](double* x, label pi, label i, scalar r, scalar t, const vector& u, const vector& qq, const symmTensor& sg)
     {
-        r13::State<double> a;
+        St a;
         const r13::Vec v = map.in(u), w = map.in(qq);
         const tensor g(sg);
         a.r = r/s.rho; a.th = t/s.T;
         for (int i = 0; i < 3; ++i) { a.u[i] = v[i]/s.a; a.q[i] = w[i]/s.q; }
         static const int I[6] = {0, 0, 0, 1, 1, 2}, J[6] = {0, 1, 2, 1, 2, 2};
         for (int k = 0; k < 6; ++k) a.s[k] = g[3*map.ax[I[k]] + map.ax[J[k]]]/s.p;
+        getHigher(a, higher, pi, i, map, s);
         Var::put(a, x);
     };
-    for (label c = 0; c < N; ++c) get(&X[size_t(c)*NV], (*rho)[c], (*T)[c], (*U)[c], (*q)[c], (*S)[c]);
+    for (label c = 0; c < N; ++c) get(&X[size_t(c)*NV], -1, c, (*rho)[c], (*T)[c], (*U)[c], (*q)[c], (*S)[c]);
     forAll(map.patchOf, k)
     {
         const label pi = map.patchOf[k];
         forAll(pbm[pi], i)
-            get(&X[size_t(N + map.start[k] + i)*NV], rho->boundaryField()[pi][i], T->boundaryField()[pi][i], U->boundaryField()[pi][i],
+            get(&X[size_t(N + map.start[k] + i)*NV], pi, i, rho->boundaryField()[pi][i], T->boundaryField()[pi][i], U->boundaryField()[pi][i],
                 q->boundaryField()[pi][i], S->boundaryField()[pi][i]);
     }
-    Info<< (found ? "start from the fields of time " : "start from a uniform gas, time ") << runTime.timeName() << nl;
+    if (!is26 || found) Info<< (found ? "start from the fields of time " : "start from a uniform gas, time ") << runTime.timeName() << nl;
+    if (is26 && !higher.found && (found || sol.getOrDefault<word>("startFrom", "R13") == "R13"))
+    {
+        std::vector<double> Y;
+        if (found) Y = FromR13<K>::lower(X);
+        else
+        {
+            Info<< "start from the solution of the R13 equations" << nl;
+            if (FromR13<K>::solve(runTime, mesh, md, map, P, ctl, s, props, sol, Y)) Info<< "    (not converged)" << nl;
+            Info<< nl;
+        }
+        FromR13<K>::convert(md, P, Y, X);
+        found = true;
+    }
 
     // a normal shock as the start state: the stream in front of the plane, the Rankine-Hugoniot state behind it. Above
     // startMach the shock of this Mach number comes first (below)
@@ -116,7 +274,7 @@ int run(Time& runTime, fvMesh& mesh, const r13::Mesh& md, const MeshMap& map, r1
             const scalar y = (c[0] - x0[0])*n[0] + (c[1] - x0[1])*n[1] + (c[2] - x0[2])*n[2];
             const scalar f = w > 0 ? 0.5*(1 + Foam::tanh(2*y/w)) : (y > 0 ? 1.0 : 0.0);
             const scalar r = 1 + f*(rr - 1), pp = 1 + f*(pr - 1);        // mass flux kept
-            r13::State<double> a = Var::state(x);
+            St a = Var::state(x);
             a.r = p0/(s.R*T0)/s.rho*r; a.th = T0/s.T*pp/r;
             for (int i = 0; i < 3; ++i) a.u[i] = u[i]/r;
             Var::put(a, x);
@@ -142,7 +300,7 @@ int run(Time& runTime, fvMesh& mesh, const r13::Mesh& md, const MeshMap& map, r1
                 int near = wall[0];
                 for (const int b : wall) { const scalar y = r13::mag(c - md.bx[b]); if (y < d) { d = y; near = b; } }
                 const r13::PatchData& pd = P.patch[md.bpatch[near]];
-                r13::State<double> a = Var::state(x);
+                St a = Var::state(x);
                 const scalar f = Foam::tanh(d/w), pp = a.r*a.th;
                 for (int i = 0; i < 3; ++i) a.u[i] = f*a.u[i];
                 a.th = f*a.th + (1 - f)*pd.T;
@@ -170,7 +328,7 @@ int run(Time& runTime, fvMesh& mesh, const r13::Mesh& md, const MeshMap& map, r1
         Info<< (fixedMass ? "mass of the start state kept" : "closed domain") << ": mean density " << P.meanRho*s.rho << nl;
     }
 
-    r13::Solver<DIM> sv(md, P, ctl);
+    r13::Solver<K> sv(md, P, ctl);
     sv.log = [](const std::string& t) { Info<< "   " << t.c_str() << endl; };
     // Stages on the way to the equations as given: a larger viscosity, a slower stream, first-order dissipation. A body in a
     // stream above startMach (2.5) is brought up to its speed by factors of 1.3, a normal shock above startMach (4) by steps
@@ -207,10 +365,11 @@ int run(Time& runTime, fvMesh& mesh, const r13::Mesh& md, const MeshMap& map, r1
         scalar a = 0, v = 0;
         for (size_t e = 0; e < X.size(); e += NV)
         {
-            r13::State<double> b = Var::state(&X[e]);
+            St b = Var::state(&X[e]);
             const scalar r = r1 + (b.r - r1)*fr, pp = q1 + (b.r*b.th - q1)*fp, fu = M2/M1*b.r/r;
             b.r = r; b.th = pp/r;
             for (int i = 0; i < 3; ++i) { b.u[i] *= fu; b.q[i] *= fs*M2/M1; }
+            scaleHigher(b, fs*M2/M1, fs*sqr(M2/M1));
             for (int i = 0; i < 6; ++i) b.s[i] *= fs;
             Var::put(b, &X[e]);
             const size_t c = e/NV;
@@ -224,9 +383,10 @@ int run(Time& runTime, fvMesh& mesh, const r13::Mesh& md, const MeshMap& map, r1
         const scalar th0 = T0/s.T;
         for (size_t e = 0; e < X.size(); e += NV)
         {
-            r13::State<double> a = Var::state(&X[e]);
+            St a = Var::state(&X[e]);
             for (int i = 0; i < 3; ++i) { a.u[i] *= f; a.q[i] *= f*f*f; }
             for (int i = 0; i < 6; ++i) a.s[i] *= f*f;
+            scaleHigher(a, f*f*f, f*f*f*f);
             a.th = max(th0 + (a.th - th0)*f*f, 0.2*a.th);
             Var::put(a, &X[e]);
         }
@@ -290,27 +450,31 @@ int run(Time& runTime, fvMesh& mesh, const r13::Mesh& md, const MeshMap& map, r1
     if (!ok && begun) { Info<< nl << "the next stage did not converge: the results are those of the stage "; say(now); Info<< endl; }
     std::vector<double> r;
     sv.residual(X, r);
-    Info<< nl << (ok ? "momentFoamR13 converged: " : "momentFoamR13 NOT converged: ") << r13::wallTime() - t0 << " s, max|r| " << sv.peak(r)
+    const word name(is26 || !MODEL ? MF_NAME : "R13");
+    Info<< nl << name << (ok ? " converged: " : " NOT converged: ") << r13::wallTime() - t0 << " s, max|r| " << sv.peak(r)
         << ", " << sv.nJac << " Jacobians (" << sv.tJac << " s), factorisations " << sv.tFac << " s, " << sv.nLin << " linear iterations ("
         << sv.tPre << " s in the preconditioner), " << sv.nRes << " residuals (" << sv.tRes << " s)" << endl;
+
+    if (result) { result->swap(X); return ok ? 0 : 1; }
 
     // ---- fields
     ++time;
     runTime.setTime(scalar(time), time);
     volScalarField p(IOobject("p", runTime.timeName(), mesh, IOobject::NO_READ, IOobject::NO_WRITE), mesh, dimensionedScalar("p", dimPressure, 0), types);
-    auto put = [&](const double* x, scalar& r_, scalar& t_, vector& u_, vector& q_, symmTensor& s_, scalar& p_)
+    auto put = [&](const double* x, label pi, label i, scalar& r_, scalar& t_, vector& u_, vector& q_, symmTensor& s_, scalar& p_)
     {
-        const r13::State<double> a = Var::state(x);
+        const St a = Var::state(x);
         r_ = a.r*s.rho; t_ = a.th*s.T; p_ = a.r*a.th*s.p;
         u_ = map.out(a.u)*s.a; q_ = map.out(a.q)*s.q; s_ = map.outS(a.s)*s.p;
+        putHigher(a, higher, pi, i, map, s);
     };
     for (label c = 0; c < N; ++c)
-        put(&X[size_t(c)*NV], rho->primitiveFieldRef()[c], T->primitiveFieldRef()[c], U->primitiveFieldRef()[c], q->primitiveFieldRef()[c], S->primitiveFieldRef()[c], p.primitiveFieldRef()[c]);
+        put(&X[size_t(c)*NV], -1, c, rho->primitiveFieldRef()[c], T->primitiveFieldRef()[c], U->primitiveFieldRef()[c], q->primitiveFieldRef()[c], S->primitiveFieldRef()[c], p.primitiveFieldRef()[c]);
     forAll(map.patchOf, k)
     {
         const label pi = map.patchOf[k];
         forAll(pbm[pi], i)
-            put(&X[size_t(N + map.start[k] + i)*NV], rho->boundaryFieldRef()[pi][i], T->boundaryFieldRef()[pi][i], U->boundaryFieldRef()[pi][i],
+            put(&X[size_t(N + map.start[k] + i)*NV], pi, i, rho->boundaryFieldRef()[pi][i], T->boundaryFieldRef()[pi][i], U->boundaryFieldRef()[pi][i],
                 q->boundaryFieldRef()[pi][i], S->boundaryFieldRef()[pi][i], p.boundaryFieldRef()[pi][i]);
     }
     forAll(pbm, pi)
@@ -318,11 +482,13 @@ int run(Time& runTime, fvMesh& mesh, const r13::Mesh& md, const MeshMap& map, r1
         {
             rho->boundaryFieldRef()[pi].evaluate(); T->boundaryFieldRef()[pi].evaluate(); p.boundaryFieldRef()[pi].evaluate();
             U->boundaryFieldRef()[pi].evaluate(); q->boundaryFieldRef()[pi].evaluate(); S->boundaryFieldRef()[pi].evaluate();
+            if (is26) higher.constraints(pi);
         }
     rho->write(); T->write(); U->write(); q->write(); S->write(); p.write();
+    if (is26) higher.write();
 
     // ---- loads
-    const fileName dir(runTime.path()/"postProcessing"/"momentFoamR13"/runTime.timeName());
+    const fileName dir(runTime.path()/"postProcessing"/MF_NAME/runTime.timeName());
     mkDir(dir);
     OFstream pf(dir/"patches.csv"), sf(dir/"surface.csv");
     pf.precision(12); sf.precision(9);
@@ -338,7 +504,7 @@ int run(Time& runTime, fvMesh& mesh, const r13::Mesh& md, const MeshMap& map, r1
         forAll(pbm[pi], i)
         {
             const label b = map.start[k] + i;
-            const r13::State<double> a = Var::state(&X[size_t(N + b)*NV]);
+            const St a = Var::state(&X[size_t(N + b)*NV]);
             const double* n = md.bn[b].data();
             double t[3];
             for (int d = 0; d < 3; ++d)
@@ -377,7 +543,7 @@ int main(int argc, char *argv[])
     // Threads that wait should sleep: where other programs run on the same cores, spinning costs several times the work.
     // The OpenMP library reads this before main, so the program starts itself again, once.
     if (!std::getenv("OMP_WAIT_POLICY")) { setenv("OMP_WAIT_POLICY", "passive", 1); execv("/proc/self/exe", argv); }
-    argList::addNote("Steady nonlinear R13 moment equations for rarefied gas flow on any OpenFOAM mesh, two or three dimensions.");
+    argList::addNote("Steady nonlinear R" + std::string(MODEL ? "26" : "13") + " moment equations for rarefied gas flow on any OpenFOAM mesh, two or three dimensions.");
     argList::noParallel();
     argList::addOption("threads", "n", "number of OpenMP threads (default: OMP_NUM_THREADS or all cores)");
     #include "setRootCase.H"
@@ -386,7 +552,8 @@ int main(int argc, char *argv[])
 
     IOdictionary props(IOobject("momentProperties", runTime.constant(), mesh, IOobject::MUST_READ, IOobject::NO_WRITE));
     IOdictionary sol(IOobject("momentSolution", runTime.system(), mesh, IOobject::READ_IF_PRESENT, IOobject::NO_WRITE));
-    if (props.getOrDefault<word>("model", "R13") != "R13") FatalIOErrorInFunction(props) << "momentFoamR13 solves the model R13 only" << exit(FatalIOError);
+    const word model(MODEL ? "R26" : "R13");
+    if (props.getOrDefault<word>("model", model) != model) FatalIOErrorInFunction(props) << MF_NAME << " solves the model " << model << " only" << exit(FatalIOError);
 
     // ---- gas and scales
     const dictionary& gas = props.subDict("gas");
@@ -470,6 +637,25 @@ int main(int argc, char *argv[])
     const word collisions = gas.getOrDefault<word>("collisions", "Maxwell");
     if (collisions == "Shakhov") { P.variant.shakhov(); P.wallVariant.shakhov(); }
     else if (collisions != "Maxwell") FatalIOErrorInFunction(props) << "collisions " << collisions << ": Maxwell or Shakhov" << exit(FatalIOError);
+    // R26: the numbers of the closure that depend on the law of scattering, and the conditions for R_tt and R_nn at walls
+    if (MODEL)
+    {
+        const word sc = gas.getOrDefault<word>("scattering", "GuEmerson");
+        if (sc == "inversePower5") P.rates.scattering(0.631134);
+        else if (sc == "VSS")
+        {
+            const scalar al = gas.getOrDefault<scalar>("alpha", 2.14);
+            P.rates.scattering(8*(al + 1)/((al + 3)*(al + 4)));
+        }
+        else if (sc != "GuEmerson") FatalIOErrorInFunction(gas) << "scattering " << sc << ": GuEmerson, inversePower5 or VSS" << exit(FatalIOError);
+        if (collisions == "Shakhov") P.rates.shakhov();
+        P.rates.brackets = props.getOrDefault<label>("testBrackets", 0);
+        const word wm = props.getOrDefault<word>("wallMoments", "fluxes");
+        P.guEmersonWalls = wm == "GuEmerson";
+        if (!P.guEmersonWalls && wm != "fluxes") FatalIOErrorInFunction(props) << "wallMoments " << wm << ": fluxes or GuEmerson" << exit(FatalIOError);
+        if (P.guEmersonWalls && md.dim == 3) FatalIOErrorInFunction(props) << "wallMoments GuEmerson is for planar flow" << exit(FatalIOError);
+        if (props.found("precursor")) FatalIOErrorInFunction(props) << "the kinetic precursor belongs to the closure of R13" << exit(FatalIOError);
+    }
     // a normal shock: the molecules that come back through it, from the kinetic equation (precursor.H)
     if (props.found("precursor"))
     {
@@ -512,9 +698,15 @@ int main(int argc, char *argv[])
             P.wallDistance.assign(d.begin(), d.end());
         }
     }
-    Info<< "closure " << closureName;
-    if (!P.wallDistance.empty()) Info<< ", at walls " << wallName << " (over " << P.wallRange << " mean free paths)";
-    Info<< nl;
+    if (MODEL)
+        Info<< "R26 equations, phi and psi with C1 " << P.rates.C1 << ", C2 " << P.rates.C2 << ", Y1 " << P.rates.Y1 << ", Y2 " << P.rates.Y2 << ", Y3 " << P.rates.Y3
+            << ", " << (P.guEmersonWalls ? "wall conditions of Gu and Emerson" : "wall conditions for the fluxes") << nl;
+    else
+    {
+        Info<< "closure " << closureName;
+        if (!P.wallDistance.empty()) Info<< ", at walls " << wallName << " (over " << P.wallRange << " mean free paths)";
+        Info<< nl;
+    }
 
     // ---- controls
     r13::Controls ctl;
@@ -532,9 +724,9 @@ int main(int argc, char *argv[])
     ctl.threads = args.getOrDefault<label>("threads", omp_get_max_threads());
 
     const scalar lam = P.mu0*Foam::sqrt(constant::mathematical::pi/2);
-    Info<< nl << "momentFoamR13: " << md.dim << " dimensions, " << md.N << " cells, " << md.NF << " inner faces, " << md.NS << " faces on planes of symmetry, "
+    Info<< nl << MF_NAME ": " << md.dim << " dimensions, " << md.N << " cells, " << md.NF << " inner faces, " << md.NS << " faces on planes of symmetry, "
         << md.NB << " boundary faces" << nl << "    " << md.nNonOrth << " non-orthogonal faces (up to " << md.maxNonOrth << " degrees), " << md.nSkew
         << " skewed faces (up to " << md.maxSkew << "), " << md.nOffset << " boundary faces whose cells lie beside the normal" << nl
         << "    viscosity " << P.mu0 << " in units of rho0 sqrt(R T0) L: mean free path mu sqrt(pi R T0/2)/p0 = " << lam << " L" << nl << endl;
-    return md.dim == 2 ? run<2>(runTime, mesh, md, map, P, ctl, s, props, sol) : run<3>(runTime, mesh, md, map, P, ctl, s, props, sol);
+    return md.dim == 2 ? run<MODEL + 2>(runTime, mesh, md, map, P, ctl, s, props, sol) : run<MODEL + 3>(runTime, mesh, md, map, P, ctl, s, props, sol);
 }

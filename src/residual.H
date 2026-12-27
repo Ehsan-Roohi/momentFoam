@@ -30,7 +30,9 @@
 #ifndef R13_RESIDUAL_H
 #define R13_RESIDUAL_H
 
+#include <type_traits>
 #include "kernels.H"
+#include "kernels26.H"
 #include "mesh.H"
 #include "precursor.H"
 
@@ -53,6 +55,8 @@ struct Problem
     double rcV = 1.0, rcK = 16.0/15.0;                  // of Rhie & Chow: the parts hc2/mu and mu/(rho^2 theta)
     bool tangentialPe = false;
     WallCoefficients wall;
+    Rates26 rates;                                      // R26: relaxation of the moments (kernels26.H)
+    bool guEmersonWalls = false;                        // R26, planar: conditions C6 and C7 of Gu & Emerson
     bool outgoing = true;                               // walls: extrapolate the waves that run to the wall
     double force[3] = {0, 0, 0};                        // acceleration
     int pinCell = -1;                                   // closed domain: its mass balance is replaced by a condition on
@@ -62,18 +66,23 @@ struct Problem
     int stream = -1;                                    // the patch of the stream
 };
 
-template<int DIM, class T> class Residual
+// K: the model and the dimension (Vars<K>); 2, 3: R13; 102, 103: R26
+template<int K, class T> class Residual
 {
 public:
-    enum { NV = Vars<DIM>::NV };
-    typedef Vars<DIM> Var;
+    typedef Vars<K> Var;
+    enum { NV = Var::NV, DIM = Var::DIM };
+    typedef typename Var::template StateOf<T> St;
+    typedef typename Var::template GradOf<T> Gr;
+    typedef typename Var::template ClosureOf<T> Cl;
+    typedef typename Var::template SplitOf<T> Sp;
     const Mesh& m;
     Problem P;
     int threads = 1;
 
     std::vector<T> G, Gb, Ub, fl;                       // gradients; owner and second-cell values at walls; face fluxes
-    std::vector<Split<T>> rem;
-    std::vector<Closure<T>> cc;                         // closure fields of the cells
+    std::vector<Sp> rem;
+    std::vector<Cl> cc;                         // closure fields of the cells
     std::vector<T> muc;
     std::vector<T> bMass;                               // mass flux out through every boundary face
 
@@ -93,11 +102,13 @@ public:
     }
 
     // the returning molecules of a normal shock; the Jacobian (Pack) takes them as they were
-    void precursor(const double* X) const
+    void precursor(const double* X) const { precursor(X, std::integral_constant<bool, (K < 100)>()); }
+    void precursor(const double* X, std::true_type) const
     {
         const PatchData& p = P.patch[P.stream];
-        P.kp->template update<DIM>(X, p.p/p.T, std::sqrt(p.U[0]*p.U[0] + p.U[1]*p.U[1] + p.U[2]*p.U[2]), p.T, P.mu0, P.omega);
+        P.kp->template update<K>(X, p.p/p.T, std::sqrt(p.U[0]*p.U[0] + p.U[1]*p.U[1] + p.U[2]*p.U[2]), p.T, P.mu0, P.omega);
     }
+    void precursor(const double*, std::false_type) const {}
     void precursor(const Pack*) const {}
 
     // false: a density or temperature is not positive
@@ -136,25 +147,14 @@ public:
 #pragma omp for schedule(static)
         for (int c = 0; c < N; ++c)
         {
-            const State<T> s = Var::state(X + size_t(c)*NV);
-            const Grad<T> g = grad<DIM>(&G[size_t(c)*DIM*NV]);
+            const St s = Var::state(X + size_t(c)*NV);
+            const Gr g = gradOf(&G[size_t(c)*DIM*NV]);
             muc[c] = viscosity(P.mu0, P.omega, s.th);
-            const Closure<T> cl = cc[c] = cellClosure(c, s, g, muc[c]);
-            Split<T> gp;
-            gradientParts(s, g, muc[c], gp);
-            Split<T>& r = rem[c];
-            for (int i = 0; i < 6; ++i) { r.s[i] = s.s[i] - gp.s[i]; r.c.R[i] = cl.R[i] - gp.c.R[i]; }
-            for (int i = 0; i < 3; ++i) r.q[i] = s.q[i] - gp.q[i];
-            for (int i = 0; i < 10; ++i) r.c.m[i] = cl.m[i] - gp.c.m[i];
-            r.c.D = cl.D - gp.c.D;
-            // the rest of the row waits for the fluxes
-            T rq[3], rs[6];
-            relaxation(s, g, cl, muc[c], rq, rs);
-            State<T> a;
-            a.r = T(0); a.th = T(0);
-            for (int i = 0; i < 3; ++i) { a.u[i] = -s.r*P.force[i]; a.th -= s.r*P.force[i]*s.u[i]; a.q[i] = rq[i]; }
-            for (int i = 0; i < 6; ++i) a.s[i] = rs[i];
-            Var::put(a, Rout + size_t(c)*NV);
+            const Cl cl = cc[c] = cellClosure(c, s, g, muc[c]);
+            Sp gp;
+            parts(s, g, muc[c], gp);
+            remainder(s, cl, gp, rem[c]);
+            Var::put(cellSources(s, g, cl, muc[c]), Rout + size_t(c)*NV);           // the rest of the row waits for the fluxes
         }
 #pragma omp for schedule(static)
         for (int f = 0; f < NF; ++f)
@@ -202,20 +202,17 @@ public:
                 if (m.tN[k][0] != 0 || m.tN[k][1] != 0 || m.tN[k][2] != 0) { Var::put(mirror(Var::state(Y), m.tN[k].data()), img); Y = img; }
                 for (int i = 0; i < DIM; ++i) for (int v = 0; v < NV; ++v) g[i*NV + v] += m.tW[k][i]*Y[v];
             }
-            const State<T> s = Var::state(Fb);
-            Split<T> sp;
+            const St s = Var::state(Fb);
+            Sp sp;
             const PatchData& pd = P.patch[m.bpatch[b]];
             if (extrapolatesClosure(pd, n))
             {
                 double L1, L2, Z1, Z2;
                 extrapolation(s1, s2, L1, L2, Z1, Z2);
-                for (int i = 0; i < 10; ++i) sp.c.m[i] = Z1*cc[o].m[i] + Z2*cc[k2].m[i];
-                for (int i = 0; i < 6; ++i) sp.c.R[i] = Z1*cc[o].R[i] + Z2*cc[k2].R[i];
-                sp.c.D = Z1*cc[o].D + Z2*cc[k2].D;
+                sp.c = combine(Z1, cc[o], Z2, cc[k2]);
             }
-            else sp.c = closure(s, grad<DIM>(g), viscosity(P.mu0, P.omega, s.th), P.patch[m.bpatch[b]].type == WALL ? P.wallVariant : P.variant);
-            for (int i = 0; i < 6; ++i) sp.s[i] = s.s[i];
-            for (int i = 0; i < 3; ++i) sp.q[i] = s.q[i];
+            else sp.c = faceClosure(s, gradOf(g), viscosity(P.mu0, P.omega, s.th), pd.type == WALL);
+            moments(s, sp);
             const T vn = dot(s.u, n.data());
             Var::put(flux(s, sp, vn, n.data()), &fl[size_t(NF + NS + b)*NV]);
             bMass[b] = s.r*vn*m.bA[b];
@@ -263,9 +260,8 @@ public:
         fl.resize(size_t(NF + NS + NB)*NV); rem.resize(N); muc.resize(N);
         if (m.thin) G.resize(size_t(N)*DIM*NV);         // derivatives across a mesh of one cell between two planes: from the cell alone
         T g[DIM*NV];
-        Grad<T> none;
         for (int v = 0; v < DIM*NV; ++v) g[v] = T(0);
-        none = grad<DIM>(g);
+        const Gr none = gradOf(g);
         for (int c = 0; c < N; ++c)
         {
             const T* U = X + size_t(c)*NV;
@@ -286,28 +282,18 @@ public:
                     for (int i = 0; i < DIM; ++i) { g[i*NV + v] += m.cG[k][i]*du; if (across) h[i*NV + v] += m.cG[k][i]*du; }
                 }
             }
-            const State<T> s = Var::state(U);
-            const Grad<T> gr = grad<DIM>(g);
+            const St s = Var::state(U);
             muc[c] = viscosity(P.mu0, P.omega, s.th);
-            Split<T>& r = rem[c];
-            for (int i = 0; i < 6; ++i) r.s[i] = s.s[i];
-            for (int i = 0; i < 3; ++i) r.q[i] = s.q[i];
-            r.c = cellClosure(c, s, h ? grad<DIM>(h) : none, muc[c]);
-            T rq[3], rs[6];
-            relaxation(s, gr, r.c, muc[c], rq, rs);
+            Sp& r = rem[c];
+            moments(s, r);
+            r.c = cellClosure(c, s, h ? gradOf(h) : none, muc[c]);
+            Var::put(cellSources(s, gradOf(g), r.c, muc[c]), Rout + size_t(c)*NV);
             if (h)
             {
-                Split<T> gp;
-                gradientParts(s, grad<DIM>(h), muc[c], gp);
-                for (int i = 0; i < 6; ++i) r.c.R[i] -= gp.c.R[i];
-                for (int i = 0; i < 10; ++i) r.c.m[i] -= gp.c.m[i];
-                r.c.D -= gp.c.D;
+                Sp gp;
+                parts(s, gradOf(h), muc[c], gp);
+                remainderClosure(gp, r);
             }
-            State<T> a;
-            a.r = T(0); a.th = T(0);
-            for (int i = 0; i < 3; ++i) { a.u[i] = -s.r*P.force[i]; a.th -= s.r*P.force[i]*s.u[i]; a.q[i] = rq[i]; }
-            for (int i = 0; i < 6; ++i) a.s[i] = rs[i];
-            Var::put(a, Rout + size_t(c)*NV);
         }
         for (int f = 0; f < NF; ++f)
         {
@@ -338,11 +324,10 @@ public:
                 Var::put(mirror(Var::state(Fb), p.data()), img);
                 for (int i = 0; i < DIM; ++i) for (int v = 0; v < NV; ++v) g[i*NV + v] += m.tW[k][i]*(img[v] - Fb[v]);
             }
-            const State<T> s = Var::state(Fb);
-            Split<T> sp;
-            sp.c = closure(s, grad<DIM>(g), viscosity(P.mu0, P.omega, s.th), P.patch[m.bpatch[b]].type == WALL ? P.wallVariant : P.variant);
-            for (int i = 0; i < 6; ++i) sp.s[i] = s.s[i];
-            for (int i = 0; i < 3; ++i) sp.q[i] = s.q[i];
+            const St s = Var::state(Fb);
+            Sp sp;
+            sp.c = faceClosure(s, gradOf(g), viscosity(P.mu0, P.omega, s.th), P.patch[m.bpatch[b]].type == WALL);
+            moments(s, sp);
             Var::put(flux(s, sp, dot(s.u, n.data()), n.data()), &fl[size_t(NF + NS + b)*NV]);
             boundaryRows(b, s, sp.c, Fb, U1, U2, s1, s2, Rout + size_t(N + b)*NV);
         }
@@ -363,6 +348,16 @@ public:
     }
 
 private:
+    static Gr gradOf(const T* g) { Gr o; gradient<K>(g, o); return o; }
+
+    // ---- what differs between the two models
+    void parts(const State<T>& s, const Grad<T>& g, const T& mu, Split<T>& o) const { gradientParts(s, g, mu, o); }
+    void parts(const State26<T>& s, const Grad26<T>& g, const T& mu, Split26<T>& o) const { gradientParts(s, g, mu, P.rates, o); }
+    State<T> cellSources(const State<T>& s, const Grad<T>& g, const Closure<T>& c, const T& mu) const { return sources(s, g, c, mu, P.force); }
+    State26<T> cellSources(const State26<T>& s, const Grad26<T>& g, const Closure26<T>& c, const T& mu) const { return sources(s, g, c, mu, P.rates, P.force); }
+    Closure<T> faceClosure(const State<T>& s, const Grad<T>& g, const T& mu, bool wall) const { return closure(s, g, mu, wall ? P.wallVariant : P.variant); }
+    Closure26<T> faceClosure(const State26<T>& s, const Grad26<T>& g, const T& mu, bool) const { return closure26(s, g, mu, P.rates); }
+    Closure26<T> cellClosure(int, const State26<T>& s, const Grad26<T>& g, const T& mu) const { return closure26(s, g, mu, P.rates); }
     Closure<T> cellClosure(int c, const State<T>& s, const Grad<T>& g, const T& mu) const
     {
         if (P.kp) { Closure<T> o = closure(s, g, mu, P.variant); P.kp->blend(c, o); return o; }
@@ -393,7 +388,7 @@ private:
         }
     }
 
-    void faceFlux(const T* Uo, const T* Un, const T* Go, const T* Gn, const Split<T>& ro, const Split<T>& rn, const T& muo, const T& mun,
+    void faceFlux(const T* Uo, const T* Un, const T* Go, const T* Gn, const Sp& ro, const Sp& rn, const T& muo, const T& mun,
                   double ho, double hn, double w, double delta, const Vec& n, const Vec& d, const Vec& off, T* out) const
     {
         const double w1 = 1.0 - w;
@@ -414,13 +409,10 @@ private:
             jump[v] = delta*cn;
             for (int i = 0; i < DIM; ++i) g[i*NV + v] = a[i] + cn*n[i];
         }
-        const State<T> s = Var::state(u);
-        Split<T> sp;
-        gradientParts(s, grad<DIM>(g), viscosity(P.mu0, P.omega, s.th), sp);
-        for (int i = 0; i < 6; ++i) { sp.s[i] += w*ro.s[i] + w1*rn.s[i]; sp.c.R[i] += w*ro.c.R[i] + w1*rn.c.R[i]; }
-        for (int i = 0; i < 3; ++i) sp.q[i] += w*ro.q[i] + w1*rn.q[i];
-        for (int i = 0; i < 10; ++i) sp.c.m[i] += w*ro.c.m[i] + w1*rn.c.m[i];
-        sp.c.D += w*ro.c.D + w1*rn.c.D;
+        const St s = Var::state(u);
+        Sp sp;
+        parts(s, gradOf(g), viscosity(P.mu0, P.omega, s.th), sp);
+        addMean(sp, 1.0, w, ro, w1, rn);
         // Rhie and Chow: mean pressure gradient minus the compact one, along the normal
         const int iT = Var::iT;
         const T po = Uo[0]*Uo[iT], pn = Un[0]*Un[iT];
@@ -452,12 +444,12 @@ private:
     }
 
     // -1/2 (|u_n| + c) dW, W: the densities of the balance laws, c = 2.13 sqrt(theta) the fastest signal of Grad's equations
-    static void dissipate(const State<T>& s, const T& un, const T* jump, T* out)
+    static void dissipate(const St& s, const T& un, const T* jump, T* out)
     {
         using std::sqrt;
         const T c = 0.5*(sqrt(un*un + 0.01*s.th) + 2.13*sqrt(s.th));
-        const State<T> d = Var::state(jump);
-        State<T> w = d;
+        const St d = Var::state(jump);
+        St w = d;
         T k(0), e(0);
         for (int i = 0; i < 3; ++i) { k += 0.5*s.u[i]*s.u[i]; e += s.u[i]*d.u[i]; w.u[i] = s.u[i]*d.r + s.r*d.u[i]; }
         w.th = (1.5*s.th + k)*d.r + s.r*e + 1.5*s.r*d.th;
@@ -466,7 +458,7 @@ private:
         for (int v = 0; v < NV; ++v) out[v] -= c*o[v];
     }
 
-    void twoCellFlux(const T* Uo, const T* Un, const T* Ho, const T* Hn, const Vec& d, const Split<T>& ro, const Split<T>& rn, const T& muo, const T& mun, double ho, double hn,
+    void twoCellFlux(const T* Uo, const T* Un, const T* Ho, const T* Hn, const Vec& d, const Sp& ro, const Sp& rn, const T& muo, const T& mun, double ho, double hn,
                      double w, double delta, const Vec& n, double phi, double phiRC, T* out) const
     {
         const double w1 = 1.0 - w;
@@ -477,13 +469,13 @@ private:
             const T cn = (Un[v] - Uo[v])/delta;
             for (int i = 0; i < DIM; ++i) g[i*NV + v] = cn*n[i];
         }
-        const State<T> s = Var::state(u);
+        const St s = Var::state(u);
         const T muf = viscosity(P.mu0, P.omega, s.th);
-        Split<T> sp;
-        gradientParts(s, grad<DIM>(g), muf, sp);
+        Sp sp;
+        parts(s, gradOf(g), muf, sp);
         if (Ho)
         {
-            Split<T> st;
+            Sp st;
             for (int v = 0; v < NV; ++v)
             {
                 T a[DIM], ad(0);
@@ -491,13 +483,10 @@ private:
                 const T cn = (Un[v] - Uo[v] - ad)/delta;
                 for (int i = 0; i < DIM; ++i) g[i*NV + v] = a[i] + cn*n[i];
             }
-            gradientParts(s, grad<DIM>(g), muf, st);
+            parts(s, gradOf(g), muf, st);
             sp.c = st.c;
         }
-        for (int i = 0; i < 6; ++i) { sp.s[i] = phi*sp.s[i] + w*ro.s[i] + w1*rn.s[i]; sp.c.R[i] += w*ro.c.R[i] + w1*rn.c.R[i]; }
-        for (int i = 0; i < 3; ++i) sp.q[i] = phi*sp.q[i] + w*ro.q[i] + w1*rn.q[i];
-        for (int i = 0; i < 10; ++i) sp.c.m[i] += w*ro.c.m[i] + w1*rn.c.m[i];
-        sp.c.D += w*ro.c.D + w1*rn.c.D;
+        addMean(sp, phi, w, ro, w1, rn);
         const int iT = Var::iT;
         const T dd = 0.5*(P.rcV*(ho/muo + hn/mun) + P.rcK*(muo/(Uo[0]*Uo[0]*Uo[iT]) + mun/(Un[0]*Un[0]*Un[iT])));
         const T vn = dot(s.u, n.data()) - phiRC*dd*(Un[0]*Un[iT] - Uo[0]*Uo[iT])/delta;
@@ -510,25 +499,30 @@ private:
         }
     }
 
+    // two tangents to a face with the outward normal no = -n
+    static void tangents(const Vec& no, const double* n, double tg[2][3])
+    {
+        tg[0][0] = -no[1]; tg[0][1] = no[0]; tg[0][2] = 0.0; tg[1][0] = tg[1][1] = 0.0; tg[1][2] = 1.0;
+        if (DIM == 2) return;
+        int a = 0;
+        for (int i = 1; i < 3; ++i) if (std::fabs(n[i]) < std::fabs(n[a])) a = i;
+        double e[3] = {0, 0, 0};
+        e[a] = 1.0;
+        const double l = std::sqrt(1.0 - n[a]*n[a]);
+        for (int i = 0; i < 3; ++i) tg[0][i] = (e[i] - n[a]*n[i])/l;
+        tg[1][0] = n[1]*tg[0][2] - n[2]*tg[0][1];
+        tg[1][1] = n[2]*tg[0][0] - n[0]*tg[0][2];
+        tg[1][2] = n[0]*tg[0][1] - n[1]*tg[0][0];
+    }
+
     void boundaryRows(int b, const State<T>& s, const Closure<T>& c, const T* Fb, const T* U1, const T* U2, double s1, double s2, T* R) const
     {
         double L1, L2, Z1, Z2;
         extrapolation(s1, s2, L1, L2, Z1, Z2);
         const Vec &no = m.bn[b];
         const double n[3] = {-no[0], -no[1], -no[2]};                    // into the gas
-        double tg[2][3] = {{-no[1], no[0], 0.0}, {0.0, 0.0, 1.0}};
-        if (DIM == 3)
-        {
-            int a = 0;
-            for (int i = 1; i < 3; ++i) if (std::fabs(n[i]) < std::fabs(n[a])) a = i;
-            double e[3] = {0, 0, 0};
-            e[a] = 1.0;
-            const double l = std::sqrt(1.0 - n[a]*n[a]);
-            for (int i = 0; i < 3; ++i) tg[0][i] = (e[i] - n[a]*n[i])/l;
-            tg[1][0] = n[1]*tg[0][2] - n[2]*tg[0][1];
-            tg[1][1] = n[2]*tg[0][0] - n[0]*tg[0][2];
-            tg[1][2] = n[0]*tg[0][1] - n[1]*tg[0][0];
-        }
+        double tg[2][3];
+        tangents(no, n, tg);
         const PatchData& pd = P.patch[m.bpatch[b]];
         const State<T> a1 = Var::state(U1), a2 = Var::state(U2);
         const int iT = Var::iT;
@@ -593,6 +587,98 @@ private:
                 if (DIM == 2) R[k++] = proj2(s.s, tg[0], tg[0]);
                 else { R[k++] = proj2(s.s, tg[0], tg[0]) - proj2(s.s, tg[1], tg[1]); R[k++] = proj2(s.s, tg[0], tg[1]); }
                 stressFree(k);
+                return;
+            }
+            for (int v = 0; v < NV; ++v) R[v] = even(Fb[v], U1[v], U2[v]);
+            for (int i = 0; i < DIM; ++i) R[1 + i] = lin(Fb[1 + i], U1[1 + i], U2[1 + i]);
+            R[0] = un < a ? T(pb - pd.p) : lin(pb, p1, p2);
+            return;
+        }
+        // pressure inlet and outlet
+        for (int v = 0; v < NV; ++v) R[v] = even(Fb[v], U1[v], U2[v]);
+        R[0] = pb - pd.p;
+        const bool rel = pd.type == PRESSURE_OUTLET && pd.relaxed;
+        R[1] = rel ? even(dot(s.u, n), dot(a1.u, n), dot(a2.u, n)) : lin(dot(s.u, n), dot(a1.u, n), dot(a2.u, n));
+        for (int a = 0; a < DIM - 1; ++a) R[2 + a] = rel ? even(dot(s.u, tg[a]), dot(a1.u, tg[a]), dot(a2.u, tg[a])) : dot(s.u, tg[a]);
+        if (pd.type == PRESSURE_INLET) R[iT] = s.th - pd.T;
+    }
+
+    // the same for R26: 17 (planar 11) conditions of the wall, and nine (six) moments that are odd in the normal velocity from the gas
+    void boundaryRows(int b, const State26<T>& s, const Closure26<T>& c, const T* Fb, const T* U1, const T* U2, double s1, double s2, T* R) const
+    {
+        using std::sqrt;
+        double L1, L2, Z1, Z2;
+        extrapolation(s1, s2, L1, L2, Z1, Z2);
+        const Vec &no = m.bn[b];
+        const double n[3] = {-no[0], -no[1], -no[2]};                    // into the gas
+        double tg[2][3];
+        tangents(no, n, tg);
+        const PatchData& pd = P.patch[m.bpatch[b]];
+        const State26<T> a1 = Var::state(U1), a2 = Var::state(U2);
+        const int iT = Var::iT;
+        auto lin = [&](const T& x, const T& y1, const T& y2) { return T(x - (L1*y1 + L2*y2)); };
+        auto even = [&](const T& x, const T& y1, const T& y2) { return T(x - (Z1*y1 + Z2*y2)); };
+        const T pb = s.r*s.th, p1 = a1.r*a1.th, p2 = a2.r*a2.th;
+        Frame26<T> f, f1, f2;
+        if (pd.type == WALL || pd.type == FREE_STREAM) { frame<DIM>(s, n, tg, f); frame<DIM>(a1, n, tg, f1); frame<DIM>(a2, n, tg, f2); }
+        // p, sigma_na, q_n, m_nnn, m_nab, R_na linear from the gas; waves: less the speed times the moment that each of them carries
+        auto odd = [&](int k, bool waves)
+        {
+            const T a = sqrt(a1.th), z = waves ? T(a1.r*a) : T(0), y = waves ? a : T(0);
+            R[k++] = lin(pb, p1, p2);
+            for (int i = 0; i < DIM - 1; ++i) R[k++] = lin(f.sna[i], f1.sna[i], f2.sna[i]) - z*lin(dot(s.u, tg[i]), dot(a1.u, tg[i]), dot(a2.u, tg[i]));
+            R[k++] = lin(f.qn, f1.qn, f2.qn) - 1.9364916731037*z*lin(s.th, a1.th, a2.th);
+            R[k++] = lin(f.mnnn, f1.mnnn, f2.mnnn) - 1.3416407864999*y*lin(f.snn, f1.snn, f2.snn);
+            for (int i = 0; i < DIM - 1; ++i) R[k++] = lin(f.mnab[i], f1.mnab[i], f2.mnab[i]) - y*lin(f.sab[i], f1.sab[i], f2.sab[i]);
+            for (int i = 0; i < DIM - 1; ++i) R[k++] = lin(f.Rna[i], f1.Rna[i], f2.Rna[i]) - 2.3664319132398*y*lin(f.qa[i], f1.qa[i], f2.qa[i]);
+        };
+        if (pd.type == WALL)
+        {
+            WallData w;
+            w.Tw = pd.T; w.chi = pd.chi;
+            const Vec& x = m.bx[b];
+            const double r[3] = {x[0] - pd.origin[0], x[1] - pd.origin[1], x[2] - pd.origin[2]};
+            w.uw[0] = pd.U[0] + pd.omega[1]*r[2] - pd.omega[2]*r[1];
+            w.uw[1] = pd.U[1] + pd.omega[2]*r[0] - pd.omega[0]*r[2];
+            w.uw[2] = pd.U[2] + pd.omega[0]*r[1] - pd.omega[1]*r[0];
+            frame<DIM>(c, n, tg, f);
+            int k = wallRows26<DIM>(s, f, n, tg, w, P.guEmersonWalls, R);
+            const bool edge = size_t(b) < P.jumpFree.size() && P.jumpFree[b];
+            if (!edge && pd.chi > 0.0) { odd(k, P.outgoing); return; }
+            // next to concave edges: p, u_a, theta, sigma_nn, sigma_ab and q_a
+            R[k++] = lin(pb, p1, p2);
+            for (int i = 0; i < DIM - 1; ++i) R[k++] = lin(dot(s.u, tg[i]), dot(a1.u, tg[i]), dot(a2.u, tg[i]));
+            R[k++] = lin(s.th, a1.th, a2.th);
+            R[k++] = lin(f.snn, f1.snn, f2.snn);
+            for (int i = 0; i < DIM - 1; ++i) R[k++] = lin(f.sab[i], f1.sab[i], f2.sab[i]);
+            for (int i = 0; i < DIM - 1; ++i) R[k++] = lin(f.qa[i], f1.qa[i], f2.qa[i]);
+            return;
+        }
+        if (pd.type == FREE_STREAM)
+        {
+            const double un = pd.U[0]*no[0] + pd.U[1]*no[1] + pd.U[2]*no[2], a = std::sqrt(5.0/3.0*pd.T);
+            if (un <= 0.0)
+            {
+                if (-un >= a)
+                {
+                    State26<T> r = s;
+                    r.r = s.r - pd.p/pd.T; r.th = s.th - pd.T;
+                    for (int i = 0; i < 3; ++i) r.u[i] = s.u[i] - pd.U[i];
+                    Var::put(r, R);
+                    return;
+                }
+                int k = 0;
+                for (int i = 0; i < DIM; ++i) R[k++] = s.u[i] - pd.U[i];
+                R[k++] = s.th - pd.T;
+                R[k++] = f.snn; R[k++] = f.Rnn; R[k++] = f.D;
+                for (int i = 0; i < DIM - 1; ++i) { R[k++] = f.qa[i]; R[k++] = f.mnna[i]; R[k++] = f.mabc[i]; }
+                if (DIM == 2) { R[k++] = f.sab[0]; R[k++] = f.Rab[0]; }
+                else
+                {
+                    R[k++] = f.sab[0] + 0.5*f.snn; R[k++] = f.sab[1];
+                    R[k++] = f.Rab[0] + 0.5*f.Rnn; R[k++] = f.Rab[1];
+                }
+                odd(k, false);
                 return;
             }
             for (int v = 0; v < NV; ++v) R[v] = even(Fb[v], U1[v], U2[v]);

@@ -1,30 +1,34 @@
 # momentFoam
 
-Steady rarefied gas flow by the nonlinear regularized 13-moment (R13) equations on any OpenFOAM mesh, in two or three
-dimensions. You give a geometry, a mesh and the conditions on its patches, as for any OpenFOAM solver; the program `momentFoamR13` gives density,
-velocity, temperature, pressure, stress and heat flux, and the force and the heat on every wall.
+Steady rarefied gas flow by the nonlinear regularized 13-moment (R13) and 26-moment (R26) equations on any OpenFOAM mesh, in two or three
+dimensions. You give a geometry, a mesh and the conditions on its patches, as for any OpenFOAM solver; the programs `momentFoamR13` and `momentFoamR26` give density,
+velocity, temperature, pressure, stress and heat flux, and the force and the heat on every wall. Both take the same case; see [R26](#r26) for what is different.
 
 It takes meshes of blockMesh, snappyHexMesh or a converter (gmshToFoam, fluentMeshToFoam), with cells of any shape. Slow
 flow, flow driven by pressure or by moving walls, bodies in subsonic and supersonic streams, and normal shocks are solved by the same program.
 
 Results, an interactive view of the shocks and first steps are on the [web page of momentFoam](https://ehsan-roohi.github.io/Boltzmann-SI/momentFoam/).
 
-Version 0.1, December 2026, a first version. Developed by Ehsan Roohi, University of Massachusetts Amherst, with the AI assistant Claude.
+**This is the branch `r26-validation`**, December 2026: version 0.1 with a second R26 program, written independently of the one in version 0.2, and with checks against DSMC of the geometries that 0.1 had not
+checked (step, duct, cube, heated cavity, grain). The released version is 0.2 on the branch `main`. Its programs have the same names: to keep both, build this branch with another `FOAM_USER_APPBIN`. Developed by Ehsan Roohi, University of Massachusetts Amherst, with the AI assistant Claude.
 "What it does not do" below names the limits that were found. Beyond the reach of R13, at larger Knudsen numbers,
 [boltzmannFoam](https://github.com/Ehsan-Roohi/boltzmannFoam) solves the Boltzmann equation itself on the same kind of mesh.
 
 ## Build
 
-    git clone https://github.com/Ehsan-Roohi/momentFoam.git
+    git clone -b r26-validation https://github.com/Ehsan-Roohi/momentFoam.git
     cd momentFoam
     source <OpenFOAM>/etc/bashrc          # openfoam.com; tried with v1912 and v2412
     applications/momentFoamR13/Allwmake
+    applications/momentFoamR26/Allwmake
 
 The headers of Eigen 3 are needed (package `libeigen3-dev`, or `EIGEN_INC=<folder>`). Intel's MKL (`MKL_DIR` or `MKLROOT`) is used if it is found, for the direct factorisation
 in wedges and in one dimension; without it Eigen does this more slowly, with the same results to 14 digits. On Unity (UMass) the script loads the modules
 `openmpi/4.1.6 openfoam/2512` by itself; the build with v2512 has not been tried yet.
 
-    tests/Alltest                         # eleven cases against reference loads, one to two minutes on two cores
+    tests/Alltest                         # eleven cases of momentFoamR13 against reference loads, one to two minutes on two cores
+    tests/Alltest -r26                    # six cases of momentFoamR26, one to two minutes
+    python3 validation/run.py             # both programs on nine flows against exact solutions, DVM and DSMC, about seven minutes
 
 On a cluster run the tests as a job, for example `srun -c 4 --mem=8G -t 30 tests/Alltest`.
 
@@ -141,6 +145,33 @@ to those of Rana and Struchtrup (2016), in the form of Theisen and Torrilhon (20
 Method: finite volumes with one unknown vector (13 numbers, planar 9) per cell and per boundary face; least-squares gradients; the split of
 Gu and Emerson (2007) for stress, heat flux and closure terms; fully coupled Newton method with pseudo-time, GMRES and a preconditioner from the Jacobian.
 
+## R26
+
+`momentFoamR26` solves the 26-moment equations of Gu and Emerson (J. Fluid Mech. 636 (2009) 177): the unknowns m_ijk, R_ij and Delta, which R13 takes from algebraic
+expressions, have balances of their own (26 numbers per cell, planar 17), and the closure is one order higher (phi_ijkl, psi_ijk, Omega_i). It reads the same case as
+`momentFoamR13`: replace the name of the program in `Allrun`. It first solves the R13 equations roughly and starts from them. Besides the fields of R13 it writes `mx my mz`
+(m_xij, m_yij, m_zij), `R` and `Delta`.
+
+| entry (R26 only) | meaning | default |
+|---|---|---|
+| `gas { scattering; alpha; }` | rates of phi and psi: `GuEmerson`, the five numbers of the paper; `inversePower5`, molecules that repel with r^-5; `VSS` with `alpha`, the molecules of a DSMC with omega = 1 | `GuEmerson` |
+| `gas { collisions Shakhov; }` | rates of the relaxation model | `Maxwell` |
+| `wallMoments` | last two conditions at a wall: `fluxes`, for psi_nnn and psi_nab; `GuEmerson`, their C6 and C7, planar flow only | `fluxes` |
+| `startFrom` in `system/momentSolution` | `R13`, or `uniform` gas | `R13` |
+
+`closure`, `wallClosure` and `wallConditions` belong to R13 and here only shape the start.
+
+**The equations were derived again, not copied.** `tests/r26/bulk_check.py` takes random distributions with exact moments and finds the balances of all 26 moments and the closure
+of the program right to 2e-14 or better, and the rates by doing the scattering integral. `tests/r26/wall_check.py` does the same for the 17 conditions at a wall (planar 11), 4e-15.
+Three things came out of it:
+
+- Where the paper writes angular brackets over three or four indices together with d_k u_l (the terms 6/7 R_<ij d_k u_k> and 8 m_<ijk d_l u_l>, and one in Omega), the bracket goes
+  over all of them. Read as a product with the divergence, three terms come out wrong; in the lid-driven cavity at Kn 0.2 this changes the force and the heat of the lid by less than 0.05 %.
+- C1, C2, Y1, Y2 and Y3 depend on the law of scattering through one number r = int sin^4 / int sin^2. The numbers of the paper, 2.097, 0.291, 1.698 and 1.203, belong to one r = 0.324, but
+  the fifth, 0.854, does not: that r gives 0.342. For a force r^-5 (r = 0.631) they are 1.873, -0.381, 1.570, 1.394, -1.040. In the cavity at Kn 0.2 the choice
+  changes the force by 0.4 to 0.7 % and the heat by 0.7 to 1.1 %, and the numbers of the paper are nearest to DSMC. They stay the default.
+- The conditions C6 and C7 of the paper contain a moment of rank five that the 26 moments do not have. The fluxes used here do not, and they exist in three dimensions too.
+
 ## Checks
 
 ### Against published solutions of the R13 equations
@@ -163,6 +194,63 @@ one sixteenth of the cavity at every wall: at the corners of the lid the solutio
 rate of fenicsR13 is divided by the force that is left in the middle (0.96 to 1.01 of the body force).
 What is not resolved: the slow flow that the temperatures drive between the eccentric cylinders (1e-4 of the scale of the heat flow) differs by 14 % at Kn 0.4 and by more
 at smaller Kn on this mesh.
+
+### The geometries that version 0.1 had not checked
+
+Version 0.1 compared the backward step, the duct, the cube and the grain (an uneven body from an STL file) only with earlier runs of the program itself, and the lid-driven cavity only in the linear limit. `validation/run.py`
+runs the checks below; its cases, the references and the SPARTA decks are in `validation/`.
+
+**Does `momentFoamR13` solve the R13 equations?** Against fenicsR13 (linear, viscosity 0.1; differences as above, one sixteenth at the walls left out):
+
+| flow | cells per length | difference |
+|---|---|---|
+| cavity heated from below | 64, 128 | heat from the hot wall +0.10, +0.06 %; temperature 0.2, 0.1 %, heat flux 0.2, 0.1 %, stress 0.6, 0.2 %, pressure 0.6, 0.1 %, velocity 2.4, 1.0 % |
+| backward step | 64, 128 | pressure gradient over the mass flow in both channels within 0.1 %; around the step velocity 1.2, 0.9 %, pressure 2.3, 1.9 %, stress 6.1, 4.8 % |
+
+The edge of the step is a singular point, and the difference there falls only like the cell size to the power 0.4: make the mesh fine at sharp edges. Two checks within the program: the mass flow of the
+tutorial `ductSI` (pressure ports, SI units) is 0.25 % below that of a long duct with a body force at the same Knudsen number, and the three-dimensional equations give a planar cavity back with a median
+difference of 3e-5 in the velocity (2e-3 in the corner cells, where the derivative along the wall is formed in another way).
+
+**How good are R13 and R26?** Against DSMC (SPARTA) of the same Maxwell molecules, diffuse walls. Root of the mean square difference in % of the range of the quantity; for the cavities with a lid on both centre
+lines, otherwise over the whole flow:
+
+| flow | quantity | R13 | R26 | scatter of DSMC |
+|---|---|---|---|---|
+| lid-driven cavity, lid 100 m/s in argon, Kn 0.05 | density, velocity, temperature, shear stress, heat flux x, y | 2.0, 0.3, 5.6, 0.7, 4.0, 2.6 | 0.5, 0.2, 1.0, 0.3, 3.5, 1.7 | |
+| the same, Kn 0.2 | | 6.8, 2.1, 19.3, 5.9, 14.2, 16.0 | 2.4, 0.9, 3.0, 1.1, 10.4, 10.2 | |
+| cavity heated from below, 400 and 300 K, Kn 0.1 | density, temperature, heat flux x, y, normal stress | 3.2, 2.3, 1.3, 4.9, 17 | 0.8, 0.9, 0.9, 1.7, 9 | 0.4, 0.3, 0.3, 0.7, 4 |
+| | heat from the hot wall | +4.9 | +3.7 | |
+| square duct, body force 0.3 RT/L, Kn 0.1 | velocity, temperature, axial heat flux, shear stress | 3.4, 18.6, 11.7, 1.0 | 1.0, 6.3, 11.3, 0.8 | 0.2, 3.0, 2.5, 0.2 |
+| | mass flow | -3.8 | -1.1 | |
+| backward step, pressure 1 to 0.5, Kn 0.05 | pressure, velocity x, y, shear stress, temperature, heat flux x, y | 0.5, 1.8, 2.1, 1.2, 9.5, 6.8, 3.7 | 0.3, 1.0, 1.4, 1.0, 9.1, 6.5, 3.7 | 0.3, 0.7, 1.2, 0.7, 7.3, 5.4, 3.7 |
+| | mass flow | -2.4 | -1.3 | |
+| lid-driven cube, lid 100 m/s, Kn 0.1 | density, velocity x, y, temperature, shear stress, heat flux x, y | 0.9, 1.6, 1.9, 6.0, 5.1, 6.9, 8.4 | 0.5, 1.0, 0.9, 4.1, 1.4, 5.8, 10.7 | 0.3, 0.4, 0.6, 2.7, 0.7, 2.2, 4.6 |
+| grain of `tutorials/particle` at 400 K, held in a square tube of 300 K whose walls slide along it at 100 m/s, Kn 0.1 | drag | -0.5 | +1.0 | 0.2 |
+| | heat from the grain | +5.4 | +1.6 | 0.2 |
+| | density, velocity x, temperature, shear stress, heat flux x, y | 2.2, 1.5, 2.2, 3.7, 3.5, 3.2 | 1.9, 1.1, 2.0, 3.7, 3.4, 3.1 | 1.6, 1.0, 1.6, 3.5, 3.3, 2.9 |
+| channel, force 0.02 RT/L, Kn 0.1, 0.5, 1, against a discrete-velocity solution | velocity, % of that in the middle | 3.2, 5.5, 9.5 | 1.2, 5.2, 6.7 | |
+| Couette flow, Kn 0.1 to 1 | heat flux along the wall next to it | 24 to 42 too high | 40 to 65 too low | |
+
+![R13 and R26 against DSMC and a discrete-velocity solution in seven flows](validation/r13_r26_dsmc.png)
+
+Cells per length: cavities and step 64, duct 32, cube 32, channel and Couette flow 128. The grain is cut out of 24 x 24 x 24 cells by snappyHexMesh, with cells of half the size at its surface, 16 584 in all
+(R13 19 s, R26 59 s); with 32 x 32 x 32 the drag and the heat change by 0.2 to 0.4 %. All numbers of the last run are in `validation/results.csv`; `validation/figure.py` draws the figure.
+The DSMC data of the lid-driven cavity belong to an article in preparation and are not in the repository; without them `run.py` solves these two flows and compares nothing.
+
+R26 is the better one nearly everywhere, most of all for the temperature of the driven cavity. It is not better for the heat flux along a wall in shear flow, for the axial heat flux in the duct, for the drag of the grain and for q_y in the
+cube, where it is too large at the downstream edge of the lid (13.3, 11.7, 10.7 % on 16, 24 and 32 cells). Where the difference is not much larger than the scatter (temperature and heat flux behind the step, the fields around the grain) the comparison says little.
+The cells of these DSMC runs are 0.25 mean free paths wide, for the step 0.4 at the inlet and 0.2 at the outlet (for the grain 0.44, with near partners for the collisions). That makes the gas of DSMC more viscous by about 0.7 %, for the step by 1.8 to 0.5 % (Alexander, Garcia and Alder 1998), and its mass flow smaller by about as much.
+
+A pressure port is not the same thing in DSMC and here within a mean free path or two. For the step the pressures of the ports were therefore corrected once, so that the mean pressures at x/L = 0.3 and 4.7 agree; with
+the pressures of the first and last cells of DSMC the mass flow is 5.3 % (R13) and 4.0 % (R26) too small.
+
+### R26
+
+- Channel and Couette flow at small amplitude: with 128 cells the velocity and the heat flux along the wall are within 0.4 % of exact solutions of the linear R26 equations, derived independently
+  (E. Roohi, November 2026) and found again by a second method (`tests/r26/slab.py`, all digits of eight cases).
+- The new unknowns in the lid-driven cavity against moments sampled in DSMC, on the centre lines, Kn 0.05 and 0.2: m_ijk 2 to 3 and 4 to 6 % of the range, R_ij 4 and 8 to 11 %, Delta 12 and 10 %.
+- Normal shocks: at Mach 2 the shock is 10 % too thin, the stress 3 % too small and the heat flux 8 % too large, at Mach 4 28, 4 and 15 %. At Mach 6 and 8 there was no solution. Use R13 for shocks.
+- Of the tutorials, `channel`, `ring`, `backwardStep`, `ductSI`, `cavity3D` and `particle` converge (0.1, 2, 5, 4, 17 and 31 s on two cores), and `normalShock`; `cylinderMach2` does not.
 
 ### Normal shocks against DSMC
 
@@ -242,9 +330,12 @@ of the author to 14 digits. A cube turned in space gives the same fields to 15 d
 ## What it does not do
 
 - Bodies in fast streams have been tried at Kn 0.01 to 0.1 at Mach 2, and up to Mach 10 at Kn 0.1. At Mach 10 with Kn 0.25 and at Mach 5 with Kn 0.5 the run did not get to its Mach number within minutes; R13 is not meant for these.
+- **A gap between slow and fast streams.** Around a cylinder at Kn 0.1 (32 x 64 cells) `momentFoamR13` converges at Mach 0.3 and from Mach 2 on, but not at Mach 0.6, 0.8 and 1.2, whatever the closure. `momentFoamR26`
+  converges at Mach 0.3 only.
+- The grain has been compared with DSMC in a closed tube at Kn 0.1, not in the open stream of the tutorial `particle`: there the boundary of the stream is not the same thing in DSMC and here.
 - The kinetic precursor is for a normal shock on one row of cells, not for the bow shock of a body.
-- Steady flow only; one monatomic gas; no R26.
-- Threads on one machine, no MPI. Memory: about 45 kB per cell in three dimensions, so that a million cells need 45 GB.
+- Steady flow only; one monatomic gas.
+- Threads on one machine, no MPI. Memory in three dimensions: about 45 kB per cell for R13 and 120 kB for R26, so that a million cells need 45 and 120 GB.
 - R13 is a theory for small Knudsen numbers: trust it up to 0.1 or 0.2 (lambda over the size of the body), less for strong shocks close to a body.
 
 ## Licence
@@ -268,3 +359,6 @@ endorsed by OpenCFD Limited.
 10. M. Torrilhon, Slow gas microflow past a sphere: analytical solution based on moment equations, Phys. Fluids 22 (2010) 072001.
 11. J. C. Padrino, J. E. Sprittles, D. A. Lockerby, Thermophoresis of a spherical particle: modelling through moment-based, macroscopic transport equations, J. Fluid Mech. 862 (2019) 312.
 12. E. Roohi, Regularised moment equations in strong shock waves: a kinetic-precursor closure and the origin of kinks, arXiv:2612.01790 (2026).
+13. X. J. Gu, D. R. Emerson, A high-order moment approach for capturing non-equilibrium phenomena in the transition regime, J. Fluid Mech. 636 (2009) 177.
+14. W. Yang, S. Tang, H. Yang, Analysis of the moment method and the discrete velocity method in modeling non-equilibrium rarefied gas flows: a comparative study, Appl. Sci. 9 (2019) 2733.
+15. F. J. Alexander, A. L. Garcia, B. J. Alder, Cell size dependence of transport coefficients in stochastic particle algorithms, Phys. Fluids 10 (1998) 1540.

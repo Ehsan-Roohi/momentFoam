@@ -36,13 +36,18 @@ constexpr int SY3[3][3][3] =
 template<class T> struct State { T r, u[3], th, q[3], s[6]; };                      // sigma: six components, trace 0
 template<class T> struct Grad { T r[3], u[3][3], th[3], q[3][3], s[3][6]; };        // d_i first
 template<class T> struct Closure { T m[10], R[6], D; };
+template<class T> struct Split;
 
 // Packing of the unknowns. Three dimensions: rho u v w theta qx qy qz sxx sxy sxz syy syz. Planar flow (third
 // direction empty): rho u v theta qx qy sxx sxy syy.
-template<int DIM> struct Vars;
+template<int K> struct Vars;                            // K = 2, 3: R13; 102, 103: R26 (kernels26.H)
 template<> struct Vars<3>
 {
-    enum { NV = 13, iU = 1, iT = 4, iQ = 5, iS = 8 };
+    enum { DIM = 3, NV = 13, iU = 1, iT = 4, iQ = 5, iS = 8 };
+    template<class T> using StateOf = State<T>;
+    template<class T> using GradOf = Grad<T>;
+    template<class T> using ClosureOf = Closure<T>;
+    template<class T> using SplitOf = Split<T>;
     template<class T> static inline State<T> state(const T* x)
     {
         State<T> a;
@@ -60,7 +65,11 @@ template<> struct Vars<3>
 };
 template<> struct Vars<2>
 {
-    enum { NV = 9, iU = 1, iT = 3, iQ = 4, iS = 6 };
+    enum { DIM = 2, NV = 9, iU = 1, iT = 3, iQ = 4, iS = 6 };
+    template<class T> using StateOf = State<T>;
+    template<class T> using GradOf = Grad<T>;
+    template<class T> using ClosureOf = Closure<T>;
+    template<class T> using SplitOf = Split<T>;
     template<class T> static inline State<T> state(const T* x)
     {
         State<T> a;
@@ -99,6 +108,8 @@ template<int DIM, class T> inline Grad<T> grad(const T* g)              // g[d*N
     }
     return o;
 }
+
+template<int K, class T> inline void gradient(const T* g, Grad<T>& o) { o = grad<K>(g); }
 
 // symmetric trace-free part of the rank-2 tensor a[i][j]
 template<class T> inline void stf2(const T a[3][3], T* o)
@@ -324,6 +335,58 @@ template<class T> inline void relaxation(const State<T>& s, const Grad<T>& g, co
     stf2(a, e);
     stf2(g.u, w);
     for (int m = 0; m < 6; ++m) rs[m] = pm*s.s[m] + 2.0*p*w[m] - e[m];
+}
+
+// the balances of stress and heat flux without the fluxes and the acceleration in those of momentum and energy
+template<class T> inline State<T> sources(const State<T>& s, const Grad<T>& g, const Closure<T>& c, const T& mu, const double* force)
+{
+    T rq[3], rs[6];
+    relaxation(s, g, c, mu, rq, rs);
+    State<T> a;
+    a.r = T(0); a.th = T(0);
+    for (int i = 0; i < 3; ++i) { a.u[i] = -s.r*force[i]; a.th -= s.r*force[i]*s.u[i]; a.q[i] = rq[i]; }
+    for (int i = 0; i < 6; ++i) a.s[i] = rs[i];
+    return a;
+}
+
+// ---- sums over the parts of a split
+template<class T> inline void remainder(const State<T>& s, const Closure<T>& c, const Split<T>& gp, Split<T>& r)
+{
+    for (int i = 0; i < 6; ++i) { r.s[i] = s.s[i] - gp.s[i]; r.c.R[i] = c.R[i] - gp.c.R[i]; }
+    for (int i = 0; i < 3; ++i) r.q[i] = s.q[i] - gp.q[i];
+    for (int i = 0; i < 10; ++i) r.c.m[i] = c.m[i] - gp.c.m[i];
+    r.c.D = c.D - gp.c.D;
+}
+template<class T> inline void remainderClosure(const Split<T>& gp, Split<T>& r)
+{
+    for (int i = 0; i < 6; ++i) r.c.R[i] -= gp.c.R[i];
+    for (int i = 0; i < 10; ++i) r.c.m[i] -= gp.c.m[i];
+    r.c.D -= gp.c.D;
+}
+template<class T> inline void moments(const State<T>& s, Split<T>& r)
+{
+    for (int i = 0; i < 6; ++i) r.s[i] = s.s[i];
+    for (int i = 0; i < 3; ++i) r.q[i] = s.q[i];
+}
+// f <- phi f + w a + w1 b for the moments, f + w a + w1 b for the closure
+template<class T> inline void addMean(Split<T>& f, double phi, double w, const Split<T>& a, double w1, const Split<T>& b)
+{
+    for (int i = 0; i < 6; ++i)
+    {
+        if (phi == 1.0) f.s[i] += w*a.s[i] + w1*b.s[i]; else f.s[i] = phi*f.s[i] + w*a.s[i] + w1*b.s[i];
+        f.c.R[i] += w*a.c.R[i] + w1*b.c.R[i];
+    }
+    for (int i = 0; i < 3; ++i) { if (phi == 1.0) f.q[i] += w*a.q[i] + w1*b.q[i]; else f.q[i] = phi*f.q[i] + w*a.q[i] + w1*b.q[i]; }
+    for (int i = 0; i < 10; ++i) f.c.m[i] += w*a.c.m[i] + w1*b.c.m[i];
+    f.c.D += w*a.c.D + w1*b.c.D;
+}
+template<class T> inline Closure<T> combine(double a, const Closure<T>& x, double b, const Closure<T>& y)
+{
+    Closure<T> o;
+    for (int i = 0; i < 10; ++i) o.m[i] = a*x.m[i] + b*y.m[i];
+    for (int i = 0; i < 6; ++i) o.R[i] = a*x.R[i] + b*y.R[i];
+    o.D = a*x.D + b*y.D;
+    return o;
 }
 
 // ---------------------------------------------------------------------------------------------------------------

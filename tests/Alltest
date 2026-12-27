@@ -1,10 +1,14 @@
 #!/bin/sh
 # Runs the tutorials in tests/run and compares the loads of their patches with those in tests/reference:
-#   tests/Alltest [case ...]      (all together: about a minute on two cores)
+#   tests/Alltest [case ...]        momentFoamR13 (all together: about a minute on two cores)
+#   tests/Alltest -r26 [case ...]   momentFoamR26 on the subsonic tutorials (one to two minutes)
+# The exact checks of the R26 equations need no OpenFOAM: python3 tests/r26/bulk_check.py; python3 tests/r26/wall_check.py
 cd "${0%/*}" || exit 1
 mkdir -p run
-for c in ${*:-normalShock normalShockPrecursor ring channel backwardStep ductSI cavity3D particle cylinderMach2 cylinderMach5 sphereMach2}; do
+exe=momentFoamR13; ref=reference; all="normalShock normalShockPrecursor ring channel backwardStep ductSI cavity3D particle cylinderMach2 cylinderMach5 sphereMach2"
+if [ "$1" = -r26 ]; then shift; exe=momentFoamR26; ref=reference26; all="ring channel backwardStep ductSI cavity3D particle"; fi
+for c in ${*:-$all}; do
     rm -rf "run/$c"; mkdir "run/$c"; cp -r "../tutorials/$c/system" "../tutorials/$c/constant" "../tutorials/$c/Allrun" "run/$c"; rm -rf "run/$c/constant/polyMesh"
-    ( cd "run/$c" && sed '/^python3/d' Allrun > Alltest.run && chmod +x Alltest.run && ./Alltest.run > log.Allrun 2>&1 )
-    python3 compare.py "run/$c" "reference/$c.csv"
+    ( cd "run/$c" && sed "/^python3/d; s/momentFoamR13/$exe/" Allrun > Alltest.run && chmod +x Alltest.run && ./Alltest.run > log.Allrun 2>&1 )
+    python3 compare.py "run/$c" "$ref/$c.csv" $exe
 done
