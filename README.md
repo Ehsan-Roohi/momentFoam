@@ -37,7 +37,7 @@ On a cluster build and test in a job. On Unity (UMass), with v2512:
     export FOAM_USER_APPBIN=$PWD/bin PATH=$PWD/bin:$PATH
     srun -p cpu -C x86_64_v3 -c 4 --mem=8G -t 60 bash -c "applications/Allwmake && tests/Alltest"
 
-In a batch job there (December 2026, four cores of a Xeon Gold 6148) the build took 1 min 40 s and the 21 tests 2 min 30 s, and all of them were ok.
+In a batch job there (version 0.2, December 2026, four cores of a Xeon Gold 6148) the build took 1 min 40 s and its 21 tests 2 min 30 s, and all of them were ok.
 
 ## Run
 
@@ -273,12 +273,13 @@ At Mach 0.8 the drag depends on how far away the outer boundary is, in DSMC as w
 
 | boundary | 5 | 10 | 20 | 40 | 80 | straight on in 1/distance |
 |---|---|---|---|---|---|---|
-| DSMC in a box, molecules of the stream from its sides | 1.447 | 1.396 | | | | 1.34 |
-| R26 | | 1.297 | 1.331 | 1.351 | | 1.37 |
-| R13 | | 1.282 | 1.312 | 1.331 | 1.340 | 1.35 |
+| DSMC in a box, molecules of the stream from its sides | 1.447 | 1.396 | 1.373 | | | 1.35 |
+| R26 | | 1.297 | 1.331 | 1.351 | 1.362 | 1.373 |
+| R13 | | 1.282 | 1.312 | 1.331 | 1.340 | 1.350 |
 
-DSMC comes from above and the moment equations from below, and in the last column, a straight line through the last two values, the three are within 3 %; with the boundary at 10 diameters R26 is 7 % below DSMC. These runs of DSMC, as that
-at Mach 1.2, have cells of half a mean free path. With cells of a whole one the drag at Mach 0.8 is 2.3 % larger, so an error of about 0.8 % is left in them.
+DSMC comes from above and the moment equations from below. In the last column, a straight line through the last two values, the three are within 2 %; with the boundary at 10 diameters R26 is 7 % below DSMC. The statistical errors of DSMC are 0.002, at
+20 diameters 0.006. Its cells are half a mean free path wide, at 20 diameters a whole one: such cells give 2.5 % more drag with the boundary at 10 diameters, and that much is taken off here. At Mach 1.2 they give 1.4 % more. If this error goes with the square
+of the width, 0.8 % is left in the DSMC values at Mach 0.8 and 0.5 % in that at Mach 1.2.
 
 ![Cylinder at Mach 0.8, 1.2 and 1.8, and its drag and heat from Mach 0.3 to 2](results/mach.png)
 
