@@ -783,6 +783,9 @@ template<bool r26> int momentFoamMain(int argc, char *argv[])
     bool supersonic = false;                            // a stream faster than sound: closure, dissipation and start for shocks
     for (const r13::PatchData& d : P.patch)
         if (d.type == r13::FREE_STREAM && sqr(d.U[0]) + sqr(d.U[1]) + sqr(d.U[2]) > 5.0/3.0*d.T) supersonic = true;
+    const word far = props.getOrDefault<word>("farField", "waves");
+    P.farWaves = far == "waves";
+    if (!P.farWaves && far != "fixed") FatalIOErrorInFunction(props) << "farField " << far << ": waves or fixed" << exit(FatalIOError);
     P.rcV = props.getOrDefault<scalar>("rhieChowViscous", 1);
     P.eps4 = sol.getOrDefault<scalar>("dissipation", supersonic ? 1 : 0);
     P.epsS = sol.getOrDefault<scalar>("shockDissipation", 0);

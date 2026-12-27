@@ -9,7 +9,7 @@ flow, flow driven by pressure or by moving walls, bodies in subsonic and superso
 
 Results, an interactive view of the shocks and first steps are on the [web page of momentFoam](https://ehsan-roohi.github.io/Boltzmann-SI/momentFoam/).
 
-Version 0.2, December 2026: the R26 equations are new. Developed by Ehsan Roohi, University of Massachusetts Amherst, with the AI assistant Claude.
+Version 0.2.1, December 2026: bodies in streams near the speed of sound, by a free stream that lets waves out (`farField`). Version 0.2 brought the R26 equations. Developed by Ehsan Roohi, University of Massachusetts Amherst, with the AI assistant Claude.
 "What it does not do" below names the limits that were found. Beyond the reach of both sets of equations, at larger Knudsen numbers,
 [boltzmannFoam](https://github.com/Ehsan-Roohi/boltzmannFoam) solves the Boltzmann equation itself on the same kind of mesh.
 
@@ -28,7 +28,7 @@ The headers of Eigen 3 are needed (package `libeigen3-dev`, or `EIGEN_INC=<folde
 in wedges and in one dimension; without it Eigen does this more slowly, with the same results. The programs go to `$FOAM_USER_APPBIN`,
 or to `bin` in this folder if that cannot be written to.
 
-    tests/Alltest                         # eleven cases with R13 and ten with R26 against reference loads, four to seven minutes on two cores
+    tests/Alltest                         # twelve cases with R13 and eleven with R26 against reference loads, five to eight minutes on two cores
     python3 tests/equations/equations.py  # the R26 equations against integration over the molecular velocity (g++, numpy)
 
 On a cluster build and test in a job. On Unity (UMass), with v2512:
@@ -48,8 +48,9 @@ In a batch job there (December 2026, four cores of a Xeon Gold 6148) the build t
 |---|---|---|---|---|
 | `particle` | a grain given as STL surface, snappyHexMesh, slow stream, Kn 0.1 | 9 988 | 14 s | 52 s |
 | `sphereMach2` | sphere at Mach 2, Kn 0.1, snappyHexMesh, compared with DSMC | 10 464 | 44 s | 4 to 7 min |
+| `cylinderMach0.8` | cylinder at Mach 0.8, Kn 0.1, compared with DSMC | 3 072 | 5 s | 27 s |
 | `cylinderMach1.8` | cylinder at Mach 1.8, Kn 0.1, compared with DSMC | 3 072 | 4 s | 17 s |
-| `cylinderMach2` | cylinder at Mach 2, Kn 0.1, compared with DSMC | 2 048 | 3 s | ends at Mach 1.86 |
+| `cylinderMach2` | cylinder at Mach 2, Kn 0.1, compared with DSMC | 2 048 | 3 s | ends at Mach 1.8 |
 | `cylinderMach5` | cylinder at Mach 5, Kn 0.1, compared with DSMC | 3 072 | 13 s | - |
 | `sphereSlow` | sphere in a slow stream, Kn 0.4, a wedge, compared with experiments | 1 280 | 3 s | 18 s |
 | `normalShock` | shock at Mach 4, compared with DSMC | 260 | 0.3 s | 0.8 s |
@@ -87,6 +88,22 @@ In slow flow the first cell at a wall may be as thick as a mean free path (1.4 f
 its mean free path short: at Mach 5, Kn 0.1 it is 0.8 % of the diameter, and the first cell has to be about as thin, or the run stops at a lower Mach number. R26 needs thin cells at the wall of a body from Mach 2 on (0.7 % of the diameter at Kn 0.1, see "Checks").
 `checkMesh` tells about bad cells; the solver prints how many faces are non-orthogonal or skewed.
 
+**Outer boundary.** Put `freeStream` on all of it. Where the stream is supersonic towards the boundary everything is that of the stream (where it enters) or of the gas (where it leaves). Elsewhere
+no wave comes in: at Mach numbers up to 1.1 p' = rho a u'.n, from Mach 1.4 on the pressure and the velocity behind an oblique shock, in between a mean of both. A stream that enters brings its total enthalpy, and a wake may leave at the
+pressure of the stream. How far away the boundary has to be, for a cylinder at Kn 0.1 with R13: difference of the drag from that with the boundary at 80 diameters from the axis, in %:
+
+| Mach | 0.3 | 0.6 | 0.8 | 0.9 | 1 | 1.1 | 1.2 | 1.5 | 2 |
+|---|---|---|---|---|---|---|---|---|---|
+| 4 diameters | +15 | +0.4 | -8.6 | -14 | -13 | -5.5 | -1.3 | -0.3 | 0.0 |
+| 10 diameters | +4.5 | -0.5 | -4.3 | -6.9 | -3.5 | +0.6 | +1.5 | -0.2 | 0.0 |
+| 20 diameters | +1.7 | -0.3 | -2.1 | -3.4 | -0.1 | +0.5 | +0.9 | -0.1 | 0.0 |
+| 40 diameters | +0.5 | -0.1 | -0.7 | -1.2 | +0.1 | +0.1 | +0.2 | 0.0 | 0.0 |
+
+From Mach 1.5 on 4 diameters are enough. Below Mach 0.5 and between Mach 0.7 and 1.1 take 40; with cells that grow outwards by 8 % from one to the next that is 79 layers of cells in place of 61 for 10 diameters.
+With `farField fixed`, the condition of version 0.2 (velocity and temperature of the stream where it enters, its pressure where it leaves), and the boundary at 4 diameters the same cylinder has 66 % too much drag at Mach 0.45 and
+did not converge within a minute from Mach 0.6 to 1.5. At 20 diameters a stream of Mach 0.8 could choke: the run converged, but to a gas that in front has 1.76 times the density of the stream. Use `fixed` where a patch `freeStream` stands for an
+inlet with a given velocity.
+
 ## constant/momentProperties
 
 | entry | meaning | default |
@@ -105,6 +122,7 @@ its mean free path short: at Mach 5, Kn 0.1 it is 0.8 % of the diameter, and the
 | `wallConditions` | `Maxwell` or `Onsager`, see "Equations" | `Maxwell` |
 | `wallPressure` | `normal`: the effective pressure of Maxwell's conditions, p + sigma_nn/2 - Delta/(120 RT) - R_nn/(28 RT); `tangential`: with sigma_tt, planar only | `normal` |
 | `wallExtrapolation` | what is extrapolated from the gas to a wall: `waves` (p and the waves that run to the wall) or `flux` (p, shear stress, heat flux) | `waves` |
+| `farField` | of patches `freeStream`: `waves` or `fixed`, see "Outer boundary" | `waves` |
 | `cornerFaces` | layers of wall faces next to concave edges that get p, tangential velocity and temperature from the gas | 2 |
 | `rhieChowLength`, `rhieChowViscous`, `rhieChowKinetic` | pressure-velocity coupling | `faces`; 1; 16/15 |
 | `portSecondCellRatio`, `wallSecondCellRatio` | choice of the second cell behind a boundary face | 2.5; 1.5 |
@@ -122,7 +140,7 @@ For `momentFoamR26` besides:
 Conditions in `boundary`, one per patch:
 
     { type wall; T; U (0 0 0); omega (0 0 0); origin (0 0 0); accommodation 1; }
-    { type freeStream; p; T; U; }                         // everywhere on the outer boundary: it finds by itself where the stream enters
+    { type freeStream; p; T; U; }                         // everywhere on the outer boundary: it finds by itself where the stream enters and lets waves out
     { type pressureInlet; p; T; }
     { type pressureOutlet; p; velocity relaxed; }         // or fixed
 
@@ -239,16 +257,33 @@ Drag over the measured one (Allen and Raabe 1985, as for R13 below):
 
 `wallConditions Onsager` changes the numbers of R26 by less than 0.5 % and makes those of R13 worse (0.72 at Kn 0.4). 2 880 cells in place of 1 280 give 1.074 at Kn 0.4.
 
-**Cylinder at Kn 0.1**, against DSMC, 48 x 64 cells with a first cell of 0.7 % of the diameter at the wall (tutorial `cylinderMach1.8`):
+**Cylinder at Kn 0.1**, against DSMC, 48 x 64 cells. Mach 1.2: boundary at 10 diameters, first cell of 1.8 % of the diameter at the wall (tutorial `cylinderMach0.8`); the others: 4 diameters, 0.7 % (tutorial `cylinderMach1.8`):
 
 | Mach | drag: DSMC, R26, R13 | heat: DSMC, R26, R13 |
 |---|---|---|
-| 1.8 | 5.047, -0.7 %, -1.5 % | 2.204, -1.5 %, +1.4 % |
-| 2 | 6.077, -0.7 %, -1.3 % | 3.072, -2.2 %, +0.5 % |
+| 1.2 | 2.622, -0.2 %, -1.6 % | 0.646, -0.7 %, -1.0 % |
+| 1.8 | 5.047, -0.4 %, -1.1 % | 2.204, -1.5 %, +1.0 % |
+| 2 | 6.077, -0.7 %, -1.4 % | 3.072, -2.3 %, +0.6 % |
 
-On the sides, 90 to 120 degrees from the front, the normal stress of R26 at Mach 1.8 is within 3 % of DSMC, that of R13 11 to 23 % too small. At the rear both are wrong: 0.16 in DSMC, 0.09 with R26,
-0.27 with R13 (units of p). R26 needs thin cells at the wall: with a first cell of 3.9 % of the diameter (32 x 64 cells, tutorial `cylinderMach2`) the heat at Mach 1.8 is 3.9 % low, and the run ends at Mach 1.86.
-With 0.7 % it reaches Mach 2 in two minutes and ends near Mach 2.9. At Kn 0.05 it reaches at least Mach 4.2; Mach 3 at Kn 0.03 and 0.05 takes 11 s on 32 x 64 cells.
+On the sides, 90 to 120 degrees from the front, the normal stress of R26 at Mach 1.8 is within 3 % of DSMC, that of R13 11 to 24 % too small. At the rear both are wrong: 0.16 in DSMC, 0.06 with R26,
+0.25 with R13 (units of p). R26 needs thin cells at the wall: with a first cell of 3.9 % of the diameter (32 x 64 cells, tutorial `cylinderMach2`) the heat at Mach 1.8 is 4.0 % low, and the run ends there.
+With 0.7 % it reaches Mach 2 in two minutes and Mach 3 in about half an hour, by many small steps. At Kn 0.05 version 0.2 reached at least Mach 4.2; Mach 3 at Kn 0.03 and 0.05 takes 11 s on 32 x 64 cells.
+
+At Mach 0.8 the drag depends on how far away the outer boundary is, in DSMC as well. In units p D, for boundaries at 5 to 80 diameters:
+
+| boundary | 5 | 10 | 20 | 40 | 80 | straight on in 1/distance |
+|---|---|---|---|---|---|---|
+| DSMC in a box, molecules of the stream from its sides | 1.447 | 1.396 | | | | 1.34 |
+| R26 | | 1.297 | 1.331 | 1.351 | | 1.37 |
+| R13 | | 1.282 | 1.312 | 1.331 | 1.340 | 1.35 |
+
+DSMC comes from above and the moment equations from below, and in the last column, a straight line through the last two values, the three are within 3 %; with the boundary at 10 diameters R26 is 7 % below DSMC. These runs of DSMC, as that
+at Mach 1.2, have cells of half a mean free path. With cells of a whole one the drag at Mach 0.8 is 2.3 % larger, so an error of about 0.8 % is left in them.
+
+![Cylinder at Mach 0.8, 1.2 and 1.8, and its drag and heat from Mach 0.3 to 2](results/mach.png)
+
+Above the axis R26, below it DSMC (black: local Mach number 1; R26 at Mach 0.8 with the boundary at 40 diameters). The curves are for 61 x 64 cells with the boundary at 10 diameters; their numbers are in `results/cylinder_mach.csv`. At Mach 1 the
+defaults for closure and dissipation change, and the heat steps up by 3 % with R13.
 
 **Sphere at Mach 2, Kn 0.1**, in three dimensions on a mesh of snappyHexMesh, against DSMC (tutorial `sphereMach2`): drag 4.767 in DSMC, R26 +0.3 %, R13 -2.2 %; heat 3.343, R26 -2.3 %, R13 -2.4 %.
 On the sides, 80 to 100 degrees from the front, the normal stress of R26 is 1 to 6 % below DSMC, that of R13 11 %. At the rear both are wrong: the normal stress at 172 degrees is 0.06 in DSMC, -0.07 with
@@ -366,10 +401,11 @@ of the author to 14 digits. A cube turned in space gives the same fields to 15 d
 
 ## What it does not do
 
+- A cylinder at Kn 0.1 converges at every Mach number that was tried between 0.3 and 2 with R13 and between 0.3 and 1.8 with R26, in steps of 0.1 with the boundary at 10 diameters. R26 at Mach 2 did so with the boundary at 4 diameters only.
 - Bodies in fast streams have been tried with R13 at Kn 0.01 to 0.1 at Mach 2, and up to Mach 10 at Kn 0.1. At Mach 10 with Kn 0.25 and at Mach 5 with Kn 0.5 the run did not get to its Mach number within minutes; R13 is not meant for these.
 - The kinetic precursor is for a normal shock on one row of cells, not for the bow shock of a body.
 - R26: the equations with their nonlinear closure do not have a steady solution for every flow. Heat conduction between two plates, followed in small steps on fine
-  meshes, ends at a ratio of the temperatures of 6.1, 3.9 and 2.7 at Kn 0.05, 0.1 and 0.3, the cylinder at Kn 0.1 near Mach 2.9. With `closureProducts 0` the solutions go further, but these are other equations.
+  meshes, ends at a ratio of the temperatures of 6.1, 3.9 and 2.7 at Kn 0.05, 0.1 and 0.3. The cylinder at Kn 0.1 was followed up to Mach 3, with thin cells at the wall and small steps. With `closureProducts 0` the solutions go further, but these are other equations.
 - R26: heat flux along walls and in cavities is poor. In the cavity of Yang et al. (2019) at Kn 0.1 the heat that goes into the four walls has the sign and size of their R26 solution, and that is wrong on three walls:
   the solutions of the kinetic equation and DSMC in the same paper have the other sign there.
 - Steady flow only; one monatomic gas.

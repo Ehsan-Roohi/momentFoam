@@ -1,0 +1,29 @@
+seed 4711
+units si
+dimension 2
+global gridcut 0.0 comm/sort yes
+boundary o ro p
+create_box -10 10 0 10 -0.5 0.5
+create_grid 400 200 1
+balance_grid rcb cell
+species cylinder.species Ar
+mixture air Ar nrho 2.2097087e+19 vstream 258.074622 0 0 temp 300.0
+global nrho 2.2097087e+19 fnum 5.5242718e+15
+read_surf cylinder.surf clip
+surf_collide w diffuse 300.0 1.0
+surf_modify all collide w
+create_particles air n 0
+collide vss all cylinder.vss
+fix in emit/face air xlo xhi yhi
+timestep 4.0e-05
+stats 1000
+stats_style step cpu np ncoll nscoll
+run 12000
+compute s surf all all press px py shx shy etot
+fix s ave/surf all 1 6000 6000 c_s[*]
+compute g grid all all n nrho u v
+compute t thermal/grid all all temp press
+fix g ave/grid all 4 1500 6000 c_g[*] c_t[*] ave running
+dump s surf all 6000 cylinder_M0.8_Kn0.1.surfout id v1x v1y v2x v2y f_s[*]
+dump g grid all 30000 cylinder_M0.8_Kn0.1.gridout id xc yc f_g[*]
+run 30000

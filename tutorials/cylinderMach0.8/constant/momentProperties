@@ -1,0 +1,14 @@
+FoamFile { version 2.0; format ascii; class dictionary; object momentProperties; }
+// Cylinder at Mach 0.8, Kn = 0.1, diffuse wall at the temperature of the stream, compared with DSMC.
+// A body in a stream near the speed of sound acts far around itself: the outer boundary is ten diameters away. With
+// U (1.549193338 0 0) the same case is at Mach 1.2.
+// Units: diameter, pressure and temperature of the stream, R = 1. The viscosity is then mu/(rho sqrt(RT) L) = Kn/sqrt(pi/2)
+// with Kn = lambda/L and lambda = mu sqrt(pi R T/2)/p.
+
+gas { viscosity 0.0797885; }
+
+boundary
+{
+    cylinder { type wall; T 1; accommodation 1; }
+    stream   { type freeStream; p 1; T 1; U (1.032795559 0 0); }
+}

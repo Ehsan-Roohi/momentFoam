@@ -61,6 +61,85 @@ struct Problem
     bool pinLocal = false;
     std::shared_ptr<Precursor> kp;                      // normal shock: molecules that come back through it (precursor.H)
     int stream = -1;                                    // the patch of the stream
+    bool farWaves = true;                               // free stream: conditions that let sound waves out (FarField)
+};
+
+// The stream far away, at a boundary face with the outward normal n where its velocity un along n is below the speed of
+// sound a: no wave comes in. Deviations from the stream are marked ', P = p'/(rho a^2), M is the Mach number, e the direction
+// of the stream, s the direction across it in the plane of n and e.
+//   Stream slower than sound: a sound wave that runs out along n has u' = a P n. Where the stream leaves, a wake may leave as
+//     well, slower along the stream at the pressure of the stream; without it u'.e = -a P/M, and only the velocity across the
+//     stream counts: u.s = a P (1 + n.e/M)/(n.s).
+//   Stream faster than sound: behind an oblique shock, and to second order in an expansion, u'.e = -a P/M and
+//     u.s = a (P/M) ((A - P)/(3/4 + P))^(1/2) with A = 3/4 (M^2 - 1); beyond 0.6 of the pressure at the largest deflection on
+//     along the tangent. Between Mach 1.1 and 1.4 a mean of both.
+// Where the stream enters it brings its total enthalpy too.
+// waves = false: velocity and temperature of the stream where it enters, its pressure where it leaves. The boundary then has to
+// be very far away at Mach numbers around one, and a stream slower than sound may choke at it.
+struct FarField
+{
+    double un, a, ra, M, w = 0.0;                       // ra: rho a; w: weight of the shock
+    double e[3] = {0, 0, 0}, s[3] = {0, 0, 0}, cs = 0.0, sn = 0.0;      // n = cs e + sn s
+    double A = 0.0, Pc = 0.0, fc = 0.0, gc = 0.0, g0 = 1.0;
+    bool waves;
+
+    FarField(const PatchData& pd, const Vec& n, bool wv) : waves(wv)
+    {
+        un = pd.U[0]*n[0] + pd.U[1]*n[1] + pd.U[2]*n[2];
+        a = std::sqrt(5.0/3.0*pd.T);
+        ra = pd.p/pd.T*a;
+        const double U = std::sqrt(pd.U[0]*pd.U[0] + pd.U[1]*pd.U[1] + pd.U[2]*pd.U[2]);
+        M = U/a;
+        if (!waves || !subsonic() || !(M > 0.0)) return;
+        cs = un/U; sn = std::sqrt(std::max(0.0, 1.0 - cs*cs));
+        for (int i = 0; i < 3; ++i) { e[i] = pd.U[i]/U; s[i] = sn > 1e-8 ? (n[i] - cs*e[i])/sn : 0.0; }
+        w = std::min(1.0, std::max(0.0, (M - 1.1)/0.3));
+        if (w > 0.0)
+        {
+            A = 0.75*(M*M - 1.0);
+            Pc = 0.15*(A - 2.25 + std::sqrt((A - 2.25)*(A - 2.25) + 12.0*A));
+            fc = Pc/M*std::sqrt((A - Pc)/(0.75 + Pc));
+            gc = fc/Pc*(1.0 - 0.5*Pc*(0.75 + A)/((A - Pc)*(0.75 + Pc)));
+        }
+        g0 = (1.0 - w)*(1.0 + cs/M) + w*sn*std::sqrt(std::max(0.0, M*M - 1.0))/M;
+    }
+    bool enters() const { return un <= 1e-9*a; }        // on a boundary along the stream too, whatever the rounding of n
+    bool subsonic() const { return std::fabs(un) < a; }
+
+    // u.s/a behind an oblique shock
+    double shock(double P) const { return P > Pc ? fc + gc*(P - Pc) : P/M*std::sqrt((A - P)/(0.75 + std::max(P, -0.7))); }
+    Pack shock(const Pack& P) const { Pack r; for (int i = 0; i < Pack::W; ++i) r.set(i, shock(P[i])); return r; }
+
+    // the row for p where the stream leaves
+    template<class T> T outflow(const PatchData& pd, const T& p, const T* u) const
+    {
+        const T dp = p - pd.p;
+        if (!waves) return dp;
+        T g = (1.0 - w)*(1.0 + cs/M)*dp - sn*ra*dot(u, s);
+        if (w > 0.0) g += w*sn*ra*a*shock(T(dp/(ra*a)));
+        return T(g/g0);
+    }
+
+    // the rows for velocity and temperature where the stream enters; tg: unit vectors along the boundary
+    template<int DIM, class T> void inflow(const PatchData& pd, const T& p, const T* u, const T& th, const Vec& n, const double (*tg)[3], T* R) const
+    {
+        T du[3];
+        for (int i = 0; i < 3; ++i) du[i] = u[i] - pd.U[i];
+        R[DIM] = th - pd.T;
+        if (waves)
+        {
+            const T v = (p - pd.p)/ra;
+            for (int i = 0; i < 3; ++i) du[i] -= (1.0 - w)*n[i]*v;
+            if (w > 0.0)
+            {
+                const T f = a*shock(T(v/a));
+                for (int i = 0; i < 3; ++i) du[i] -= w*(s[i]*f - e[i]/M*v);
+            }
+            R[DIM] += 0.2*(u[0]*u[0] + u[1]*u[1] + u[2]*u[2] - M*M*a*a);
+        }
+        R[0] = dot(du, n.data());
+        for (int i = 0; i < DIM - 1; ++i) R[1 + i] = dot(du, tg[i]);
+    }
 };
 
 template<int DIM, class T> class Residual
@@ -90,7 +169,7 @@ public:
     // where gas is let out or in by pressure alone, R, m and Delta come from the cells like the other fields
     static bool extrapolatesClosure(const PatchData& pd, const Vec& n)
     {
-        return pd.type == PRESSURE_INLET || pd.type == PRESSURE_OUTLET || (pd.type == FREE_STREAM && pd.U[0]*n[0] + pd.U[1]*n[1] + pd.U[2]*n[2] > 0);
+        return pd.type == PRESSURE_INLET || pd.type == PRESSURE_OUTLET || (pd.type == FREE_STREAM && !FarField(pd, n, false).enters());
     }
 
     // the returning molecules of a normal shock; the Jacobian (Pack) takes them as they were
@@ -576,10 +655,10 @@ private:
         }
         if (pd.type == FREE_STREAM)
         {
-            const double un = pd.U[0]*no[0] + pd.U[1]*no[1] + pd.U[2]*no[2], a = std::sqrt(5.0/3.0*pd.T);
-            if (un <= 0.0)
+            const FarField far(pd, no, P.farWaves);
+            if (far.enters())
             {
-                if (-un >= a)
+                if (!far.subsonic())
                 {
                     State<T> r = s;
                     r.r = s.r - pd.p/pd.T; r.th = s.th - pd.T;
@@ -587,9 +666,8 @@ private:
                     Var::put(r, R);
                     return;
                 }
-                int k = 0;
-                for (int i = 0; i < DIM; ++i) R[k++] = s.u[i] - pd.U[i];
-                R[k++] = s.th - pd.T;
+                far.template inflow<DIM>(pd, pb, s.u, s.th, no, tg, R);
+                int k = DIM + 1;
                 R[k++] = proj2(s.s, n, n);
                 for (int i = 0; i < DIM - 1; ++i) R[k++] = dot(s.q, tg[i]);
                 if (DIM == 2) R[k++] = proj2(s.s, tg[0], tg[0]);
@@ -598,8 +676,9 @@ private:
                 return;
             }
             for (int v = 0; v < NV; ++v) R[v] = even(Fb[v], U1[v], U2[v]);
+            // pressure without a gradient where the stream leaves faster than sound: the core of a wake may still be slower there
             for (int i = 0; i < DIM; ++i) R[1 + i] = lin(Fb[1 + i], U1[1 + i], U2[1 + i]);
-            R[0] = un < a ? T(pb - pd.p) : lin(pb, p1, p2);
+            R[0] = far.subsonic() ? far.outflow(pd, pb, s.u) : even(pb, p1, p2);
             return;
         }
         // pressure inlet and outlet

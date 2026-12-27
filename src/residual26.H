@@ -65,7 +65,7 @@ public:
     // where gas is let out or in by pressure alone, phi, psi and Omega come from the cells like the other fields
     static bool extrapolatesClosure(const PatchData& pd, const Vec& n)
     {
-        return pd.type == PRESSURE_INLET || pd.type == PRESSURE_OUTLET || (pd.type == FREE_STREAM && pd.U[0]*n[0] + pd.U[1]*n[1] + pd.U[2]*n[2] > 0);
+        return pd.type == PRESSURE_INLET || pd.type == PRESSURE_OUTLET || (pd.type == FREE_STREAM && !r13::FarField(pd, n, false).enters());
     }
 
     void precursor(const double*) const {}
@@ -545,10 +545,10 @@ private:
         }
         if (pd.type == FREE_STREAM)
         {
-            const double un = pd.U[0]*no[0] + pd.U[1]*no[1] + pd.U[2]*no[2], a = std::sqrt(5.0/3.0*pd.T);
-            if (un <= 0.0)
+            const r13::FarField far(pd, no, P.farWaves);
+            if (far.enters())
             {
-                if (-un >= a)
+                if (!far.subsonic())
                 {
                     State<T> r = s;
                     r.r = s.r - pd.p/pd.T; r.th = s.th - pd.T;
@@ -556,9 +556,8 @@ private:
                     Var::put(r, R);
                     return;
                 }
-                int k = 0;
-                for (int i = 0; i < DIM; ++i) R[k++] = s.u[i] - pd.U[i];
-                R[k++] = s.th - pd.T;
+                far.template inflow<DIM>(pd, pb, s.u, s.th, no, tg, R);
+                int k = DIM + 1;
                 R[k++] = s.D;
                 R[k++] = proj2(s.s, n, n);
                 R[k++] = proj2(s.R, n, n);
@@ -575,8 +574,9 @@ private:
                 return;
             }
             for (int v = 0; v < NV; ++v) R[v] = even(Fb[v], U1[v], U2[v]);
+            // pressure without a gradient where the stream leaves faster than sound: the core of a wake may still be slower there
             for (int i = 0; i < DIM; ++i) R[1 + i] = lin(Fb[1 + i], U1[1 + i], U2[1 + i]);
-            R[0] = un < a ? T(pb - pd.p) : lin(pb, p1, p2);
+            R[0] = far.subsonic() ? far.outflow(pd, pb, s.u) : even(pb, p1, p2);
             return;
         }
         // pressure inlet and outlet
