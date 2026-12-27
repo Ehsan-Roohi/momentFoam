@@ -11,3 +11,4 @@ tutorials/*/constant/triSurface/*.eMesh
 tutorials/*/[0-9]*/
 tutorials/*/profile.csv
 tutorials/*/shock.png
+/bin/

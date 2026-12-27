@@ -21,17 +21,23 @@ and 28 % at Mach 4. R26 costs two to ten times the time and three to four times 
 
     git clone https://github.com/Ehsan-Roohi/momentFoam.git
     cd momentFoam
-    source <OpenFOAM>/etc/bashrc          # openfoam.com; tried with v1912 and v2412
+    source <OpenFOAM>/etc/bashrc          # openfoam.com; tried with v1912, v2412 and v2512
     applications/Allwmake                 # both programs, two to three minutes; one: applications/Allwmake momentFoamR26
 
 The headers of Eigen 3 are needed (package `libeigen3-dev`, or `EIGEN_INC=<folder>`). Intel's MKL (`MKL_DIR` or `MKLROOT`) is used if it is found, for the direct factorisation
-in wedges and in one dimension; without it Eigen does this more slowly, with the same results. On Unity (UMass) the script loads the modules
-`openmpi/4.1.6 openfoam/2512` by itself; the build with v2512 has not been tried yet.
+in wedges and in one dimension; without it Eigen does this more slowly, with the same results. The programs go to `$FOAM_USER_APPBIN`,
+or to `bin` in this folder if that cannot be written to.
 
     tests/Alltest                         # eleven cases with R13 and ten with R26 against reference loads, four to seven minutes on two cores
     python3 tests/equations/equations.py  # the R26 equations against integration over the molecular velocity (g++, numpy)
 
-On a cluster run the tests as a job, for example `srun -c 4 --mem=8G -t 30 tests/Alltest`.
+On a cluster build and test in a job. On Unity (UMass), with v2512:
+
+    module load openmpi/4.1.6 openfoam/2512
+    export FOAM_USER_APPBIN=$PWD/bin PATH=$PWD/bin:$PATH
+    srun -p cpu -C x86_64_v3 -c 4 --mem=8G -t 60 bash -c "applications/Allwmake && tests/Alltest"
+
+In a batch job there (December 2026, four cores of a Xeon Gold 6148) the build took 1 min 40 s and the 21 tests 2 min 30 s, and all of them were ok.
 
 ## Run
 

@@ -1,7 +1,7 @@
 #!/bin/bash
 # Build momentFoamR13 and momentFoamR26 into $FOAM_USER_APPBIN:   ./Allwmake   (one of them: ./Allwmake momentFoamR26)
 #
-# Needs OpenFOAM of openfoam.com (tried with v1912 and v2412) and the headers of Eigen 3. With Intel's MKL the direct
+# Needs OpenFOAM of openfoam.com (tried with v1912, v2412 and v2512) and the headers of Eigen 3. With Intel's MKL the direct
 # factorisation is that of PARDISO, otherwise Eigen's SparseLU. If something is not found, say where it is:
 #   EIGEN_INC=<folder that holds Eigen/Sparse>   MKL_DIR=<folder that holds include and lib>   MF_LU=eigen (no MKL)
 #   MF_ARCH="<compiler options>"  vector units: the Jacobian evaluates eight states at a time (src/pack.H); empty: any processor
@@ -38,6 +38,11 @@ if [ -z "${MF_ARCH+x}" ]; then
     fi
 fi
 export MF_ARCH
+
+if [ -z "$FOAM_USER_APPBIN" ] || ! mkdir -p "$FOAM_USER_APPBIN" 2>/dev/null || [ ! -w "$FOAM_USER_APPBIN" ]; then
+    FOAM_USER_APPBIN=$(cd .. && pwd)/bin; mkdir -p "$FOAM_USER_APPBIN"; export FOAM_USER_APPBIN
+    echo "momentFoam: the programs go to $FOAM_USER_APPBIN; add this folder to PATH"
+fi
 r=0
 for p in ${*:-momentFoamR13 momentFoamR26}; do
     ( cd "$p" && wclean >/dev/null 2>&1; wmake ) && echo "momentFoam: built as $FOAM_USER_APPBIN/$p" || { echo "momentFoam: $p not built"; r=1; }
