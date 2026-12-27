@@ -246,6 +246,9 @@ the pressures of the first and last cells of DSMC the mass flow is 5.3 % (R13) a
 
 ### R26
 
+- **Two programs, one answer.** The R26 program of version 0.2 on `main` was written separately from this one. `validation/run.py` runs with the programs of version 0.2 as they are, on the same meshes: the
+  loads of the two R26 programs differ by less than 0.01 %, density, velocity, temperature, stress and heat flux by 0.03 % of their range or less (root of the mean square over the flow; cavities, duct, step and cube),
+  R_ij, Delta and m_ijk by 0.13 % or less; in single cells by up to 0.7 and 2.8 %. The results of R13 are the same. So the numbers of the table above hold for version 0.2 too.
 - Channel and Couette flow at small amplitude: with 128 cells the velocity and the heat flux along the wall are within 0.4 % of exact solutions of the linear R26 equations, derived independently
   (E. Roohi, November 2026) and found again by a second method (`tests/r26/slab.py`, all digits of eight cases).
 - The new unknowns in the lid-driven cavity against moments sampled in DSMC, on the centre lines, Kn 0.05 and 0.2: m_ijk 2 to 3 and 4 to 6 % of the range, R_ij 4 and 8 to 11 %, Delta 12 and 10 %.
