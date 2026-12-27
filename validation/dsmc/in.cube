@@ -1,0 +1,33 @@
+seed 90210
+units si
+dimension 3
+global gridcut 0.0 comm/sort yes
+boundary s s s
+create_box 0 1e-06 0 1e-06 0 5e-07
+create_grid 40 40 20
+balance_grid rcb cell
+species ar.species Ar
+mixture gas Ar nrho 1.726920512219e+25 temp 300.0 vstream 0 0 0
+global nrho 1.726920512219e+25 fnum 8.994377667808e+00
+surf_collide fixed diffuse 300.0 1.0
+surf_collide lid diffuse 300.0 1.0 translate 100.0 0 0
+surf_collide mirror specular
+bound_modify xlo xhi ylo zlo collide fixed
+bound_modify yhi collide lid
+bound_modify zhi collide mirror
+collide vss gas ar.vss
+create_particles gas n 0
+timestep 1.414894650350e-11
+stats 2000
+stats_style step cpu np ncoll
+run 7071
+reset_timestep 0
+compute f grid all gas nrho u v w
+compute t thermal/grid all gas temp
+compute h eflux/grid all gas heatx heaty heatz
+compute p pflux/grid all gas momxx momyy momzz momxy momyz momxz
+compute b boundary all press shx shy shz etot
+fix b ave/time 1 36000 36000 c_b[*] mode vector file cube.boundary
+fix g ave/grid all 5 1800 9000 c_f[*] c_t[*] c_h[*] c_p[*] ave running
+dump g grid all 9000 cube.grid.* id xc yc zc f_g[*]
+run 36000

@@ -1,0 +1,29 @@
+seed 77317
+units si
+dimension 3
+global gridcut 0.0 comm/sort yes
+boundary s s p
+create_box 0 1e-06 0 1e-06 0 2.5e-08
+create_grid 40 40 1
+balance_grid rcb cell
+species ar.species Ar
+mixture gas Ar nrho 1.726920512219e+25 temp 300.0 vstream 0 0 0
+global nrho 1.726920512219e+25 fnum 1.349156650171e+00 field constant 1.873195297e+10 0 0 1
+surf_collide w diffuse 300.0 1.0
+bound_modify xlo xhi ylo yhi collide w
+collide vss gas ar.vss
+create_particles gas n 0
+timestep 1.768618312938e-11
+stats 1000
+stats_style step cpu np ncoll
+run 5656
+reset_timestep 0
+compute f grid all gas nrho u v w
+compute t thermal/grid all gas temp
+compute h eflux/grid all gas heatx heaty heatz
+compute p pflux/grid all gas momxx momyy momzz momxy momyz momxz
+compute b boundary all press shx shy shz etot
+fix b ave/time 1 14000 14000 c_b[*] mode vector file boundary.out
+fix g ave/grid all 2 3500 7000 c_f[*] c_t[*] c_h[*] c_p[*] ave running
+dump g grid all 7000 grid.* id xc yc zc f_g[*]
+run 14000

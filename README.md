@@ -30,6 +30,7 @@ or to `bin` in this folder if that cannot be written to.
 
     tests/Alltest                         # twelve cases with R13 and eleven with R26 against reference loads, five to eight minutes on two cores
     python3 tests/equations/equations.py  # the R26 equations against integration over the molecular velocity (g++, numpy)
+    python3 validation/run.py             # both programs on nine flows against DSMC and other solutions, seven to eight minutes (numpy)
 
 On a cluster build and test in a job. On Unity (UMass), with v2512:
 
@@ -303,6 +304,48 @@ With `collisions Shakhov` the thickness at Mach 3 is 4.00, 3.90 and 3.84 on 1 60
 
 ![R26 and R13: sphere, channel, cylinder and shocks](results/r26.png)
 
+### Step, duct, cavities, cube and grain against DSMC
+
+`validation/run.py` runs both programs on nine flows and compares them with DSMC (SPARTA) and with a discrete-velocity solution; its references, the decks and the numbers of the last run are in `validation/`. The gas is
+the same in all of them, Maxwell molecules between diffuse walls; Kn = lambda/L. Root of the mean square difference in % of the range of the quantity, for the cavity with a lid on both centre lines, otherwise over the
+whole flow; numbers with a sign are the difference of a load in %:
+
+| flow | quantity | R13 | R26 | scatter of DSMC |
+|---|---|---|---|---|
+| lid-driven cavity, lid 100 m/s in argon, Kn 0.05 | density, velocity, temperature, shear stress, heat flux x, y | 2.0, 0.3, 5.6, 0.7, 4.0, 2.6 | 0.5, 0.2, 1.0, 0.3, 3.5, 1.7 | |
+| the same, Kn 0.2 | | 6.8, 2.1, 19.3, 5.9, 14.2, 16.0 | 2.4, 0.9, 3.0, 1.1, 10.4, 10.2 | |
+| cavity heated from below, 400 and 300 K, Kn 0.1 | density, temperature, heat flux x, y, normal stress | 3.2, 2.3, 1.3, 4.9, 17 | 0.8, 0.9, 0.9, 1.7, 9 | 0.4, 0.3, 0.3, 0.7, 4 |
+| | heat from the hot wall | +4.9 | +3.7 | |
+| square duct, body force 0.3 RT/L, Kn 0.1 | velocity, temperature, axial heat flux, shear stress | 3.4, 18.6, 11.7, 1.0 | 1.0, 6.3, 11.3, 0.8 | 0.2, 3.0, 2.5, 0.2 |
+| | mass flow | -3.8 | -1.1 | |
+| backward step, pressure 1 to 0.5, Kn 0.05 | pressure, velocity x, y, shear stress, temperature, heat flux x, y | 0.5, 1.8, 2.1, 1.2, 9.5, 6.8, 3.7 | 0.3, 1.0, 1.4, 1.0, 9.1, 6.5, 3.7 | 0.3, 0.7, 1.2, 0.7, 7.3, 5.4, 3.7 |
+| | mass flow | -2.4 | -1.3 | |
+| lid-driven cube, lid 100 m/s, Kn 0.1 | density, velocity x, y, temperature, shear stress, heat flux x, y | 0.9, 1.6, 1.9, 6.0, 5.1, 6.9, 8.4 | 0.5, 1.0, 0.9, 4.1, 1.4, 5.8, 10.7 | 0.3, 0.4, 0.6, 2.7, 0.7, 2.2, 4.6 |
+| grain of `tutorials/particle` at 400 K, held in a square tube of 300 K whose walls slide along it at 100 m/s, Kn 0.1 | drag | -0.5 | +1.0 | 0.2 |
+| | heat from the grain | +5.4 | +1.6 | 0.2 |
+| | density, velocity x, temperature, shear stress, heat flux x, y | 2.2, 1.5, 2.2, 3.7, 3.5, 3.2 | 1.9, 1.1, 2.0, 3.7, 3.4, 3.1 | 1.6, 1.0, 1.6, 3.5, 3.3, 2.9 |
+| channel, force 0.02 RT/L, Kn 0.1, 0.5, 1, against the discrete-velocity solution of Yang et al. (2019) | velocity, % of that in the middle | 3.2, 5.5, 9.5 | 1.2, 5.2, 6.7 | |
+
+![R13 and R26 against DSMC and a discrete-velocity solution in seven flows](validation/r13_r26_dsmc.png)
+
+R26 is the better one nearly everywhere, most of all for the temperature of the driven cavity. It is not better for the axial heat flux in the duct, for the drag of the grain and for q_y in the cube, which is too large at
+the downstream edge of the lid (13.3, 11.7, 10.7 % on 16, 24 and 32 cells). Where the difference is not much larger than the scatter (temperature and heat flux behind the step, the fields around the grain) the comparison
+says little.
+
+Cells per length: cavities and step 64, duct and cube 32, channel 128; the grain is cut out of 24 x 24 x 24 cells by snappyHexMesh, 16 584 in all, and with 32 x 32 x 32 its drag and heat change by 0.2 to 0.4 %. The cells of
+these DSMC runs are 0.25 mean free paths wide, for the step 0.4 at the inlet and 0.2 at the outlet (for the grain 0.44, with near partners for the collisions). That makes the gas of DSMC more viscous by about 0.7 %, for the
+step by 1.8 to 0.5 % (Alexander, Garcia and Alder 1998), and its mass flow smaller by about as much. A pressure port is not the same thing in DSMC and here within a mean free path or two: the pressures of the ports of the step
+were corrected once, so that the mean pressures at x/L = 0.3 and 4.7 agree. The grain was compared in a closed tube and not in the open stream of the tutorial for the same reason.
+The DSMC data of the lid-driven cavity belong to an article in preparation and are not in the repository; without them `run.py` solves these two flows and compares nothing.
+
+**Another R26 program.** The branch `r26-validation` has a second program for the R26 equations, written independently of the one here. On the same meshes the loads of the two differ by less than 0.01 %, density, velocity,
+temperature, stress and heat flux by 0.03 % of their range or less (root of the mean square over the flow; cavities, duct, step and cube), R_ij, Delta and m_ijk by 0.13 % or less.
+
+**fenicsR13 in two more flows.** The script also compares `momentFoamR13` with the linear R13 solutions of fenicsR13 (viscosity 0.1, on 64 and 128 cells per length, one sixteenth at the walls left out). Cavity heated from
+below: heat from the hot wall +0.10, +0.06 %; temperature 0.2, 0.1 %, heat flux 0.2, 0.1 %, stress 0.6, 0.2 %, pressure 0.6, 0.1 %, velocity 2.4, 1.0 %. Backward step: pressure gradient over the mass flow in both channels
+within 0.1 %; around the step velocity 1.2, 0.9 %, pressure 2.3, 1.9 %, stress 6.1, 4.8 %. The edge of the step is a singular point, and the difference there falls only like the cell size to the power 0.4: make the
+mesh fine at sharp edges.
+
 ### R13 against published solutions of the R13 equations
 
 These show whether the program solves the R13 equations, apart from how good these equations are. The first five flows are linear: the program is
@@ -439,3 +482,4 @@ endorsed by OpenCFD Limited.
 15. W. Yang, S. Tang, H. Yang, Analysis of the moment method and the discrete velocity method in modeling non-equilibrium rarefied gas flows: a comparative study, Appl. Sci. 9 (2019) 2733.
 16. M. D. Allen, O. G. Raabe, Slip correction measurements of spherical solid aerosol particles in an improved Millikan apparatus, Aerosol Sci. Technol. 4 (1985) 269.
 17. E. Roohi, Regularised moment equations in strong shock waves: a kinetic-precursor closure and the origin of kinks, arXiv:2612.01790 (2026).
+18. F. J. Alexander, A. L. Garcia, B. J. Alder, Cell size dependence of transport coefficients in stochastic particle algorithms, Phys. Fluids 10 (1998) 1540.
