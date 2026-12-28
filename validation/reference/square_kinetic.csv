@@ -1,0 +1,27 @@
+# Square cylinder in a stream, diffuse wall at the temperature of the stream, the flow of chapter 10 of W. Yang, J. Men, J. Li, Rarefied Gas Flows, Springer (2026): solutions of the Shakhov model with Pr = 2/3 made for
+# this validation with boltzmannFoam 0.12.1 (discrete velocities) on the mesh of yang_flows.square_mesh(1, True), 16 128 cells, outer boundary 60 lengths in front and 90 behind and above, molecules of the
+# undisturbed stream entering there. 5 528 velocities, 0.4 sqrt(R T0) apart. Viscosity of argon at 273 K: power law with the exponent 0.845 of Sutherland's law there.
+# s: Reynolds number rho U L/mu; drag: coefficient 2 F/(rho U^2 L); wake: length of the vortices behind the cylinder / L.
+flow,Kn,component,curve,s,value
+square,0.02,drag,boltzmannFoam,20,2.1944
+square,0.02,drag,boltzmannFoam,40,1.7615
+square,0.04,drag,boltzmannFoam,10,2.9621
+square,0.04,drag,boltzmannFoam,20,2.2642
+square,0.04,drag,boltzmannFoam,40,2.4735
+square,0.06,drag,boltzmannFoam,10,2.9516
+square,0.06,drag,boltzmannFoam,20,2.4812
+square,0.06,drag,boltzmannFoam,40,2.1292
+square,0.09,drag,boltzmannFoam,10,2.9766
+square,0.09,drag,boltzmannFoam,20,2.5446
+square,0.09,drag,boltzmannFoam,40,2.0378
+square,0.02,wake,boltzmannFoam,20,1.1975
+square,0.02,wake,boltzmannFoam,40,2.8254
+square,0.04,wake,boltzmannFoam,10,0.5396
+square,0.04,wake,boltzmannFoam,20,1.1008
+square,0.04,wake,boltzmannFoam,40,0.4891
+square,0.06,wake,boltzmannFoam,10,0.5156
+square,0.06,wake,boltzmannFoam,20,0.8685
+square,0.06,wake,boltzmannFoam,40,0.3473
+square,0.09,wake,boltzmannFoam,10,0.4844
+square,0.09,wake,boltzmannFoam,20,0.2979
+square,0.09,wake,boltzmannFoam,40,0.1911

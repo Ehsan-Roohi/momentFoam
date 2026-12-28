@@ -9,7 +9,7 @@ flow, flow driven by pressure or by moving walls, bodies in subsonic and superso
 
 Results, an interactive view of the shocks and first steps are on the [web page of momentFoam](https://ehsan-roohi.github.io/Boltzmann-SI/momentFoam/).
 
-Version 0.2.3, December 2026: the direct factorisation for planar flow works by blocks. A cavity of 4 096 cells takes R26 6 s and not 26 s, with half of the memory, and it holds for larger domains: the cylinder of Gu, Barber, John and Emerson (2019) with its outer boundary at 240 diameters.
+Version 0.2.3, December 2026: the direct factorisation for planar flow works by blocks. A cavity of 4 096 cells takes R26 6 s and not 26 s, with half of the memory, and it holds for larger domains: the cylinder of Gu, Barber, John and Emerson (2019) with its outer boundary at 240 diameters. The R26 equations start from fitted wall values. New are Sutherland's law, the BGK model, walls with a temperature gradient, and a comparison with the flows of Yang, Gu and coworkers.
 Version 0.2.2: planar flow at larger Knudsen numbers goes over to that factorisation in time, a cavity at Kn 0.7 with R13 in 3 s and not 95 s.
 Version 0.2.1: bodies in streams near the speed of sound, by a free stream that lets waves out (`farField`). Version 0.2 brought the R26 equations. Developed by Ehsan Roohi, University of Massachusetts Amherst, with the AI assistant Claude.
 "What it does not do" below names the limits that were found. Beyond the reach of both sets of equations, at larger Knudsen numbers,
@@ -439,6 +439,53 @@ the heat flux along the wall, which their DVM and their R26 have, is about half 
 
 ![Channel and cavity of Yang, Tang and Yang (2019) against their DVM, R26 and R13](validation/yang2019.png)
 
+**More flows of this group.** Yang, Gu, Wu, Emerson, Zhang and Tang (2020), Yang, Gu, Emerson, Zhang and Tang (2019) and Yang, Tang and Yang (2019) solved the flows of this table by discrete velocities (DVM), and the channel
+and the cavities with R26 too. The book of Yang, Men and Li (2026) has them in chapters 7 to 9. momentFoam takes the relaxation model of the article (Shakhov; BGK for the cavity with two hotter walls and for the square cylinder)
+and Sutherland's law for argon; `validation/yang_flows.py` runs them. Differences from their DVM in % of its range (root of the mean square over its points), in the last two rows of one number:
+
+| flow | quantity | R13 | R26 | R26 of the articles |
+|---|---|---|---|---|
+| channel with 1.01 to 1 times the pressure p0 at its ends, 20 heights long, Kn 0.1, 0.3, 0.5, 1 | velocity | 3.6, 9.7, 22.3, 71.0 | 1.6, 6.5, 11.1, 18.1 | 2.1, 6.8, 11.2, 16.9 |
+| cavity, lid at 10 m/s, Kn 0.1, 0.3, 0.5, 1 | velocity along the lid | 2.1, 7.6, 7.7, 8.4 | 0.9, 5.0, 6.2, 9.1 | 1.2, 2.9, 4.9, no solution |
+|  | velocity across it | 3.1, 12.8, 15.8, 17.1 | 0.8, 4.3, 5.5, 6.9 | 2.0, 4.1, 4.2, no solution |
+| the same at Kn 0.1 | heat flux along the lid, across it | 18.8, 20.1 | 14.5, 15.6 | 7.6, 9.3 |
+| cavity, upper and lower wall 20 K hotter in their middle than in the corners, Kn 0.01, 0.1, 0.5 | temperature between the middles of these walls | 0.4, 1.9, 11.6 | 0.4, 2.1, 5.4 | 0.1, 0.6, 2.2 |
+| hot beam in a cold chamber, 500 K and 300 K, Kn 0.1 | shear stress and normal stress on the beam | 5.3, 14.2 | 9.6, 21.4 |  |
+| plate with sides at 419 K and 384 K in a chamber at 300 K, Kn 0.1 | mean difference of the normal stress between the sides | +8 % | +27 % |  |
+| square cylinder in a stream, Reynolds number 5, Kn 0.1 | drag | -3.8 % | -1.4 % |  |
+
+![momentFoam R13 and R26 against the DVM and the R26 of Yang et al.: channel, cavities, hot beam and plate](validation/yang2020.png)
+
+In the channel and in the cavity with a lid the two R26 solutions are about equally far from the DVM. In the cavity with two hotter walls that of the article is closer. At Kn 1 the article has no R26 solution of the cavity with a lid.
+
+At hot convex edges both models fail early. On the beam and on the plate R26 has peaks of the stress within 0.1 L of the edges that the DVM does not have, and finer meshes keep them. At Kn 0.5 and 1 the difference between the
+two sides of the plate, which is the force on a radiometer, is 43 and 73 % too small with R13; with R26 it is 2.2 and 3.4 times that of the DVM.
+
+![Hot beam, cavity with two hotter walls, square cylinder and plate: momentFoam R26 beside boltzmannFoam](validation/yang_fields.png)
+
+**Square cylinder from Mach 0.25 to 2.2**, the flow of chapter 10 of that book, against solutions of the Shakhov model made for this comparison with [boltzmannFoam](https://github.com/Ehsan-Roohi/boltzmannFoam) on the same mesh
+of 16 128 cells, with the outer boundary 60 lengths in front and 90 behind and above:
+
+| Kn | Reynolds number | Mach number | drag coefficient, boltzmannFoam | R13 | R26 | length of the vortices / side, boltzmannFoam | R13 | R26 |
+|---|---|---|---|---|---|---|---|---|
+| 0.02 | 20 | 0.25 | 2.194 | -0.6 % | -0.3 % | 1.198 | -0.5 % | +1.0 % |
+| 0.02 | 40 | 0.49 | 1.762 | -1.0 % | -0.3 % | 2.825 | -1.5 % | +0.9 % |
+| 0.04 | 10 | 0.25 | 2.962 | -0.9 % | -0.2 % | 0.540 | -5.1 % | +1.5 % |
+| 0.04 | 20 | 0.49 | 2.264 | -1.3 % | -0.2 % | 1.101 | -3.8 % | +1.9 % |
+| 0.04 | 40 | 0.99 | 2.474 | -1.4 % | +0.1 % | 0.489 | +3.4 % | -1.0 % |
+| 0.06 | 10 | 0.37 | 2.952 | -1.5 % | -0.1 % | 0.516 | -8.9 % | +2.3 % |
+| 0.06 | 20 | 0.74 | 2.481 | -2.5 % | +0.1 % | 0.869 | -9.5 % | +3.5 % |
+| 0.06 | 40 | 1.48 | 2.129 | -1.2 % |  | 0.347 | +20.1 % |  |
+| 0.09 | 10 | 0.56 | 2.977 | -2.9 % | +0.2 % | 0.484 | -15.0 % | +2.8 % |
+| 0.09 | 20 | 1.11 | 2.545 | -2.6 % |  | 0.298 | +46.8 % |  |
+| 0.09 | 40 | 2.22 | 2.038 | -1.6 % |  | 0.191 | +115.5 % |  |
+
+Below the speed of sound the drag of R26 is within 0.3 % of that of boltzmannFoam, and that of R13 within 2.9 %. Above it R13 is within 2.6 %, and no solution of R26 was found (tried at Mach 1.11 and 1.48). In the fast streams the
+vortices of R13 are too long. These runs use the default `farField waves`. With `farField fixed` and the boundary at 20 to 30 lengths the stream is choked near Mach 0.75: at Kn 0.06 and Reynolds number 20 the drag is then
+20 % larger with R13 and 22 % with R26.
+
+![Square cylinder at the Reynolds number 40 from Mach 0.49 to 2.2: speed and streamlines, boltzmannFoam above and momentFoam below](validation/square.png)
+
 **Another R26 program.** The branch `r26-validation` has a second program for the R26 equations, written independently of the one here. On the same meshes the loads of the two differ by less than 0.01 %, density, velocity,
 temperature, stress and heat flux by 0.03 % of their range or less (root of the mean square over the flow; cavities, duct, step and cube), R_ij, Delta and m_ijk by 0.13 % or less.
 
@@ -554,6 +601,7 @@ of the author to 14 digits. A cube turned in space gives the same fields to 15 d
   square cavity with a moving lid (Mach 0.31) solutions end at Kn 0.5. With `closureProducts 0` they go further, but these are other equations.
 - R26: heat flux along walls is poor. In the cavity of Yang et al. (2019) at Kn 0.1 the heat flux along the middle of the lid is less than a tenth of that of the kinetic equation, and on the other three walls it has the wrong
   sign. The heat that goes into the walls is right to 3 to 13 % between Kn 0.1 and 0.4.
+- Hot convex edges: next to them R26 makes peaks of the stress, and from Kn 0.5 on the forces on such bodies are wrong with both models. For a square cylinder R26 was not found above the speed of sound.
 - Steady flow only; one monatomic gas.
 - Threads on one machine, no MPI. Memory: about 45 kB per cell in three dimensions, so that a million cells need 45 GB; with R26 120 kB. Wedges need more: R26 on 1 280 cells 1.3 to 1.5 GB.
 - Both are theories for small and moderate Knudsen numbers: trust R13 up to 0.1 or 0.2 (lambda over the size of the body), less for strong shocks close to a body, and R26 up to about 0.4, in channels up to 1. The map at the top of the checks shows the errors.
@@ -586,3 +634,6 @@ endorsed by OpenCFD Limited.
 17. E. Roohi, Regularised moment equations in strong shock waves: a kinetic-precursor closure and the origin of kinks, arXiv:2612.01790 (2026).
 18. F. J. Alexander, A. L. Garcia, B. J. Alder, Cell size dependence of transport coefficients in stochastic particle algorithms, Phys. Fluids 10 (1998) 1540.
 19. X. J. Gu, R. W. Barber, B. John, D. R. Emerson, Non-equilibrium effects on flow past a circular cylinder in the slip and early transition regime, J. Fluid Mech. 860 (2019) 654.
+20. W. Yang, X.-J. Gu, L. Wu, D. R. Emerson, Y. Zhang, S. Tang, A hybrid approach to couple the discrete velocity method and Method of Moments for rarefied gas flows, J. Comput. Phys. 410 (2020) 109397.
+21. W. Yang, X.-J. Gu, D. R. Emerson, Y. Zhang, S. Tang, Modelling thermally induced non-equilibrium gas flows by coupling kinetic and extended thermodynamic methods, Entropy 21 (2019) 816.
+22. W. Yang, J. Men, J. Li, Rarefied Gas Flows, Springer, Singapore (2026).

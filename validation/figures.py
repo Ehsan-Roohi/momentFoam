@@ -12,6 +12,7 @@ profiles.png    velocity, temperature and heat flux on the center lines at Kn 0.
 geometries.png  heated cavity, duct, cube, backward step and grain, R26 beside DSMC
 yang2019.png    channel and cavity of Yang, Tang and Yang (2019) against their DVM, R26 and R13
 gu2019.png      cylinder in a subsonic stream against DSMC, R13 and R26 of Gu, Barber, John and Emerson (2019)
+yang2020.png, yang_fields.png, square.png   flows of yang_flows.py, drawn by yang_figures.py
 grain_line.png  grain in a stream at Mach 0.31 and 2, R13, R26 and DSMC on lines through its middle (grain_slow.jpg, grain_Ma2.jpg: grain_picture.py)
 
 Needs numpy, scipy and matplotlib. The maps of DSMC in the square cavity are smoothed (quadratic fit to 5 x 5 blocks of cells), the others are not; at the step means over three cells along x."""
@@ -23,7 +24,7 @@ import matplotlib.pyplot as plt
 from matplotlib.patches import Polygon, Rectangle
 from matplotlib.path import Path
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
-import run
+import run, yang_figures
 
 RED, BLUE, GREY = '#C7302E', '#2A6CB0', '#D9D9D9'
 STYLE = dict(R13=dict(color=BLUE, ls=(0, (5, 2)), lw=1.8), R26=dict(color=RED, ls='-', lw=1.9)); DOT = dict(ls='', marker='o', mfc='white', mec='black', ms=4.6, mew=1.0)
@@ -289,4 +290,6 @@ def stream(cases):
 if __name__ == '__main__':
     if len(sys.argv) != 2: sys.exit(__doc__)
     with plt.rc_context(SHEET):
-        for f in (cavity, breakdown, fastlid, validity, profiles, geometries, yang, subsonic, stream): fig = f(Cases(sys.argv[1])); out = os.path.join(HERE, dict(yang='yang2019', subsonic='gu2019', stream='grain_line').get(f.__name__, f.__name__) + '.png'); fig.savefig(out, dpi=200); plt.close(fig); print(out)
+        names = dict(yang='yang2019', subsonic='gu2019', stream='grain_line', lines='yang2020', fields='yang_fields')
+        for f in (cavity, breakdown, fastlid, validity, profiles, geometries, yang, subsonic, stream, yang_figures.lines, yang_figures.fields, yang_figures.square):
+            fig = f(Cases(sys.argv[1])); out = os.path.join(HERE, names.get(f.__name__, f.__name__) + '.png'); fig.savefig(out, dpi=200); plt.close(fig); print(out)

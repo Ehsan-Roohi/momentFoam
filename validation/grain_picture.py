@@ -13,7 +13,7 @@ import matplotlib.pyplot as plt
 from scipy.interpolate import LinearNDInterpolator, RegularGridInterpolator
 from scipy.ndimage import distance_transform_edt
 HERE = os.path.dirname(os.path.abspath(__file__)); pv.OFF_SCREEN = True
-SIZE, CAMERA, BOX = (2160, 960), [(-2.6, -8.8, 2.3), (.25, 0, 0), (0, 0, 1)], (-1.999, 2.999, -1, 1, -2.399, 2.399)                       # size of one picture, view, part of the plane
+SIZE, CAMERA, ZOOM, BOX = (2160, 960), [(-2.6, -8.8, 2.3), (.25, 0, 0), (0, 0, 1)], 2.9, (-1.999, 2.999, -1, 1, -2.399, 2.399)                       # size of one picture, view, part of the plane
 FLOWS = dict(grain_slow=dict(plane=('speed', (0, 1), 'jet', (0, .25, .5, .75, 1), 'speed / speed of the stream'), body=('p', (.8, 1.2), 'coolwarm', (.8, .9, 1, 1.1, 1.2), 'pressure on the grain / that of the stream'), lines=True),
              grain_Ma2=dict(plane=('T', (1, 2.1), 'jet', (1, 1.5, 2), 'temperature / that of the stream'), body=('q', (0, 4), 'jet', (0, 2, 4), r'heat flux into the grain / $p\sqrt{RT}$'), lines=False))
 
@@ -56,7 +56,7 @@ def picture(plane, body, spec, name):
     p.add_mesh(body, scalars=b, cmap=bmap, clim=blim, smooth_shading=True, show_scalar_bar=False, specular=.25, ambient=.3)
     for l in streamlines(plane, body, np.arange(-2.0625, 2.1, .275)) if spec['lines'] else ():
         if len(l) > 3: p.add_mesh(pv.lines_from_points(np.stack([l[:, 0], np.full(len(l), -.01), l[:, 1]], 1)[::4]).tube(radius=.0065), color='white', lighting=False)
-    p.camera_position = CAMERA; p.camera.zoom(2.9); p.enable_anti_aliasing('ssaa'); p.screenshot(name); p.close(); return plt.imread(name)
+    p.camera_position = CAMERA; p.camera.zoom(ZOOM); p.enable_anti_aliasing('ssaa'); p.screenshot(name); p.close(); return plt.imread(name)
 
 
 def main(folder, flow='grain_slow', model='R26', out=None):

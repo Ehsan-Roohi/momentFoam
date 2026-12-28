@@ -920,3 +920,145 @@ grain_slow,R26,24744,uz,1.69152,,"% of range in the plane y = 0, DSMC (scatter 1
 grain_slow,R26,24744,rho,2.67067,,"% of range in the plane y = 0, DSMC (scatter 2.5 %)",183.5,4.3e-13
 grain_slow,R26,24744,T,9.82836,,"% of range in the plane y = 0, DSMC (scatter 9 %)",183.5,4.3e-13
 grain_slow,R26,24744,p,2.05947,,"% of range in the plane y = 0, DSMC (scatter 1.9 %)",183.5,4.3e-13
+channel between two pressures Kn 0.1,R13,2880,ux against DVM,3.63729,,% of range,3.9,2.1e-12
+channel between two pressures Kn 0.1,R13,2880,ux against published R13,0.489746,,% of range,3.9,2.1e-12
+channel between two pressures Kn 0.1,R13,2880,sxy against DVM,0.0723796,,% of range,3.9,2.1e-12
+channel between two pressures Kn 0.1,R13,2880,qx against DVM,16.6297,,% of range,3.9,2.1e-12
+channel between two pressures Kn 0.3,R13,2880,ux against DVM,9.74915,,% of range,4.1,5.5e-12
+channel between two pressures Kn 0.5,R13,2880,ux against DVM,22.2681,,% of range,4.0,8.1e-12
+channel between two pressures Kn 0.6,R13,2880,ux against DVM,30.1055,,% of range,4.3,1.0e-11
+channel between two pressures Kn 1,R13,2880,ux against DVM,70.9666,,% of range,4.1,1.9e-11
+channel between two pressures Kn 0.1,R26,2880,ux against DVM,1.59924,,% of range,12.5,1.8e-12
+channel between two pressures Kn 0.1,R26,2880,ux against published R26,0.550765,,% of range,12.5,1.8e-12
+channel between two pressures Kn 0.1,R26,2880,sxy against DVM,0.05816,,% of range,12.5,1.8e-12
+channel between two pressures Kn 0.1,R26,2880,sxy against published R26,0.211876,,% of range,12.5,1.8e-12
+channel between two pressures Kn 0.1,R26,2880,qx against DVM,14.0991,,% of range,12.5,1.8e-12
+channel between two pressures Kn 0.1,R26,2880,qx against published R26,22.4739,,% of range,12.5,1.8e-12
+channel between two pressures Kn 0.3,R26,2880,ux against DVM,6.54492,,% of range,19.3,5.4e-12
+channel between two pressures Kn 0.3,R26,2880,ux against published R26,1.81455,,% of range,19.3,5.4e-12
+channel between two pressures Kn 0.5,R26,2880,ux against DVM,11.06,,% of range,16.5,8.0e-12
+channel between two pressures Kn 0.5,R26,2880,ux against published R26,4.16434,,% of range,16.5,8.0e-12
+channel between two pressures Kn 0.6,R26,2880,ux against DVM,13.2864,,% of range,16.4,1.4e-11
+channel between two pressures Kn 0.6,R26,2880,ux against published R26,26.7684,,% of range,16.4,1.4e-11
+channel between two pressures Kn 1,R26,2880,ux against DVM,18.1047,,% of range,16.2,1.3e-11
+channel between two pressures Kn 1,R26,2880,ux against published R26,13.4858,,% of range,16.2,1.3e-11
+"cavity, lid 10 m/s, Shakhov model, Kn 0.1",R13,4096,ux against DVM,2.12308,,% of range,5.3,7.3e-12
+"cavity, lid 10 m/s, Shakhov model, Kn 0.1",R13,4096,uy against DVM,3.13354,,% of range,5.3,7.3e-12
+"cavity, lid 10 m/s, Shakhov model, Kn 0.1",R13,4096,qx against DVM,18.7997,,% of range,5.3,7.3e-12
+"cavity, lid 10 m/s, Shakhov model, Kn 0.1",R13,4096,qy against DVM,20.135,,% of range,5.3,7.3e-12
+"cavity, lid 10 m/s, Shakhov model, Kn 0.1",R26,4096,ux against DVM,0.940905,,% of range,30.0,4.6e-12
+"cavity, lid 10 m/s, Shakhov model, Kn 0.1",R26,4096,ux against published R26,0.540773,,% of range,30.0,4.6e-12
+"cavity, lid 10 m/s, Shakhov model, Kn 0.1",R26,4096,uy against DVM,0.801354,,% of range,30.0,4.6e-12
+"cavity, lid 10 m/s, Shakhov model, Kn 0.1",R26,4096,uy against published R26,1.68798,,% of range,30.0,4.6e-12
+"cavity, lid 10 m/s, Shakhov model, Kn 0.1",R26,4096,qx against DVM,14.4685,,% of range,30.0,4.6e-12
+"cavity, lid 10 m/s, Shakhov model, Kn 0.1",R26,4096,qx against published R26,20.9431,,% of range,30.0,4.6e-12
+"cavity, lid 10 m/s, Shakhov model, Kn 0.1",R26,4096,qy against DVM,15.5886,,% of range,30.0,4.6e-12
+"cavity, lid 10 m/s, Shakhov model, Kn 0.1",R26,4096,qy against published R26,34.0671,,% of range,30.0,4.6e-12
+"cavity, lid 10 m/s, Shakhov model, Kn 0.3",R13,4096,ux against DVM,7.64278,,% of range,5.8,1.5e-11
+"cavity, lid 10 m/s, Shakhov model, Kn 0.3",R13,4096,uy against DVM,12.8448,,% of range,5.8,1.5e-11
+"cavity, lid 10 m/s, Shakhov model, Kn 0.3",R26,4096,ux against DVM,5.02366,,% of range,26.8,1.7e-11
+"cavity, lid 10 m/s, Shakhov model, Kn 0.3",R26,4096,ux against published R26,2.387,,% of range,26.8,1.7e-11
+"cavity, lid 10 m/s, Shakhov model, Kn 0.3",R26,4096,uy against DVM,4.25298,,% of range,26.8,1.7e-11
+"cavity, lid 10 m/s, Shakhov model, Kn 0.3",R26,4096,uy against published R26,1.59597,,% of range,26.8,1.7e-11
+"cavity, lid 10 m/s, Shakhov model, Kn 0.5",R13,4096,ux against DVM,7.68986,,% of range,6.1,2.6e-11
+"cavity, lid 10 m/s, Shakhov model, Kn 0.5",R13,4096,uy against DVM,15.8185,,% of range,6.1,2.6e-11
+"cavity, lid 10 m/s, Shakhov model, Kn 0.5",R26,4096,ux against DVM,6.22246,,% of range,25.6,3.0e-11
+"cavity, lid 10 m/s, Shakhov model, Kn 0.5",R26,4096,ux against published R26,8.48013,,% of range,25.6,3.0e-11
+"cavity, lid 10 m/s, Shakhov model, Kn 0.5",R26,4096,uy against DVM,5.54418,,% of range,25.6,3.0e-11
+"cavity, lid 10 m/s, Shakhov model, Kn 0.5",R26,4096,uy against published R26,4.01955,,% of range,25.6,3.0e-11
+"cavity, lid 10 m/s, Shakhov model, Kn 1",R13,4096,ux against DVM,8.43909,,% of range,5.6,5.2e-11
+"cavity, lid 10 m/s, Shakhov model, Kn 1",R13,4096,uy against DVM,17.1126,,% of range,5.6,5.2e-11
+"cavity, lid 10 m/s, Shakhov model, Kn 1",R26,4096,ux against DVM,9.10114,,% of range,24.2,4.6e-11
+"cavity, lid 10 m/s, Shakhov model, Kn 1",R26,4096,uy against DVM,6.91181,,% of range,24.2,4.6e-11
+cavity with temperature gradients Kn 0.01,R13,2304,Tx against DVM,0.0893447,,% of range,1.0,1.4e-12
+cavity with temperature gradients Kn 0.01,R13,2304,Tx against published R13,0.383611,,% of range,1.0,1.4e-12
+cavity with temperature gradients Kn 0.01,R13,2304,Ty against DVM,0.41871,,% of range,1.0,1.4e-12
+cavity with temperature gradients Kn 0.01,R13,2304,Ty against published R13,0.687839,,% of range,1.0,1.4e-12
+cavity with temperature gradients Kn 0.01,R26,2304,Tx against DVM,0.239695,,% of range,3.2,1.1e-12
+cavity with temperature gradients Kn 0.01,R26,2304,Tx against published R26,0.322314,,% of range,3.2,1.1e-12
+cavity with temperature gradients Kn 0.01,R26,2304,Ty against DVM,0.396594,,% of range,3.2,1.1e-12
+cavity with temperature gradients Kn 0.01,R26,2304,Ty against published R26,0.562979,,% of range,3.2,1.1e-12
+cavity with temperature gradients Kn 0.1,R13,2304,Tx against DVM,2.39492,,% of range,1.2,1.1e-11
+cavity with temperature gradients Kn 0.1,R13,2304,Tx against published R13,2.13759,,% of range,1.2,1.1e-11
+cavity with temperature gradients Kn 0.1,R13,2304,Ty against DVM,1.93324,,% of range,1.2,1.1e-11
+cavity with temperature gradients Kn 0.1,R13,2304,Ty against published R13,2.6854,,% of range,1.2,1.1e-11
+cavity with temperature gradients Kn 0.1,R26,2304,Tx against DVM,1.29299,,% of range,6.1,1.2e-11
+cavity with temperature gradients Kn 0.1,R26,2304,Tx against published R26,1.08206,,% of range,6.1,1.2e-11
+cavity with temperature gradients Kn 0.1,R26,2304,Ty against DVM,2.0768,,% of range,6.1,1.2e-11
+cavity with temperature gradients Kn 0.1,R26,2304,Ty against published R26,2.07255,,% of range,6.1,1.2e-11
+cavity with temperature gradients Kn 0.5,R13,2304,Tx against DVM,5.82822,,% of range,1.2,4.6e-11
+cavity with temperature gradients Kn 0.5,R13,2304,Tx against published R13,8.96128,,% of range,1.2,4.6e-11
+cavity with temperature gradients Kn 0.5,R13,2304,Ty against DVM,11.5887,,% of range,1.2,4.6e-11
+cavity with temperature gradients Kn 0.5,R13,2304,Ty against published R13,19.0362,,% of range,1.2,4.6e-11
+cavity with temperature gradients Kn 0.5,R26,2304,Tx against DVM,7.46966,,% of range,5.1,4.7e-11
+cavity with temperature gradients Kn 0.5,R26,2304,Tx against published R26,6.84077,,% of range,5.1,4.7e-11
+cavity with temperature gradients Kn 0.5,R26,2304,Ty against DVM,5.42209,,% of range,5.1,4.7e-11
+cavity with temperature gradients Kn 0.5,R26,2304,Ty against published R26,5.21903,,% of range,5.1,4.7e-11
+hot beam in a chamber Kn 0.1,R13,9248,pn against DVM,14.1915,,% of range,5.7,5.3e-13
+hot beam in a chamber Kn 0.1,R13,9248,sxy against DVM,5.28445,,% of range,5.7,5.3e-13
+hot beam in a chamber Kn 0.1,R13,9248,largest velocity in a cell,0.00510863,,sqrt(RT),5.7,5.3e-13
+hot beam in a chamber Kn 0.1,R26,9248,pn against DVM,21.4402,,% of range,19.0,4.7e-13
+hot beam in a chamber Kn 0.1,R26,9248,sxy against DVM,9.58991,,% of range,19.0,4.7e-13
+hot beam in a chamber Kn 0.1,R26,9248,largest velocity in a cell,0.0204011,,sqrt(RT),19.0,4.7e-13
+hot beam in a chamber Kn 0.5,R13,9248,largest velocity in a cell,0.0198583,,sqrt(RT),7.2,1.8e-12
+hot beam in a chamber Kn 0.5,R26,9248,largest velocity in a cell,0.0566394,,sqrt(RT),39.6,2.4e-12
+hot beam in a chamber Kn 1,R13,9248,pn against DVM,43.3166,,% of range,9.0,2.8e-12
+hot beam in a chamber Kn 1,R13,9248,sxy against DVM,49.7004,,% of range,9.0,2.8e-12
+hot beam in a chamber Kn 1,R13,9248,largest velocity in a cell,0.0266189,,sqrt(RT),9.0,2.8e-12
+hot beam in a chamber Kn 1,R26,9248,pn against DVM,186.402,,% of range,39.0,3.7e-12
+hot beam in a chamber Kn 1,R26,9248,sxy against DVM,72.6919,,% of range,39.0,3.7e-12
+hot beam in a chamber Kn 1,R26,9248,largest velocity in a cell,0.0742512,,sqrt(RT),39.0,3.7e-12
+plate with a hot and a cold side Kn 0.1,R13,9856,mean difference of the normal stress,0.00378009,0.0034977,"p0, DVM",6.2,3.8e-12
+plate with a hot and a cold side Kn 0.1,R26,9856,mean difference of the normal stress,0.0044495,0.0034977,"p0, DVM",33.5,5.5e-12
+plate with a hot and a cold side Kn 0.5,R13,9856,mean difference of the normal stress,0.00818926,0.0144187,"p0, DVM",6.0,1.8e-11
+plate with a hot and a cold side Kn 0.5,R26,9856,mean difference of the normal stress,0.0317979,0.0144187,"p0, DVM",42.8,1.8e-11
+plate with a hot and a cold side Kn 1,R13,9856,mean difference of the normal stress,0.00529319,0.0196042,"p0, DVM",6.5,3.7e-11
+plate with a hot and a cold side Kn 1,R26,9856,mean difference of the normal stress,0.0656852,0.0196042,"p0, DVM",201.7,3.8e-11
+square cylinder,R13,13120,ut against DVM,18.4769,,% of range,12.2,4.8e-12
+square cylinder,R13,13120,stn against DVM,7.59302,,% of range,12.2,4.8e-12
+square cylinder,R13,13120,snn against DVM,14.7802,,% of range,12.2,4.8e-12
+square cylinder,R13,13120,drag coefficient,4.15497,4.32,DVM,12.2,4.8e-12
+square cylinder,R13,13120,wake length,0.234067,0.3,"sides, DVM",12.2,4.8e-12
+square cylinder,R26,13120,ut against DVM,13.3197,,% of range,27.1,5.4e-12
+square cylinder,R26,13120,stn against DVM,8.09524,,% of range,27.1,5.4e-12
+square cylinder,R26,13120,snn against DVM,25.6243,,% of range,27.1,5.4e-12
+square cylinder,R26,13120,drag coefficient,4.26057,4.32,DVM,27.1,5.4e-12
+square cylinder,R26,13120,wake length,0.290275,0.3,"sides, DVM",27.1,5.4e-12
+square cylinder Kn 0.02 Re 20 Ma 0.247,R13,16128,drag coefficient,2.18125,2.1944,boltzmannFoam,15.2,1.2e-12
+square cylinder Kn 0.02 Re 20 Ma 0.247,R13,16128,wake length,1.19165,1.1975,"sides, boltzmannFoam",15.2,1.2e-12
+square cylinder Kn 0.02 Re 40 Ma 0.494,R13,16128,drag coefficient,1.74359,1.7615,boltzmannFoam,27.0,9.5e-13
+square cylinder Kn 0.02 Re 40 Ma 0.494,R13,16128,wake length,2.78229,2.8254,"sides, boltzmannFoam",27.0,9.5e-13
+square cylinder Kn 0.02 Re 20 Ma 0.247,R26,16128,drag coefficient,2.1879,2.1944,boltzmannFoam,84.8,1.6e-12
+square cylinder Kn 0.02 Re 20 Ma 0.247,R26,16128,wake length,1.20896,1.1975,"sides, boltzmannFoam",84.8,1.6e-12
+square cylinder Kn 0.02 Re 40 Ma 0.494,R26,16128,drag coefficient,1.75553,1.7615,boltzmannFoam,95.2,1.2e-12
+square cylinder Kn 0.02 Re 40 Ma 0.494,R26,16128,wake length,2.85158,2.8254,"sides, boltzmannFoam",95.2,1.2e-12
+square cylinder Kn 0.04 Re 10 Ma 0.247,R13,16128,drag coefficient,2.9362,2.9621,boltzmannFoam,14.2,2.4e-12
+square cylinder Kn 0.04 Re 10 Ma 0.247,R13,16128,wake length,0.512059,0.5396,"sides, boltzmannFoam",14.2,2.4e-12
+square cylinder Kn 0.04 Re 20 Ma 0.494,R13,16128,drag coefficient,2.23395,2.2642,boltzmannFoam,35.0,2.3e-12
+square cylinder Kn 0.04 Re 20 Ma 0.494,R13,16128,wake length,1.05897,1.1008,"sides, boltzmannFoam",35.0,2.3e-12
+square cylinder Kn 0.04 Re 40 Ma 0.989,R13,16128,drag coefficient,2.43858,2.4735,boltzmannFoam,32.9,2.7e-12
+square cylinder Kn 0.04 Re 40 Ma 0.989,R13,16128,wake length,0.505568,0.4891,"sides, boltzmannFoam",32.9,2.7e-12
+square cylinder Kn 0.04 Re 10 Ma 0.247,R26,16128,drag coefficient,2.9555,2.9621,boltzmannFoam,86.7,2.5e-12
+square cylinder Kn 0.04 Re 10 Ma 0.247,R26,16128,wake length,0.54767,0.5396,"sides, boltzmannFoam",86.7,2.5e-12
+square cylinder Kn 0.04 Re 20 Ma 0.494,R26,16128,drag coefficient,2.25989,2.2642,boltzmannFoam,77.5,2.5e-12
+square cylinder Kn 0.04 Re 20 Ma 0.494,R26,16128,wake length,1.1218,1.1008,"sides, boltzmannFoam",77.5,2.5e-12
+square cylinder Kn 0.04 Re 40 Ma 0.989,R26,16128,drag coefficient,2.47596,2.4735,boltzmannFoam,142.2,2.9e-12
+square cylinder Kn 0.04 Re 40 Ma 0.989,R26,16128,wake length,0.48412,0.4891,"sides, boltzmannFoam",142.2,2.9e-12
+square cylinder Kn 0.06 Re 10 Ma 0.371,R13,16128,drag coefficient,2.90819,2.9516,boltzmannFoam,69.3,3.2e-12
+square cylinder Kn 0.06 Re 10 Ma 0.371,R13,16128,wake length,0.469884,0.5156,"sides, boltzmannFoam",69.3,3.2e-12
+square cylinder Kn 0.06 Re 20 Ma 0.742,R13,16128,drag coefficient,2.41996,2.4812,boltzmannFoam,19.3,3.4e-12
+square cylinder Kn 0.06 Re 20 Ma 0.742,R13,16128,wake length,0.785806,0.8685,"sides, boltzmannFoam",19.3,3.4e-12
+square cylinder Kn 0.06 Re 40 Ma 1.48,R13,16128,drag coefficient,2.10422,2.1292,boltzmannFoam,50.3,2.3e-12
+square cylinder Kn 0.06 Re 40 Ma 1.48,R13,16128,wake length,0.416981,0.3473,"sides, boltzmannFoam",50.3,2.3e-12
+square cylinder Kn 0.06 Re 10 Ma 0.371,R26,16128,drag coefficient,2.94862,2.9516,boltzmannFoam,130.3,3.3e-12
+square cylinder Kn 0.06 Re 10 Ma 0.371,R26,16128,wake length,0.52734,0.5156,"sides, boltzmannFoam",130.3,3.3e-12
+square cylinder Kn 0.06 Re 20 Ma 0.742,R26,16128,drag coefficient,2.4829,2.4812,boltzmannFoam,71.3,2.9e-12
+square cylinder Kn 0.06 Re 20 Ma 0.742,R26,16128,wake length,0.89897,0.8685,"sides, boltzmannFoam",71.3,2.9e-12
+square cylinder Kn 0.09 Re 10 Ma 0.556,R13,16128,drag coefficient,2.89143,2.9766,boltzmannFoam,50.7,5.5e-12
+square cylinder Kn 0.09 Re 10 Ma 0.556,R13,16128,wake length,0.411547,0.4844,"sides, boltzmannFoam",50.7,5.5e-12
+square cylinder Kn 0.09 Re 20 Ma 1.11,R13,16128,drag coefficient,2.47952,2.5446,boltzmannFoam,52.5,2.6e-12
+square cylinder Kn 0.09 Re 20 Ma 1.11,R13,16128,wake length,0.437294,0.2979,"sides, boltzmannFoam",52.5,2.6e-12
+square cylinder Kn 0.09 Re 40 Ma 2.22,R13,16128,drag coefficient,2.00609,2.0378,boltzmannFoam,61.2,6.4e-12
+square cylinder Kn 0.09 Re 40 Ma 2.22,R13,16128,wake length,0.411814,0.1911,"sides, boltzmannFoam",61.2,6.4e-12
+square cylinder Kn 0.09 Re 10 Ma 0.556,R26,16128,drag coefficient,2.98283,2.9766,boltzmannFoam,100.6,5.0e-12
+square cylinder Kn 0.09 Re 10 Ma 0.556,R26,16128,wake length,0.497935,0.4844,"sides, boltzmannFoam",100.6,5.0e-12
