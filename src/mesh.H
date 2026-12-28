@@ -164,6 +164,8 @@ struct PatchData
     double p = 1.0, T = 1.0, chi = 1.0;                 // pressure; temperature (theta = R T); accommodation
     double U[3] = {0, 0, 0};                            // wall velocity at the origin or stream velocity
     double omega[3] = {0, 0, 0}, origin[3] = {0, 0, 0}; // rotating walls: U + omega x (x - origin)
+    double gradT[3] = {0, 0, 0};                        // wall temperature T + gradT.(x - origin)
+    double wallT(const Vec& x) const { return T + gradT[0]*(x[0] - origin[0]) + gradT[1]*(x[1] - origin[1]) + gradT[2]*(x[2] - origin[2]); }
     bool relaxed = false;                               // pressure outlet: u_t free as well
 };
 

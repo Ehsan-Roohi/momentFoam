@@ -551,7 +551,7 @@ int run(Time& runTime, fvMesh& mesh, const r13::Mesh& md, const MeshMap& map, r1
                 r13::State<double> a = Var::state(x);
                 const scalar f = Foam::tanh(d/w), pp = a.r*a.th;
                 for (int i = 0; i < 3; ++i) a.u[i] = f*a.u[i];
-                a.th = f*a.th + (1 - f)*pd.T;
+                a.th = f*a.th + (1 - f)*pd.wallT(md.bx[near]);
                 a.r = pp/a.th;
                 Var::put(a, x);
             };
@@ -592,7 +592,9 @@ int run(Time& runTime, fvMesh& mesh, const r13::Mesh& md, const MeshMap& map, r1
     // ---- the R26 equations, from the solution of the R13 equations
     r26::Problem P26(P);
     P26.kp.reset();
-    if (props.subDict("gas").getOrDefault<word>("collisions", "Maxwell") == "Shakhov") P26.coef.shakhov();
+    const word collisions = props.subDict("gas").getOrDefault<word>("collisions", "Maxwell");
+    if (collisions == "Shakhov") P26.coef.shakhov();
+    else if (collisions == "BGK") P26.coef.bgk();
     const dictionary& cd = props.subOrEmptyDict("closureCoefficients");
     cd.readIfPresent("C1", P26.coef.C1); cd.readIfPresent("C2", P26.coef.C2);
     cd.readIfPresent("Y1", P26.coef.Y1); cd.readIfPresent("Y2", P26.coef.Y2); cd.readIfPresent("Y3", P26.coef.Y3); cd.readIfPresent("divm", P26.coef.divm);
@@ -729,7 +731,9 @@ template<bool r26> int momentFoamMain(int argc, char *argv[])
     s.q = s.p*s.a;
     r13::Problem P;
     P.omega = gas.getOrDefault<scalar>("viscosityExponent", 1);
-    const scalar mu = gas.get<scalar>("viscosity")*Foam::pow(s.T/gas.getOrDefault<scalar>("referenceTemperature", s.T), P.omega);
+    const scalar Tmu = gas.getOrDefault<scalar>("referenceTemperature", s.T);
+    P.suth = gas.getOrDefault<scalar>("Sutherland", 0)/s.T;
+    const scalar mu = gas.get<scalar>("viscosity")*(P.suth > 0 ? r13::sutherland(1.0, P.suth*s.T/Tmu, s.T/Tmu) : Foam::pow(s.T/Tmu, P.omega));
     P.mu0 = mu/(s.rho*s.a*s.L);
     const vector acc = props.getOrDefault<vector>("acceleration", vector::zero);
 
@@ -766,6 +770,8 @@ template<bool r26> int momentFoamMain(int argc, char *argv[])
         const r13::Vec u = map.in(d.getOrDefault<vector>("U", vector::zero)), w = map.in(d.getOrDefault<vector>("omega", vector::zero)), o = map.point(d.getOrDefault<vector>("origin", vector::zero));
         for (int i = 0; i < 3; ++i) { x.U[i] = u[i]/s.a; x.omega[i] = w[i]*s.L/s.a; x.origin[i] = o[i]; }
         if ((map.ax[1] - map.ax[0] + 3) % 3 != 1) for (int i = 0; i < 3; ++i) x.omega[i] = -x.omega[i];     // left-handed axes
+        const r13::Vec gT = map.in(d.getOrDefault<vector>("gradT", vector::zero));
+        for (int i = 0; i < 3; ++i) x.gradT[i] = gT[i]*s.L/s.T;
         x.relaxed = d.getOrDefault<word>("velocity", "relaxed") == "relaxed";
         P.patch.push_back(x);
         Info<< "patch " << pbm[pi].name() << ": " << d.get<word>("type") << ", " << pbm[pi].size() << " faces" << nl;
@@ -800,7 +806,8 @@ template<bool r26> int momentFoamMain(int argc, char *argv[])
     // collision term behind the closure: Maxwell molecules, or the relaxation model of Shakhov
     const word collisions = gas.getOrDefault<word>("collisions", "Maxwell");
     if (collisions == "Shakhov") { P.variant.shakhov(); P.wallVariant.shakhov(); }
-    else if (collisions != "Maxwell") FatalIOErrorInFunction(props) << "collisions " << collisions << ": Maxwell or Shakhov" << exit(FatalIOError);
+    else if (collisions == "BGK") { P.variant.bgk(); P.wallVariant.bgk(); }
+    else if (collisions != "Maxwell") FatalIOErrorInFunction(props) << "collisions " << collisions << ": Maxwell, Shakhov or BGK" << exit(FatalIOError);
     // a normal shock: the molecules that come back through it, from the kinetic equation (precursor.H)
     if (props.found("precursor"))
     {
@@ -809,6 +816,7 @@ template<bool r26> int momentFoamMain(int argc, char *argv[])
         P.kp = std::make_shared<r13::Precursor>();
         P.kp->nv = d.getOrDefault<label>("velocities", 16);
         P.kp->low = d.getOrDefault<scalar>("from", 0.1); P.kp->high = d.getOrDefault<scalar>("to", 0.3); P.kp->width = d.getOrDefault<scalar>("width", 0.5);
+        if (P.suth > 0 || collisions == "BGK") FatalIOErrorInFunction(d) << "the kinetic precursor takes a viscosity with an exponent and the collisions Maxwell or Shakhov" << exit(FatalIOError);
         if (P.stream < 0 || !P.kp->find(md, P.patch[P.stream].U))
             FatalIOErrorInFunction(d) << "the kinetic precursor is for a normal shock on one row of cells" << exit(FatalIOError);
         // the paper leaves theta sigma:du out of Delta for the model of Shakhov; for Maxwell molecules all terms are nearer to DSMC

@@ -341,7 +341,7 @@ private:
     std::vector<int> rp, ci, dp;                        // block rows: start, columns (sorted), position of the diagonal
     std::vector<int> cp, crow, cpos;                    // block columns: start, rows, position in ci
     std::vector<int> col;                               // colour of an entity
-    std::vector<std::vector<int>> members;
+    std::vector<std::vector<int>> members, faceMembers;
     std::vector<int> part;                              // first row of every part
     std::vector<real> A, F;
     std::unique_ptr<Res<double>> resD;
@@ -462,6 +462,28 @@ private:
             members[c].push_back(j);
         }
         nCol = int(members.size());
+        // the boundary faces alone, for the rows of the boundary faces alone
+        std::vector<int> own(NE, -1);
+        faceMembers.clear();
+        mark.clear();
+        for (int j = 0; j < NE; ++j)
+        {
+            if (ent[j] < m.N) continue;
+            for (int a = cp[j]; a < cp[j + 1]; ++a)
+            {
+                if (ent[crow[a]] < m.N) continue;
+                for (int k = rp[crow[a]]; k < rp[crow[a] + 1]; ++k)
+                {
+                    const int c = own[ci[k]];
+                    if (c >= 0) { if (c >= int(mark.size())) mark.resize(c + 1, -1); mark[c] = j; }
+                }
+            }
+            int c = 0;
+            while (c < int(mark.size()) && mark[c] == j) ++c;
+            own[j] = c;
+            if (c >= int(faceMembers.size())) faceMembers.resize(c + 1);
+            faceMembers[c].push_back(j);
+        }
     }
 
     bool evaluate(Res<Pack>& res, const std::vector<Pack>& x, std::vector<Pack>& R) const
@@ -469,12 +491,14 @@ private:
         return !low ? res(x.data(), R.data()) : res.lowOrder(x.data(), R.data(), ctl.phi, ctl.phiRC);
     }
 
-    bool jacobian(const std::vector<double>& X, bool random = false)
+    // faces: only the derivatives of the rows of the boundary faces with respect to the values on boundary faces
+    bool jacobian(const std::vector<double>& X, bool random = false, bool faces = false)
     {
+        const std::vector<std::vector<int>>& group = faces ? faceMembers : members;
         if (P.kp && !random) resD->precursor(X.data());
         const double t0 = wallTime();
         A.assign(ci.size()*NB2, real(0));
-        const int W = Pack::W, ntask = nCol*NV, nblk = (ntask + W - 1)/W, nt = ctl.threads;
+        const int W = Pack::W, ntask = int(group.size())*NV, nblk = (ntask + W - 1)/W, nt = ctl.threads;
         resP.resize(nt); Xp.resize(nt); Rp.resize(nt);
         std::vector<double> base(n);
         bool failed = false;
@@ -506,7 +530,7 @@ private:
                 for (int l = 0; l < nl; ++l)
                 {
                     const int task = blk*W + l, v = task % NV;
-                    const std::vector<int>& js = members[task/NV];
+                    const std::vector<int>& js = group[task/NV];
                     eps[l].resize(js.size());
                     for (size_t a = 0; a < js.size(); ++a)
                     {
@@ -524,13 +548,14 @@ private:
                 for (int l = 0; l < nl; ++l)
                 {
                     const int task = blk*W + l, v = task % NV;
-                    const std::vector<int>& js = members[task/NV];
+                    const std::vector<int>& js = group[task/NV];
                     for (size_t a = 0; a < js.size(); ++a)
                     {
                         const int j = js[a];
                         const double ie = 1.0/eps[l][a];
                         for (int q = cp[j]; q < cp[j + 1]; ++q)
                         {
+                            if (faces && ent[crow[q]] < m.N) continue;
                             const size_t r0 = size_t(ent[crow[q]])*NV;
                             real* B = &A[size_t(cpos[q])*NB2];
                             for (int i = 0; i < NV; ++i) B[i*NV + v] = real((R[r0 + i].x[l] - base[r0 + i])*ie);
@@ -1276,76 +1301,84 @@ private:
         return ok;
     }
 
-    std::vector<double> faceInv;                        // inverse of the blocks of the boundary faces, for this
-    // The rows of the boundary faces have no pseudo-time term: bring the face values into line with a new start state or
-    // new boundary data first, the cells held still.
+    // ---- values on the boundary faces
+    // Their rows have no pseudo-time term. Before the first step they are brought into line with a new start state or new boundary
+    // data, the cells held still: Newton's method with steps that are shortened where they are too long. Without it the first
+    // steps of the whole system are far too long next to walls, and R26 in a fast stream often finds no way from there.
+    std::vector<double> faceInv;                        // inverse of the block on the diagonal of every boundary face
     void projectFaces(std::vector<double>& X, std::vector<double>& r, double tol)
     {
-        auto facePeak = [&](const std::vector<double>& a) { double s = 0; for (size_t k = size_t(m.N)*NV; k < n; ++k) s = std::max(s, std::fabs(a[k])); return s; };
-        const double p0 = facePeak(r);
+        const size_t nc = size_t(m.N)*NV;
+        auto size = [&](const std::vector<double>& a) { double s = 0; for (size_t k = nc; k < n; ++k) s += a[k]*a[k]; return std::sqrt(s); };
+        auto largest = [&](const std::vector<double>& a) { double s = 0; for (size_t k = nc; k < n; ++k) s = std::max(s, std::fabs(a[k])); return s; };
+        const double p0 = largest(r);
         if (p0 < tol) return;
-        std::vector<double> X0(X), rr0(r), dx(n), b(n), rt;
-        if (!jacobian(X)) return;
-        if (!direct) { if (!factorise(X, 1e-9)) return; }
-        else                                            // the blocks of the faces alone: a factorisation of everything takes long
+        std::vector<double> Y, rt, dx(n, 0.0);
+        double pk = p0, rn = size(r);
+        bool renew = true, fresh = false;
+        for (int k = 0; k < 40 && pk > 1e-5*p0 && pk > 0.1*tol; ++k)
         {
-            faceInv.resize(size_t(m.NB)*NB2);
-            for (int i = 0; i < NE; ++i)
+            fresh = renew;
+            if (renew && !faceDerivatives(X)) break;
+            if (!faceStep(r, dx)) break;
+            double a = 1.0, q = 0;
+            bool ok = false;
+            for (int j = 0; j < 12 && !ok; ++j)
             {
-                if (ent[i] < m.N) continue;
-                double* D = &faceInv[size_t(ent[i] - m.N)*NB2];
-                for (int k = rp[i]; k < rp[i + 1]; ++k) if (ci[k] == i) for (int q = 0; q < NB2; ++q) D[q] = A[size_t(k)*NB2 + q];
-                if (!invert(D)) return;
+                if (j > 0) a *= 0.5;
+                Y = X;
+                for (size_t i = nc; i < n; ++i) Y[i] += a*dx[i];
+                ok = residual(Y, rt) && (q = size(rt)) < (1.0 - 0.1*a)*rn;
             }
-        }
-        double pk = p0;
-        for (int k = 0; k < 12 && pk > 0.01*p0*1e-3 && pk > 0.1*tol; ++k)
-        {
-            std::fill(b.begin(), b.begin() + size_t(m.N)*NV, 0.0);
-            for (size_t i = size_t(m.N)*NV; i < n; ++i) b[i] = -r[i];
-            // a few sweeps of the preconditioner on the frozen Jacobian of the faces
-            int its; double rel;
-            std::vector<double> rf(n, 0.0);
-            for (size_t i = size_t(m.N)*NV; i < n; ++i) rf[i] = r[i];
-            if (!gmresFaces(X, rf, r, dx, its, rel)) break;
-            std::vector<double> Y(X);
-            for (size_t i = size_t(m.N)*NV; i < n; ++i) Y[i] += dx[i];
-            if (!residual(Y, rt)) break;
-            const double q = facePeak(rt);
-            if (!(q < pk)) break;
-            X.swap(Y); r.swap(rt); pk = q;
+            if (!ok) { if (fresh) break; renew = true; continue; }
+            X.swap(Y); r.swap(rt);
+            renew = a < 1.0 || q > 0.1*rn;
+            rn = q; pk = largest(r);
         }
         char s[120];
         std::snprintf(s, sizeof s, "boundary values fitted to the start state: %.2e -> %.2e", p0, pk);
         log(s);
         haveFactor = false;
     }
-    bool gmresFaces(const std::vector<double>& X, const std::vector<double>& rf, const std::vector<double>& r, std::vector<double>& dx, int& its, double& rel)
+    bool faceDerivatives(const std::vector<double>& X)
     {
-        // simple iteration dx <- dx - M^-1 (rf + J dx) with the assembled blocks between faces
-        const size_t nc = size_t(m.N)*NV;
-        (void)X; (void)r;
-        std::vector<double> e(rf), z(n);
-        std::fill(dx.begin(), dx.end(), 0.0);
-        const double b = norm(rf);
-        its = 0; rel = 1;
-        for (; its < 60; ++its)
+        if (!jacobian(X, false, true)) return false;
+        faceInv.resize(size_t(m.NB)*NB2);
+        for (int i = 0; i < NE; ++i)
         {
-            if (!direct) precondition(e, z);
-            else for (int f = 0; f < m.NB; ++f) for (int v = 0; v < NV; ++v)
+            if (ent[i] < m.N) continue;
+            double* D = &faceInv[size_t(ent[i] - m.N)*NB2];
+            const real* B = &A[size_t(dp[i])*NB2];
+            for (int q = 0; q < NB2; ++q) D[q] = B[q];
+            if (!invert(D)) return false;
+        }
+        return true;
+    }
+    // J dx = -r between the boundary faces, by sweeps with the blocks on the diagonal
+    bool faceStep(const std::vector<double>& r, std::vector<double>& dx) const
+    {
+        const size_t nc = size_t(m.N)*NV;
+        auto size = [&](const std::vector<double>& a) { double s = 0; for (size_t k = nc; k < n; ++k) s += a[k]*a[k]; return std::sqrt(s); };
+        std::vector<double> e(r);
+        std::fill(dx.begin(), dx.end(), 0.0);
+        const double b = size(r);
+        double rel = 1;
+        for (int its = 0; its < 60 && rel > 1e-3; ++its)
+        {
+#pragma omp parallel for num_threads(ctl.threads) schedule(static)
+            for (int f = 0; f < m.NB; ++f) for (int v = 0; v < NV; ++v)
             {
                 const double *D = &faceInv[size_t(f)*NB2 + size_t(v)*NV], *u = &e[nc + size_t(f)*NV];
                 double s = 0;
                 for (int w = 0; w < NV; ++w) s += D[w]*u[w];
-                z[nc + size_t(f)*NV + v] = s;
+                dx[nc + size_t(f)*NV + v] -= s;
             }
-            for (size_t k = nc; k < n; ++k) dx[k] -= z[k];
-            e = rf;
 #pragma omp parallel for num_threads(ctl.threads) schedule(static)
             for (int i = 0; i < NE; ++i)
             {
                 if (ent[i] < m.N) continue;
                 double* y = &e[size_t(ent[i])*NV];
+                for (int a = 0; a < NV; ++a) y[a] = r[size_t(ent[i])*NV + a];
                 for (int k = rp[i]; k < rp[i + 1]; ++k)
                 {
                     if (ent[ci[k]] < m.N) continue;
@@ -1354,10 +1387,8 @@ private:
                     for (int a = 0; a < NV; ++a) for (int c = 0; c < NV; ++c) y[a] += double(B[a*NV + c])*u[c];
                 }
             }
-            const double q = norm(e)/b;
-            if (!(q < 1e3)) return false;
-            rel = q;
-            if (q < 1e-3) break;
+            rel = size(e)/b;
+            if (!(rel < 1e3)) return false;
         }
         return rel < 0.5;
     }

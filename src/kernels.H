@@ -144,7 +144,9 @@ struct Variant
     // relaxation rates of m, R and Delta over those of Maxwell molecules (3/2, 7/6, 2/3 times p/mu); the model of Shakhov
     // relaxes them all with p/mu
     double fm = 1.0, fR = 1.0, fD = 1.0;
+    double fq = 1.0;                                    // the same for q, 2/3 p/mu; with the model of BGK it is p/mu
     void shakhov() { fm = 1.5; fR = 7.0/6.0; fD = 2.0/3.0; }
+    void bgk() { shakhov(); fq = 1.5; }
     static bool find(const std::string& R13name, Variant& v)       // R13-2003, R13-2003restricted, R13-2005, ...
     {
         const std::string name = R13name.compare(0, 4, "R13-") ? R13name : R13name.substr(4);
@@ -194,7 +196,7 @@ template<class T> inline Closure<T> closureMaxwell(const State<T>& s, const Grad
     for (int i = 0; i < 3; ++i) gp[i] = var.pressure ? T((s.th*g.r[i] + s.r*g.th[i])*ir) : T(0);      // d_i p/rho
     if (var.nsf)
     {
-        for (int i = 0; i < 3; ++i) { qN[i] = -3.75*mu*g.th[i]; for (int j = 0; j < 3; ++j) a[i][j] = -2.0*mu*g.u[i][j]; }
+        for (int i = 0; i < 3; ++i) { qN[i] = -3.75/var.fq*mu*g.th[i]; for (int j = 0; j < 3; ++j) a[i][j] = -2.0*mu*g.u[i][j]; }
         stf2(a, sN);
     }
     else { for (int i = 0; i < 3; ++i) qN[i] = s.q[i]; for (int i = 0; i < 6; ++i) sN[i] = s.s[i]; }
@@ -292,7 +294,7 @@ template<class T> inline State<T> flux(const State<T>& s, const Split<T>& f, con
 }
 
 // what the balances of stress and heat flux hold besides the fluxes (left-hand sides)
-template<class T> inline void relaxation(const State<T>& s, const Grad<T>& g, const Closure<T>& c, const T& mu, T* rq, T* rs)
+template<class T> inline void relaxation(const State<T>& s, const Grad<T>& g, const Closure<T>& c, const T& mu, double fq, T* rq, T* rs)
 {
     const T p = s.r*s.th, pm = p/mu, ir = 1.0/s.r, dv = g.u[0][0] + g.u[1][1] + g.u[2][2];
     T gd[3], ds[3], a[3][3], e[6], w[6];
@@ -318,7 +320,7 @@ template<class T> inline void relaxation(const State<T>& s, const Grad<T>& g, co
             st += s.s[SY[i][j]]*g.th[j];
             sg += s.s[SY[i][j]]*gd[j];
         }
-        rq[i] = (2.0/3.0)*pm*s.q[i] + 2.5*p*g.th[i]
+        rq[i] = (2.0/3.0*fq)*pm*s.q[i] + 2.5*p*g.th[i]
               - (-3.5*st - s.th*ds[i] + sg - 0.4*(3.5*x + y + s.q[i]*dv) - mg);
     }
     stf2(a, e);
@@ -439,6 +441,12 @@ template<class T> inline T viscosity(double mu0, double omega, const T& th)
 {
     using std::pow;
     return omega == 1.0 ? T(mu0*th) : T(mu0*pow(th, omega));
+}
+// Sutherland's law, S over the reference temperature
+template<class T> inline T sutherland(double mu0, double S, const T& th)
+{
+    using std::sqrt;
+    return T(mu0*(1.0 + S)*(th*sqrt(th)/(th + S)));
 }
 
 } // namespace r13

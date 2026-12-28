@@ -107,7 +107,7 @@ public:
         {
             const State<T> s = Var::state(X + size_t(c)*NV);
             const Grad<T> g = r26::grad<DIM>(&G[size_t(c)*DIM*NV]);
-            muc[c] = viscosity(P.mu0, P.omega, s.th);
+            muc[c] = P.viscosity(s.th);
             cc[c] = closure(s, g, muc[c], P.coef, products(P.wallDistance.empty() ? 0.0 : P.wallDistance[c], s, muc[c]));
             remainder(s, g, muc[c], rem[c]);
             // the rest of the row waits for the fluxes
@@ -174,7 +174,7 @@ public:
                 for (int i = 0; i < 10; ++i) cl.y[i] = Z1*c1.y[i] + Z2*c2.y[i];
                 for (int i = 0; i < 3; ++i) cl.o[i] = Z1*c1.o[i] + Z2*c2.o[i];
             }
-            else cl = closure(s, r26::grad<DIM>(g), viscosity(P.mu0, P.omega, s.th), P.coef, T(P.patch[m.bpatch[b]].type == WALL ? P.wallProducts : P.products));
+            else cl = closure(s, r26::grad<DIM>(g), P.viscosity(s.th), P.coef, T(P.patch[m.bpatch[b]].type == WALL ? P.wallProducts : P.products));
             const T vn = dot(s.u, n.data());
             Var::put(flux(s, whole(s), cl, vn, n.data()), &fl[size_t(NF + NS + b)*NV]);
             bMass[b] = s.r*vn*m.bA[b];
@@ -247,7 +247,7 @@ public:
             }
             const State<T> s = Var::state(U);
             const Grad<T> gr = r26::grad<DIM>(g);
-            muc[c] = viscosity(P.mu0, P.omega, s.th);
+            muc[c] = P.viscosity(s.th);
             rem[c] = whole(s);
             const Closure<T> cl = closure(s, h ? r26::grad<DIM>(h) : none, muc[c], P.coef, products(P.wallDistance.empty() ? 0.0 : P.wallDistance[c], s, muc[c]));
             State<T> a;
@@ -286,7 +286,7 @@ public:
                 for (int i = 0; i < DIM; ++i) for (int v = 0; v < NV; ++v) g[i*NV + v] += m.tW[k][i]*(img[v] - Fb[v]);
             }
             const State<T> s = Var::state(Fb);
-            const Closure<T> cl = closure(s, r26::grad<DIM>(g), viscosity(P.mu0, P.omega, s.th), P.coef, T(P.patch[m.bpatch[b]].type == WALL ? P.wallProducts : P.products));
+            const Closure<T> cl = closure(s, r26::grad<DIM>(g), P.viscosity(s.th), P.coef, T(P.patch[m.bpatch[b]].type == WALL ? P.wallProducts : P.products));
             Var::put(flux(s, whole(s), cl, dot(s.u, n.data()), n.data()), &fl[size_t(NF + NS + b)*NV]);
             boundaryRows(b, s, cl, Fb, U1, U2, s1, s2, Rout + size_t(N + b)*NV);
         }
@@ -377,7 +377,7 @@ private:
         }
         const State<T> s = Var::state(u);
         const Grad<T> gf = r26::grad<DIM>(g);
-        const T muf = viscosity(P.mu0, P.omega, s.th);
+        const T muf = P.viscosity(s.th);
         Split<T> sp;
         gradientParts(s, gf, muf, sp);
         add(w, ro, sp);
@@ -439,7 +439,7 @@ private:
             for (int i = 0; i < DIM; ++i) g[i*NV + v] = cn*n[i];
         }
         const State<T> s = Var::state(u);
-        const T muf = viscosity(P.mu0, P.omega, s.th);
+        const T muf = P.viscosity(s.th);
         Split<T> sp;
         gradientParts(s, r26::grad<DIM>(g), muf, sp);
         for (int i = 0; i < 6; ++i) { sp.s[i] *= phi; sp.R[i] *= phi; }
@@ -514,7 +514,7 @@ private:
         if (pd.type == WALL)
         {
             WallData w;
-            w.Tw = pd.T; w.chi = pd.chi; w.published = P.published; w.other = P.onsager; w.products = P.wallProducts;
+            w.Tw = pd.wallT(m.bx[b]); w.chi = pd.chi; w.published = P.published; w.other = P.onsager; w.products = P.wallProducts;
             if (w.other) w.b = WallCoefficients::onsager();
             const Vec& x = m.bx[b];
             const double r[3] = {x[0] - pd.origin[0], x[1] - pd.origin[1], x[2] - pd.origin[2]};

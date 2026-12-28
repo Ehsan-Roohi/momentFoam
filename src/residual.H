@@ -39,7 +39,9 @@ namespace r13
 
 struct Problem
 {
-    double mu0 = 0.05, omega = 1.0;                     // mu = mu0 theta^omega
+    double mu0 = 0.05, omega = 1.0;                     // mu = mu0 theta^omega, or by Sutherland's law with this constant:
+    double suth = 0;
+    template<class T> T viscosity(const T& th) const { return suth > 0 ? r13::sutherland(mu0, suth, th) : r13::viscosity(mu0, omega, th); }
     std::vector<PatchData> patch;
     std::vector<char> jumpFree;                         // per boundary face: 1 = extrapolate p, u_a, theta
     Variant variant, wallVariant;                       // of the closure: in the gas, and at walls
@@ -218,7 +220,7 @@ public:
         {
             const State<T> s = Var::state(X + size_t(c)*NV);
             const Grad<T> g = grad<DIM>(&G[size_t(c)*DIM*NV]);
-            muc[c] = viscosity(P.mu0, P.omega, s.th);
+            muc[c] = P.viscosity(s.th);
             const Closure<T> cl = cc[c] = cellClosure(c, s, g, muc[c]);
             Split<T> gp;
             gradientParts(s, g, muc[c], gp);
@@ -229,7 +231,7 @@ public:
             r.c.D = cl.D - gp.c.D;
             // the rest of the row waits for the fluxes
             T rq[3], rs[6];
-            relaxation(s, g, cl, muc[c], rq, rs);
+            relaxation(s, g, cl, muc[c], P.variant.fq, rq, rs);
             State<T> a;
             a.r = T(0); a.th = T(0);
             for (int i = 0; i < 3; ++i) { a.u[i] = -s.r*P.force[i]; a.th -= s.r*P.force[i]*s.u[i]; a.q[i] = rq[i]; }
@@ -293,7 +295,7 @@ public:
                 for (int i = 0; i < 6; ++i) sp.c.R[i] = Z1*cc[o].R[i] + Z2*cc[k2].R[i];
                 sp.c.D = Z1*cc[o].D + Z2*cc[k2].D;
             }
-            else sp.c = closure(s, grad<DIM>(g), viscosity(P.mu0, P.omega, s.th), P.patch[m.bpatch[b]].type == WALL ? P.wallVariant : P.variant);
+            else sp.c = closure(s, grad<DIM>(g), P.viscosity(s.th), P.patch[m.bpatch[b]].type == WALL ? P.wallVariant : P.variant);
             cb[b] = sp.c;
             for (int i = 0; i < 6; ++i) sp.s[i] = s.s[i];
             for (int i = 0; i < 3; ++i) sp.q[i] = s.q[i];
@@ -369,13 +371,13 @@ public:
             }
             const State<T> s = Var::state(U);
             const Grad<T> gr = grad<DIM>(g);
-            muc[c] = viscosity(P.mu0, P.omega, s.th);
+            muc[c] = P.viscosity(s.th);
             Split<T>& r = rem[c];
             for (int i = 0; i < 6; ++i) r.s[i] = s.s[i];
             for (int i = 0; i < 3; ++i) r.q[i] = s.q[i];
             r.c = cellClosure(c, s, h ? grad<DIM>(h) : none, muc[c]);
             T rq[3], rs[6];
-            relaxation(s, gr, r.c, muc[c], rq, rs);
+            relaxation(s, gr, r.c, muc[c], P.variant.fq, rq, rs);
             if (h)
             {
                 Split<T> gp;
@@ -421,7 +423,7 @@ public:
             }
             const State<T> s = Var::state(Fb);
             Split<T> sp;
-            sp.c = closure(s, grad<DIM>(g), viscosity(P.mu0, P.omega, s.th), P.patch[m.bpatch[b]].type == WALL ? P.wallVariant : P.variant);
+            sp.c = closure(s, grad<DIM>(g), P.viscosity(s.th), P.patch[m.bpatch[b]].type == WALL ? P.wallVariant : P.variant);
             for (int i = 0; i < 6; ++i) sp.s[i] = s.s[i];
             for (int i = 0; i < 3; ++i) sp.q[i] = s.q[i];
             Var::put(flux(s, sp, dot(s.u, n.data()), n.data()), &fl[size_t(NF + NS + b)*NV]);
@@ -497,7 +499,7 @@ private:
         }
         const State<T> s = Var::state(u);
         Split<T> sp;
-        gradientParts(s, grad<DIM>(g), viscosity(P.mu0, P.omega, s.th), sp);
+        gradientParts(s, grad<DIM>(g), P.viscosity(s.th), sp);
         for (int i = 0; i < 6; ++i) { sp.s[i] += w*ro.s[i] + w1*rn.s[i]; sp.c.R[i] += w*ro.c.R[i] + w1*rn.c.R[i]; }
         for (int i = 0; i < 3; ++i) sp.q[i] += w*ro.q[i] + w1*rn.q[i];
         for (int i = 0; i < 10; ++i) sp.c.m[i] += w*ro.c.m[i] + w1*rn.c.m[i];
@@ -559,7 +561,7 @@ private:
             for (int i = 0; i < DIM; ++i) g[i*NV + v] = cn*n[i];
         }
         const State<T> s = Var::state(u);
-        const T muf = viscosity(P.mu0, P.omega, s.th);
+        const T muf = P.viscosity(s.th);
         Split<T> sp;
         gradientParts(s, grad<DIM>(g), muf, sp);
         if (Ho)
@@ -626,7 +628,7 @@ private:
         if (pd.type == WALL)
         {
             WallData w;
-            w.Tw = pd.T; w.chi = pd.chi; w.tangentialPe = P.tangentialPe && DIM == 2; w.k = P.wall;
+            w.Tw = pd.wallT(m.bx[b]); w.chi = pd.chi; w.tangentialPe = P.tangentialPe && DIM == 2; w.k = P.wall;
             const Vec& x = m.bx[b];
             const double r[3] = {x[0] - pd.origin[0], x[1] - pd.origin[1], x[2] - pd.origin[2]};
             w.uw[0] = pd.U[0] + pd.omega[1]*r[2] - pd.omega[2]*r[1];

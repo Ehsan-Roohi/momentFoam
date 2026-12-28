@@ -114,7 +114,8 @@ inlet with a given velocity.
 | entry | meaning | default |
 |---|---|---|
 | `gas { gasConstant; viscosity; referenceTemperature; viscosityExponent; }` | mu = viscosity (T/referenceTemperature)^viscosityExponent | 1; -; reference temperature; 1 |
-| `gas { collisions; }` | `Maxwell` molecules, or `Shakhov` for the relaxation model. R13: the coefficients in the closures of m, R and Delta are then 3/2, 7/6 and 2/3 times those of Maxwell molecules. R26: all moments but the heat flux decay at the rate p/mu | `Maxwell` |
+| `gas { Sutherland; }` | Sutherland's constant S, a temperature (argon: 144 K). Then mu = viscosity (T/Tr)^1.5 (Tr + S)/(T + S) with Tr = referenceTemperature, and the exponent is not used | not used |
+| `gas { collisions; }` | `Maxwell` molecules, or `Shakhov` or `BGK` for these relaxation models. R13: the coefficients in the closures of m, R and Delta are then 3/2, 7/6 and 2/3 times those of Maxwell molecules. R26: all moments but the heat flux decay at the rate p/mu. With `BGK` the heat flux decays at this rate too, so that the Prandtl number is 1 | `Maxwell` |
 | `reference { length; pressure; temperature; }` | scales of the equations | 1 |
 | `initial { p; T; U; startLayer; }` | uniform start state; startLayer: thickness of the layer of slow gas at walls at the start | those of the free stream |
 | `initial { shock { position; thickness; } }` | start from a normal shock in the stream | |
@@ -144,7 +145,8 @@ For `momentFoamR26` besides:
 
 Conditions in `boundary`, one per patch:
 
-    { type wall; T; U (0 0 0); omega (0 0 0); origin (0 0 0); accommodation 1; }
+    { type wall; T; gradT (0 0 0); U (0 0 0); omega (0 0 0); origin (0 0 0); accommodation 1; }
+                                                          // temperature T + gradT.(x - origin), velocity U + omega x (x - origin)
     { type freeStream; p; T; U; }                         // everywhere on the outer boundary: it finds by itself where the stream enters and lets waves out
     { type pressureInlet; p; T; }
     { type pressureOutlet; p; velocity relaxed; }         // or fixed

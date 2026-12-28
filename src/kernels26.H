@@ -171,10 +171,11 @@ template<class T> inline void addContracted(const T* m, const T W[3][3], T* S)
 struct Coefficients
 {
     double C1 = 2.097, C2 = 0.291, Y1 = 1.698, Y2 = 1.203, Y3 = 0.854, O1 = 1.0, O2 = 2.0/15.0;
-    double m = 1.5, R = 7.0/6.0, Rs = 2.0/3.0, D = 2.0/3.0, Ds = 2.0/3.0;
+    double q = 2.0/3.0, m = 1.5, R = 7.0/6.0, Rs = 2.0/3.0, D = 2.0/3.0, Ds = 2.0/3.0;
     double divm = 2.0;                                  // of theta d_k m_ijk in the balance of R. -2, a wrong sign, gives the curves of
                                                         // Gu & Emerson for Couette and Poiseuille flow (Roohi, arXiv 2609.27892)
     void shakhov() { C1 = Y1 = O1 = m = R = D = 1.0; C2 = Y2 = Y3 = O2 = Rs = Ds = 0.0; }
+    void bgk() { shakhov(); q = 1.0; }
 };
 
 template<class T> inline T double2(const T* a, const T* b) { return a[0]*b[0] + a[3]*b[3] + a[5]*b[5] + 2.0*(a[1]*b[1] + a[2]*b[2] + a[4]*b[4]); }
@@ -337,7 +338,7 @@ template<class T> inline void relaxation(const State<T>& s, const Grad<T>& g, co
             st += s.s[SY[i][j]]*g.th[j]; sd += s.s[SY[i][j]]*gd[j];
             for (int k = 0; k < 3; ++k) mg += s.m[SY3[i][j][k]]*g.u[k][j];
         }
-        o.q[i] = (2.0/3.0)*pm*s.q[i] + 2.5*p*g.th[i] + 3.5*st + th*ds[i] - sd + 0.4*(3.5*x + y + s.q[i]*dv) + mg;
+        o.q[i] = K.q*pm*s.q[i] + 2.5*p*g.th[i] + 3.5*st + th*ds[i] - sd + 0.4*(3.5*x + y + s.q[i]*dv) + mg;
     }
     // stress
     for (int i = 0; i < 3; ++i) for (int j = 0; j < 3; ++j) a[i][j] = 0.8*g.q[i][j] + 2.0*sg[i][j];
