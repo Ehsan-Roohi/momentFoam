@@ -3,9 +3,9 @@
 with a discrete-velocity solution (channel) and with exact solutions of the linear equations (channel, Couette flow), and momentFoamR13 with the published R13 code fenicsR13.
 
     . <OpenFOAM>/etc/bashrc
-    python3 validation/run.py [flow ...] [--models R13 R26] [--cells n] [--threads 2] [--keep folder [--reuse]] [--csv file]
+    python3 validation/run.py [flow ...] [--models R13 R26 R26g] [--cells n] [--threads 2] [--keep folder [--reuse]] [--csv file]
 
-flows: cavity0.05 cavity0.1 cavity0.2 cavity0.4 heated cube duct step grain yang0.01 yang0.1 channel couette heatedLinear stepLinear  (all: about ten minutes on two cores)
+flows: cavity0.05 cavity0.1 cavity0.2 cavity0.4 cavity0.7 cavity1 cavity2 cavity5 cavity0.1_Ma1 cavity0.4_Ma1 cavity1_Ma1 cylinder0.25 cylinder0.4 cylinder0.5 cylinder1 cylinder0.25_Ma5 heated cube duct step grain yang0.01 yang0.1 channel couette heatedLinear stepLinear  (all: about half an hour on two cores)
 
 Units of all results: length L, density rho0, temperature T0, velocity sqrt(R T0), pressure and stress p0, heat flux p0 sqrt(R T0).
 Kn = lambda/L with lambda = mu sqrt(pi R T/2)/p, so that the entry `viscosity` is Kn sqrt(2/pi).
@@ -59,10 +59,13 @@ mergeTolerance 1e-6;
 """
 
 
-def solve(name, model, mesh, properties, stl=None, inside=None, solution=''):
+SOLVED = {}
+def solve(name, model, mesh, properties, stl=None, inside=None, solution='', start=None):
     """makes the case, the mesh, runs the program; returns the fields and the loads of the patches, None if it does not converge. stl: a body that snappyHexMesh cuts out of the
-    block mesh, with cells of half the size at its surface; inside: a point in the gas; solution: entries of system/momentSolution"""
-    exe = 'momentFoam' + model; case = os.path.join(OPT.keep, name + '_' + model); done = r'%s converged: ([\d.eE+-]+) s, max\|r\| ([\d.eE+-]+)' % exe
+    block mesh, with cells of half the size at its surface; inside: a point in the gas; solution: entries of system/momentSolution;
+    start: a solution on the same mesh to begin with"""
+    exe = 'momentFoam' + model.rstrip('g'); case = os.path.join(OPT.keep, name + '_' + model); done = r'%s converged: ([\d.eE+-]+) s, max\|r\| ([\d.eE+-]+)' % exe
+    if case in SOLVED: return SOLVED[case]
     if OPT.reuse and os.path.exists(case + '/log.' + exe):
         m = re.search(done, open(case + '/log.' + exe).read())
         if m: return dict(read_case(case, exe), seconds=float(m.group(1)), residual=float(m.group(2)))
@@ -75,9 +78,10 @@ def solve(name, model, mesh, properties, stl=None, inside=None, solution=''):
         os.makedirs(case + '/constant/triSurface'); shutil.copy(stl, case + '/constant/triSurface/body.stl'); open(case + '/system/snappyHexMeshDict', 'w').write(HEAD % 'snappyHexMeshDict' + SNAPPY % inside)
     for c in ['blockMesh'] + ['snappyHexMesh -overwrite']*bool(stl) + ['%s -threads %d' % (exe, OPT.threads)]:
         with open(case + '/log.' + c.split()[0], 'w') as f: subprocess.run(c.split(), cwd=case, stdout=f, stderr=subprocess.STDOUT)
+        if c == 'blockMesh' and start: shutil.copytree(os.path.join(start['case'], last(start['case'])), case + '/0')
     m = re.search(done, open(case + '/log.' + exe).read())
     if not m: print('   %s: %s did not converge, see %s' % (name, exe, case)); return None
-    return dict(read_case(case, exe), seconds=float(m.group(1)), residual=float(m.group(2)))
+    SOLVED[case] = dict(read_case(case, exe), seconds=float(m.group(1)) + (start['seconds'] if start else 0), residual=float(m.group(2))); return SOLVED[case]
 
 
 def read_case(case, exe):
@@ -148,13 +152,18 @@ def couette(model):
 
 def cavity(model, Kn, Ma=None):
     """square cavity, lid at 0.40019 sqrt(RT) (argon, 300 K, 100 m/s: Mach 0.31) or at the Mach number Ma. On both center lines: DSMC of E. Roohi at Kn 0.05 and 0.2 with the slow lid, else DSMC made
-    for this validation; the latter also in the whole cavity, with the force on the lid and the heat into it and into the other walls"""
+    for this validation; the latter also in the whole cavity, with the force on the lid and the heat into it and into the other walls.
+    R26g is R26 with the gradients alone in its last closures (closureProducts 0). With their products of moments and gradients no solution is found here beyond Kn 0.5 or with a fast lid.
+    The fast lid is reached in steps, each from the solution before it"""
+    if model == 'R26' and (Kn > 0.5 or Ma): return
     N = OPT.cells or 64; tag = '_Ma%g' % Ma if Ma else ''; name, flow = 'cavity%g' % Kn + tag, 'cavity Kn %g' % Kn + (' Mach %g' % Ma if Ma else ''); x = centres(N)
     names = ('ux', 'uy', 'T', 'rho', 'sxy', 'sxx', 'syy', 'qx', 'qy'); P = cavity_lines(Kn, tag); o = []
-    r = solve(name, model, box(N, N, 1, 1, 1, 0.1, dict(lid=('wall', 'y1'), walls=('wall', 'x0 x1 y0'), frontAndBack=('empty', 'z0 z1'))),
-              'gas { viscosity %.12g; }\nmeanDensity 1;\nboundary { lid { type wall; T 1; U (%.12g 0 0); } walls { type wall; T 1; } }\n' % (mu(Kn), Ma*np.sqrt(5/3) if Ma else 0.40019264),
-              solution='preconditioner lu;\n')                                                         # several times faster than the incomplete factorization from Kn 0.2 on
-    if not r: return
+    r = None; done = OPT.reuse and os.path.exists(os.path.join(OPT.keep, name + '_' + model, 'log.momentFoam' + model.rstrip('g')))
+    for M in (() if done else STEPS) + (Ma,) if Ma else (None,):                                                       # lu: several times faster than the incomplete factorization from Kn 0.2 on
+        r = solve(name if M == Ma else 'cavity%g_Ma%g' % (Kn, M), model, box(N, N, 1, 1, 1, 0.1, dict(lid=('wall', 'y1'), walls=('wall', 'x0 x1 y0'), frontAndBack=('empty', 'z0 z1'))),
+                  'gas { viscosity %.12g; }\nmeanDensity 1; %s\nboundary { lid { type wall; T 1; U (%.12g 0 0); } walls { type wall; T 1; } }\n' % (mu(Kn), 'closureProducts 0;' if model == 'R26g' else '', M*np.sqrt(5/3) if M else 0.40019264),
+                  solution='preconditioner lu;\n', start=r)
+        if not r: return
     for c in names if P else ():
         s, v, h = P[c]; o.append((c, difference(linear((x, x), cells(r, c, (N, N)), (np.where(h, 0.5, s), np.where(h, s, 0.5))), v))); result(flow, model, N, r, c + ', center lines', o[-1][1], unit='% of range, DSMC')
     ref = 'cavity_Kn%g' % Kn + tag; R = reference(ref) if os.path.exists(REF + '/%s.npz' % ref) else {}; g = r['patches']; l = []
@@ -165,7 +174,7 @@ def cavity(model, Kn, Ma=None):
     line(name, model, N, r, ', '.join(l) + t)
 
 
-CAVITY = (0.05, 0.1, 0.2, 0.4); FAST = []          # Knudsen numbers of the square cavity; the same with Mach numbers of the lid
+CAVITY = (0.05, 0.1, 0.2, 0.4, 0.7, 1, 2, 5); FAST = [(Kn, 1) for Kn in (0.1, 0.4, 1)]; STEPS = (0.6, 0.8)          # Knudsen numbers of the square cavity; the same with Mach numbers of the lid and the steps to them
 
 
 def cavity_lines(Kn, tag=''):
@@ -200,6 +209,31 @@ def yang(model, Kn):
             d = linear((x, x), G, (s, np.full_like(s, 0.5)) if c in ('ux', 'qx') else (np.full_like(s, 0.5), s)) - v; name = ref if ref in ('DVM', 'DSMC') else 'published ' + ref; k = abs(s - 0.5) < 0.4
             a, b = (100*np.sqrt(np.mean(e**2))/np.ptp(v) for e in (d, d[k])); result(flow, model, N, r, '%s against %s' % (c, name), a, unit='% of range'); result(flow, model, N, r, '%s against %s, 0.1 < s < 0.9' % (c, name), b, unit='% of range'); o.append('%s %s %.2f (%.2f)' % (c, name, a, b))
     line('yang%g' % Kn, model, N, r, 'center lines, % of range, in brackets without the tenth next to each wall: ' + ', '.join(o))
+
+
+def ring(n, m, R, grading):
+    """block mesh around a cylinder of diameter 1: four blocks of n x m cells out to the radius R, cells that grow by the ratio grading from the wall on"""
+    P = [(r*np.cos(a), r*np.sin(a)) for r in (.5, R) for a in np.arange(4)*np.pi/2]; A = [(r*np.cos(a), r*np.sin(a)) for r in (.5, R) for a in np.arange(4)*np.pi/2 + np.pi/4]; q = range(4); w = lambda i: (i + 1) % 4
+    v = ' '.join('(%.12g %.12g %g)' % (*p, z) for z in (0, .1) for p in P); b = ' '.join('hex (%d %d %d %d %d %d %d %d) (%d %d 1) simpleGrading (%g 1 1)' % (*(k + 8*l for l in (0, 1) for k in (i, i + 4, w(i) + 4, w(i))), n, m, grading) for i in q)
+    e = ' '.join('arc %d %d (%.12g %.12g %g)' % (i + 4*j + 8*l, w(i) + 4*j + 8*l, *A[i + 4*j], .1*l) for l in (0, 1) for j in (0, 1) for i in q)
+    side = lambda j: ' '.join('(%d %d %d %d)' % ((i + 4*j, i + 4*j + 8, w(i) + 4*j + 8, w(i) + 4*j)) for i in q); c = ' '.join('(%d %d %d %d)' % tuple(k + 8*l for k in (i, i + 4, w(i) + 4, w(i))) for l in (0, 1) for i in q)
+    return 'scale 1; vertices ( %s );\nblocks ( %s );\nedges ( %s );\nboundary ( cylinder { type wall; faces ( %s ); } stream { type patch; faces ( %s ); } frontAndBack { type empty; faces ( %s ); } );\n' % (v, b, e, side(0), side(1), c)
+
+
+CYLINDER = [(0.25, 2), (0.4, 2), (0.5, 2), (1, 2), (0.25, 5)]                                                                    # Knudsen number and Mach number of the stream
+def cylinder(model, Kn, Ma):
+    """cylinder across a fast stream, diffuse wall at the temperature of the stream, Kn with the diameter; outer boundary at five diameters, at Kn 1, where R13 does not converge with that, and at Mach 5 at ten.
+    First cell 0.9 to 1.1 % of the diameter. Drag and heat against the DSMC made for this validation.
+    R26 at Mach 2: found up to Kn 0.4, where it is reached in steps from Kn 0.25, and not at 0.45; it was not tried at Mach 5"""
+    if model == 'R26' and (Kn > 0.4 or Ma > 2): return
+    n = OPT.cells or 48; r = None; R, G = (10, 80) if Kn == 1 or Ma > 2 else (5, 40)
+    for k in ((0.25, 0.3, 0.35) if model == 'R26' and Kn == 0.4 else ()) + (Kn,):
+        r = solve('cylinder%g%s' % (k, '' if Ma == 2 else '_Ma%g' % Ma), model, ring(n, n//3, R, G), 'gas { viscosity %.12g; }\nboundary { cylinder { type wall; T 1; } stream { type freeStream; p 1; T 1; U (%.12g 0 0); } }\n' % (mu(k), Ma*np.sqrt(5/3)),
+                  solution='tolerance 1e-7; preconditioner lu;%s\n' % (' startMach 100; dissipationStages (0);' if r else ''), start=r)
+        if not r: return
+    g = r['patches']['cylinder']; k = np.pi/g['area']; flow = 'cylinder Mach %g Kn %g' % (Ma, Kn); D = [d for d in csv.DictReader(l for l in open(REF + '/cylinder.csv') if l[0] != '#') if (float(d['Kn']), float(d['Mach'])) == (Kn, Ma)][0]; o = []
+    for q, v, e in (('drag', g['Fx']*k, 'p D, DSMC'), ('heat', g['heat']*k, 'p sqrt(RT) D, DSMC')): d = float(D[q]); result(flow, model, 4*n*(n//3), r, q, v, d, e); o.append('%s %.4f (DSMC %.4f, %+.1f %%)' % (q, v, d, 100*(v/d - 1)))
+    line('cylinder%g' % Kn + ('' if Ma == 2 else '_Ma%g' % Ma), model, 4*n*(n//3), r, ', '.join(o))
 
 
 def fields(flow, model, N, r, axes, G, R, points, names):
@@ -343,15 +377,16 @@ def step_linear(model):
     line('step lin', model, N, r, 'against fenicsR13: slope of the pressure over the flow, inlet channel %.4f (%.4f), outlet channel %.4f (%.4f); fields, %%: %s' % (g[0], g[2], g[1], g[3], ' '.join('%s %.2f' % a for a in o)))
 
 
-FLOWS = {**{'cavity%g' % k: (lambda m, k=k: cavity(m, k)) for k in CAVITY}, **{'cavity%g_Ma%g' % k: (lambda m, k=k: cavity(m, *k)) for k in FAST}, 'heated': heated, 'cube': cube, 'duct': duct, 'step': step, 'grain': grain, 'yang0.01': lambda m: yang(m, 0.01), 'yang0.1': lambda m: yang(m, 0.1), 'channel': channel, 'couette': couette, 'heatedLinear': heated_linear, 'stepLinear': step_linear}
+FLOWS = {**{'cavity%g' % k: (lambda m, k=k: cavity(m, k)) for k in CAVITY}, **{'cavity%g_Ma%g' % k: (lambda m, k=k: cavity(m, *k)) for k in FAST}, **{'cylinder%g' % k + ('' if M == 2 else '_Ma%g' % M): (lambda m, k=k, M=M: cylinder(m, k, M)) for k, M in CYLINDER}, 'heated': heated, 'cube': cube, 'duct': duct, 'step': step, 'grain': grain, 'yang0.01': lambda m: yang(m, 0.01), 'yang0.1': lambda m: yang(m, 0.1), 'channel': channel, 'couette': couette, 'heatedLinear': heated_linear, 'stepLinear': step_linear}
 if __name__ == '__main__':
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter); p.add_argument('flows', nargs='*')
-    p.add_argument('--models', nargs='+', default=['R13', 'R26']); p.add_argument('--cells', type=int); p.add_argument('--threads', type=int, default=2); p.add_argument('--keep', help='folder for the cases; without it they go to a temporary one')
+    p.add_argument('--models', nargs='+', default=['R13', 'R26', 'R26g']); p.add_argument('--cells', type=int); p.add_argument('--threads', type=int, default=2); p.add_argument('--keep', help='folder for the cases; without it they go to a temporary one')
     p.add_argument('--reuse', action='store_true', help='with --keep: do not solve again what has converged in that folder'); p.add_argument('--csv', default='validation.csv')
     OPT = p.parse_args(); unknown = [f for f in OPT.flows if f not in FLOWS]
     if unknown: sys.exit('no such flow: %s; there are %s' % (' '.join(unknown), ' '.join(FLOWS)))
     OPT.keep = os.path.abspath(OPT.keep or tempfile.mkdtemp(prefix='momentFoam_')); os.makedirs(OPT.keep, exist_ok=True); print('cases in', OPT.keep); t0 = time.time()
     for f in OPT.flows or FLOWS:
-        for m in OPT.models: FLOWS[f](m)
+        for m in OPT.models:
+            if m != 'R26g' or f.startswith('cavity'): FLOWS[f](m)
     with open(OPT.csv, 'w', newline='') as fh: w = csv.DictWriter(fh, list(ROWS[0]) if ROWS else ['flow']); w.writeheader(); w.writerows(ROWS)
     print('%.0f s; numbers in %s' % (time.time() - t0, OPT.csv))

@@ -9,12 +9,13 @@ flow, flow driven by pressure or by moving walls, bodies in subsonic and superso
 
 Results, an interactive view of the shocks and first steps are on the [web page of momentFoam](https://ehsan-roohi.github.io/Boltzmann-SI/momentFoam/).
 
-Version 0.2.1, December 2026: bodies in streams near the speed of sound, by a free stream that lets waves out (`farField`). Version 0.2 brought the R26 equations. Developed by Ehsan Roohi, University of Massachusetts Amherst, with the AI assistant Claude.
+Version 0.2.2, December 2026: planar flow at larger Knudsen numbers converges without settings of your own. The change to a direct factorisation comes early enough now, and an error in it is corrected.
+Version 0.2.1: bodies in streams near the speed of sound, by a free stream that lets waves out (`farField`). Version 0.2 brought the R26 equations. Developed by Ehsan Roohi, University of Massachusetts Amherst, with the AI assistant Claude.
 "What it does not do" below names the limits that were found. Beyond the reach of both sets of equations, at larger Knudsen numbers,
 [boltzmannFoam](https://github.com/Ehsan-Roohi/boltzmannFoam) solves the Boltzmann equation itself on the same kind of mesh.
 
-**R13 or R26?** Take R26 for slow flow along walls at Knudsen numbers from about 0.1 to 1: the flow rate of a channel is within 5.3 % of the kinetic solution up to Kn 1.5
-(R13: 55 % too large there), the drag of a sphere within 7 % of experiments at Kn 0.4 (R13: 17 % too small). Take R13 for shocks: those of R26 are 10 % too thin at Mach 2
+**R13 or R26?** Take R26 at Knudsen numbers from about 0.1 to 0.4, along walls up to 1: the flow rate of a channel is within 5.3 % of the kinetic solution up to Kn 1.5
+(R13: 55 % too large there), the drag of a sphere within 7 % of experiments at Kn 0.4 (R13: 17 % too small), and drag and heat of a cylinder at Mach 2 within 3 % of DSMC at Kn 0.4 (R13: 11 %). Take R13 for shocks: those of R26 are 10 % too thin at Mach 2
 and 28 % at Mach 4. R26 costs two to ten times the time and three to four times the memory. The numbers are under "Checks".
 
 ## Build
@@ -30,7 +31,7 @@ or to `bin` in this folder if that cannot be written to.
 
     tests/Alltest                         # twelve cases with R13 and eleven with R26 against reference loads, five to eight minutes on two cores
     python3 tests/equations/equations.py  # the R26 equations against integration over the molecular velocity (g++, numpy)
-    python3 validation/run.py             # both programs in cavities, channels, over a step and around a grain, against DSMC and other solutions, about ten minutes (numpy)
+    python3 validation/run.py             # both programs in cavities, channels, over a step and around a grain, against DSMC and other solutions, about half an hour (numpy)
 
 On a cluster build and test in a job. On Unity (UMass), with v2512:
 
@@ -150,8 +151,9 @@ If the folder of the start time holds the fields `rho U T q sigma`, the run star
 ## system/momentSolution (optional)
 
 `tolerance 1e-9` (largest residual), `courant0` (first pseudo-time step; without it 1e4, nearly Newton's method, and if that fails 2 and 0.05), `maxIter 400`,
-`krylovTolerance 1e-3`, `krylovSteps`, `verbose`, `preconditioner auto|lu|ilu` (for planar flow at Kn above 0.2 set `lu`: a cavity of 64 x 64 cells at Kn 0.7 then takes R13 5 seconds instead of 89; auto: incomplete factorisation with `fill 2` levels; above 15 000 cells with a correction over groups of
-`coarseCells 50` cells, and in three dimensions `fill 1`; direct factorisation for wedges and one dimension, and for planar flow if the other fails).
+`krylovTolerance 1e-3`, `krylovSteps`, `verbose`, `preconditioner auto|lu|ilu` (auto: incomplete factorisation with `fill 2` levels; above 15 000 cells with a correction over groups of
+`coarseCells 50` cells, and in three dimensions `fill 1`; direct factorisation for wedges and one dimension, and for planar flow from where 100 iterations have been too few three times in a row, as they are at
+Kn above 0.2. That change is made up to 40 000 cells and boundary faces with R13 and 11 000 with R26, without MKL up to 6 000 and 1 700. If a planar case does not converge on a finer mesh, set `lu`).
 
 For streams faster than sound the program goes to the solution by stages, and the log names them. You can change: `dissipation 1` (third order, in place of the
 kinetic part of the flux of Rhie and Chow), `dissipationStages (1 0.3 0.1 0)` (first-order dissipation on the way), `startMach` (2.5 for bodies, 4 for a normal
@@ -205,6 +207,17 @@ Finite volumes with one unknown vector (R13: 13 numbers, planar 9; R26: 26, plan
 Gu and Emerson (2007) for stress, heat flux and closure terms; fully coupled Newton method with pseudo-time, GMRES and a preconditioner from the Jacobian.
 
 ## Checks
+
+### Where R13 and R26 break down
+
+![Differences of R13 and R26 from experiments, kinetic solutions and DSMC against the Knudsen number, for flows from slow (bottom) to fast (top)](validation/validity.png)
+
+Every square is one flow, and the number in it is the difference in % from experiments (sphere in a slow stream), from the linear kinetic equation (channel) or from DSMC (all others). `*`: R26 with `closureProducts 0`;
+a cross: no solution found. Kn is lambda over the diameter or the width, for a shock over its thickness. The numbers are in `validation/validity.csv` and `validation/results.csv`; `validation/figures.py` draws the map.
+
+- Slow flow, and bodies up to Mach 2: R26, up to Kn about 0.4. Drag and heat of a cylinder at Mach 2 are then within 3 %, the temperature in a cavity within 3 %, the drag of a sphere in a slow stream within 7 %.
+- Forces and flow rates of R13 are within 5 % up to Kn about 0.2, but its temperature in a cavity is off by 10 % at 0.1 already. A cylinder at Mach 2 is 3 % off at Kn 0.25, 16 % at 0.5 and 39 % at 1.
+- Shocks and faster streams: R13, at Kn about 0.1. Drag and heat of a cylinder are within 3 % up to Mach 10 there, the thickness of shocks within 10 % up to Mach 8. R26 makes shocks 10 % too thin at Mach 2 and 28 % at Mach 4.
 
 ### R26 against other solutions, DSMC and experiments
 
@@ -314,10 +327,8 @@ whole flow; numbers with a sign are the difference of a load in %:
 |---|---|---|---|---|
 | lid-driven cavity, lid 100 m/s in argon, Kn 0.05 | density, velocity, temperature, shear stress, heat flux x, y | 2.0, 0.3, 5.6, 0.7, 4.0, 2.6 | 0.5, 0.2, 1.0, 0.3, 3.5, 1.7 | |
 | the same, Kn 0.1 | | 3.6, 0.8, 9.8, 2.1, 9.3, 7.2 | 1.5, 0.5, 2.2, 1.2, 6.0, 4.4 | |
-| | force on the lid, heat into it, heat into the other walls | +0.8, +14, -25 | +4.7, +3.1, +7.8 | 0.03, 0.2, 0.5 |
 | the same, Kn 0.2 | | 6.8, 2.1, 19.3, 5.9, 14.2, 16.0 | 2.4, 0.9, 3.0, 1.1, 10.4, 10.2 | |
 | the same, Kn 0.4 | | 11.4, 3.9, 32.5, 13.3, 25.6, 39.4 | 2.5, 2.1, 2.7, 3.2, 22.2, 31.1 | |
-| | force on the lid, heat into it, heat into the other walls | -4.9, +24, -52 | +10.0, +8.1, +13 | 0.02, 0.2, 0.3 |
 | cavity heated from below, 400 and 300 K, Kn 0.1 | density, temperature, heat flux x, y, normal stress | 3.2, 2.3, 1.3, 4.9, 17 | 0.8, 0.9, 0.9, 1.7, 9 | 0.4, 0.3, 0.3, 0.7, 4 |
 | | heat from the hot wall | +4.9 | +3.7 | |
 | square duct, body force 0.3 RT/L, Kn 0.1 | velocity, temperature, axial heat flux, shear stress | 3.4, 18.6, 11.7, 1.0 | 1.0, 6.3, 11.3, 0.8 | 0.2, 3.0, 2.5, 0.2 |
@@ -343,7 +354,44 @@ Cells per length: cavities and step 64, duct and cube 32, channel 128; the grain
 these DSMC runs are 0.25 mean free paths wide, for the step 0.4 at the inlet and 0.2 at the outlet (for the grain 0.44, with near partners for the collisions). That makes the gas of DSMC more viscous by about 0.7 %, for the
 step by 1.8 to 0.5 % (Alexander, Garcia and Alder 1998), and its mass flow smaller by about as much. A pressure port is not the same thing in DSMC and here within a mean free path or two: the pressures of the ports of the step
 were corrected once, so that the mean pressures at x/L = 0.3 and 4.7 agree. The grain was compared in a closed tube and not in the open stream of the tutorial for the same reason.
-The DSMC of the lid-driven cavity at Kn 0.05 and 0.2 is that of the author's study of this cavity ([R13-R26-Cavity](https://github.com/Ehsan-Roohi/R13-R26-Cavity)); at Kn 0.1 and 0.4 it was made for this comparison.
+The DSMC of the lid-driven cavity at Kn 0.05 and 0.2 is that of the author's study of this cavity ([R13-R26-Cavity](https://github.com/Ehsan-Roohi/R13-R26-Cavity)); at the other Knudsen numbers and at Mach 1 it was made for this comparison, with 640 000 particles in 80 x 80 cells. At Kn 0.2 the two agree within the scatter (velocity 0.3 %, temperature 3 % of the range).
+
+**Square cavity with a moving lid from Kn 0.05 to 5, and with a lid at Mach 1.** Differences from DSMC in %, in the order R13, R26, R26 with `closureProducts 0`; velocity and temperature over both centre lines, loads with their sign:
+
+| lid | Kn | velocity along the lid | temperature | force on the lid | heat into the lid | heat into the other walls |
+|---|---|---|---|---|---|---|
+| Mach 0.31 | 0.05 | 0.3, 0.2, 0.2 | 5.6, 1.0, 1.2 | -, -, - | -, -, - | -, -, - |
+| Mach 0.31 | 0.1 | 0.8, 0.5, 0.4 | 9.8, 2.2, 2.6 | +0.8, +4.7, +4.7 | +14, +3.1, +1.5 | -25, +7.8, +11 |
+| Mach 0.31 | 0.2 | 2.1, 0.9, 0.9 | 19, 3.0, 3.3 | -1.6, +6.6, +6.5 | +19, +4.4, +1.2 | -38, +11, +16 |
+| Mach 0.31 | 0.4 | 3.9, 2.1, 2.0 | 33, 2.7, 3.8 | -4.9, +10, +9.7 | +24, +8.1, +3.1 | -52, +13, +20 |
+| Mach 0.31 | 0.7 | 4.7, -, 3.2 | 54, -, 6.6 | -8.2, -, +13 | +30, -, +6.8 | -67, -, +22 |
+| Mach 0.31 | 1 | 5.0, -, 4.0 | 72, -, 10 | -10, -, +15 | +35, -, +11 | -79, -, +21 |
+| Mach 0.31 | 2 | 5.0, -, 5.2 | 112, -, 20 | -13, -, +20 | +48, -, +20 | -103, -, +19 |
+| Mach 0.31 | 5 | 4.5, -, 10 | 104, -, 26 | -15, -, +27 | +58, -, +38 | -122, -, +12 |
+| Mach 1 | 0.1 | 1.3, -, 0.2 | 16, -, 1.5 | +0.3, -, +7.3 | +12, -, +4.2 | -22, -, +13 |
+| Mach 1 | 0.4 | 5.9, -, 3.0 | 36, -, 3.5 | -5.2, -, +12 | +14, -, +5.1 | -35, -, +22 |
+| Mach 1 | 1 | 7.4, -, 7.0 | 64, -, 9.5 | -15, -, +17 | +11, -, +15 | -52, -, +21 |
+
+![Square cavity with a moving lid from Kn 0.05 to 5: differences in velocity and temperature, force on the lid and heat into it](validation/breakdown.png)
+
+With the products of moments and gradients in its last closures R26 has a solution here up to Kn 0.5; at 0.54 and above none was found, also when it was started from that at 0.5, and none at Kn 0.1 with a lid at Mach 0.6 or more.
+With `closureProducts 0` there is one at every Kn, and up to Kn 0.4 it is nearly as close to DSMC. With R13 solutions were found at Kn 0.1 up to a lid at Mach 1.9, with R26 and `closureProducts 0` up to Mach 1.75; the script goes to Mach 1 in
+steps (0.6, 0.8, 1). The error follows the Knudsen number more than the speed of the lid.
+
+![Square cavity with the lid at Mach 1: temperature and heat flow from DSMC, R26 and R13 at Kn 0.1 and 0.4](validation/fastlid.png)
+
+**Cylinder at Mach 2 and 5 at larger Knudsen numbers.** Drag and heat, differences from DSMC in % (DSMC in units of p D and p sqrt(RT) D):
+
+| Mach | Kn | DSMC: drag, heat | R13: drag, heat | R26: drag, heat |
+|---|---|---|---|---|
+| 2 | 0.25 | 6.715, 4.436 | -3.1, -3.2 | -0.2, +2.3 |
+| 2 | 0.4 | 7.151, 5.272 | -6.2, -11 | -2.7, -1.4 |
+| 2 | 0.5 | 7.376, 5.690 | -8.5, -16 | - |
+| 2 | 1 | 8.132, 6.982 | -20, -39 | - |
+| 5 | 0.25 | 37.773, 79.279 | -5.5, -7.6 | - |
+
+R26 reaches Kn 0.4 in steps from the solution at Kn 0.25 (`startMach 100; dissipationStages (0);` and the fields of that solution in the folder 0); at 0.45 none was found. These cases need the direct factorisation, which the program takes by itself since version 0.2.2 (`system/momentSolution`). At Kn 1 R13 converges with the outer
+boundary at ten diameters and not at five. At Mach 10 with Kn 0.25 the run got to Mach 8, at Mach 5 with Kn 0.5 to Mach 4.
 
 **The channel and the cavity of Yang, Tang and Yang (2019)**, who solved R13, R26 and the BGK model with discrete velocities (DVM). In the channel momentFoam has the velocity of their R13 within 0.2 and 0.4 % at Kn 0.1 and 0.5, that of
 their R26 within 0.1 %; at Kn 1 their curves are 9.4 and 3.5 % away from momentFoam, which is within 0.3 % of the exact solution of the linear equations there. In the cavity with a lid at 10 m/s the velocity of R26 is within 0.7 % of
@@ -461,15 +509,16 @@ of the author to 14 digits. A cube turned in space gives the same fields to 15 d
 ## What it does not do
 
 - A cylinder at Kn 0.1 converges at every Mach number that was tried between 0.3 and 2 with R13 and between 0.3 and 1.8 with R26, in steps of 0.1 with the boundary at 10 diameters. R26 at Mach 2 did so with the boundary at 4 diameters only.
-- Bodies in fast streams have been tried with R13 at Kn 0.01 to 0.1 at Mach 2, and up to Mach 10 at Kn 0.1. At Mach 10 with Kn 0.25 and at Mach 5 with Kn 0.5 the run did not get to its Mach number within minutes; R13 is not meant for these.
+- Bodies in fast streams have been tried with R13 at Mach 2 from Kn 0.01 to 1, at Mach 5 up to Kn 0.25 and at Mach 10 at Kn 0.1. At Mach 10 with Kn 0.25 and at Mach 5 with Kn 0.5 the run ended at Mach 8 and 4; R13 is not meant for these.
 - The kinetic precursor is for a normal shock on one row of cells, not for the bow shock of a body.
 - R26: the equations with their nonlinear closure do not have a steady solution for every flow. Heat conduction between two plates, followed in small steps on fine
-  meshes, ends at a ratio of the temperatures of 6.1, 3.9 and 2.7 at Kn 0.05, 0.1 and 0.3. The cylinder at Kn 0.1 was followed up to Mach 3, with thin cells at the wall and small steps. With `closureProducts 0` the solutions go further, but these are other equations.
+  meshes, ends at a ratio of the temperatures of 6.1, 3.9 and 2.7 at Kn 0.05, 0.1 and 0.3. The cylinder at Kn 0.1 was followed up to Mach 3, with thin cells at the wall and small steps. At Mach 2 the cylinder has a solution up to Kn 0.4. In a
+  square cavity with a moving lid (Mach 0.31) solutions end at Kn 0.5. With `closureProducts 0` they go further, but these are other equations.
 - R26: heat flux along walls is poor. In the cavity of Yang et al. (2019) at Kn 0.1 the heat flux along the middle of the lid is less than a tenth of that of the kinetic equation, and on the other three walls it has the wrong
   sign. The heat that goes into the walls is right to 3 to 13 % between Kn 0.1 and 0.4.
 - Steady flow only; one monatomic gas.
 - Threads on one machine, no MPI. Memory: about 45 kB per cell in three dimensions, so that a million cells need 45 GB; with R26 120 kB. Wedges need more: R26 on 1 280 cells 1.3 to 1.5 GB.
-- Both are theories for small and moderate Knudsen numbers: trust R13 up to 0.1 or 0.2 (lambda over the size of the body), less for strong shocks close to a body, and R26 for slow flow up to about 0.4, in channels up to 1.
+- Both are theories for small and moderate Knudsen numbers: trust R13 up to 0.1 or 0.2 (lambda over the size of the body), less for strong shocks close to a body, and R26 up to about 0.4, in channels up to 1. The map at the top of the checks shows the errors.
 
 ## Licence
 

@@ -5,6 +5,9 @@
     python3 validation/figures.py cases
 
 cavity.png      temperature and heat flow in the square cavity with a moving lid, DSMC, R26 and R13, Kn 0.1 and 0.4
+breakdown.png   the same cavity from Kn 0.05 to 5: differences in velocity and temperature, force on the lid, heat into it
+fastlid.png     the same cavity with the lid at Mach 1, Kn 0.1 and 0.4: temperature and heat flow
+validity.png    map over Knudsen and Mach number: differences of R13 and R26 in all flows with a reference (validity.csv, the cavity and the cylinder)
 profiles.png    velocity, temperature and heat flux on the center lines at Kn 0.05 and 0.2
 geometries.png  heated cavity, duct, cube, backward step and grain, R26 beside DSMC
 yang2019.png    channel and cavity of Yang, Tang and Yang (2019) against their DVM, R26 and R13
@@ -45,22 +48,25 @@ def tag(ax, text, x=.04, y=.955): ax.text(x, y, text, transform=ax.transAxes, ha
 
 class Cases:
     def __init__(self, folder): self.folder = folder
-    def __call__(self, name, model): return run.read_case(os.path.join(self.folder, name + '_' + model), 'momentFoam' + model)
+    def __call__(self, name, model): return run.read_case(os.path.join(self.folder, name + '_' + model), 'momentFoam' + model.rstrip('g'))
     def field(self, name, model, shape, layer=None): r = self(name, model); return lambda c: run.cells(r, c, shape) if layer is None else run.cells(r, c, shape)[layer]
 
 
-def cavity(cases, Kns=(0.1, 0.4), levels={0.1: np.linspace(.980, 1.040, 31), 0.4: np.linspace(.970, 1.050, 33)}):
-    rows = len(Kns); s, W, H = 2.6, 10.0, .72 + 3.08*len(Kns); fig = plt.figure(figsize=(W, H)); g = np.linspace(0, 1, 161); half = [0, .5, 1]
+def cavity(cases, Kns=(0.1, 0.4), levels={0.1: np.linspace(.980, 1.040, 31), 0.4: np.linspace(.970, 1.050, 33)}, Ma=None, step=.01, model='R26'):
+    rows, mach = len(Kns), '_Ma%g' % Ma if Ma else ''; s, W, H = 2.6, 10.0, .72 + 3.08*len(Kns); fig = plt.figure(figsize=(W, H)); g = np.linspace(0, 1, 161); half = [0, .5, 1]
     for i, Kn in enumerate(Kns):
-        D = run.reference('cavity_Kn%g' % Kn); y0 = H - .42 - s - i*3.08; lv = levels[Kn]
+        D = run.reference('cavity_Kn%g' % Kn + mach); y0 = H - .42 - s - i*3.08; lv = levels[Kn]
         for j, m in enumerate(('DSMC', 'R26', 'R13')):
-            ax = fig.add_axes([(.62 + j*2.85)/W, y0/H, s/W, s/H]); a, f = (D['x'], lambda c: smooth(D[c])) if m == 'DSMC' else (run.centres(64), cases.field('cavity%g' % Kn, m, (64, 64)))
+            ax = fig.add_axes([(.62 + j*2.85)/W, y0/H, s/W, s/H]); a, f = (D['x'], lambda c: smooth(D[c])) if m == 'DSMC' else (run.centres(64), cases.field('cavity%g' % Kn + mach, model if m == 'R26' else m, (64, 64)))
             T, qx, qy = (fine((a, a), f(c), g, g) for c in ('T', 'qx', 'qy')); im = ax.contourf(g, g, T, lv, cmap='jet', extend='both'); ax.streamplot(g, g, qx, qy, color='black', linewidth=.75, density=.85, arrowsize=.8)
             ax.set_xlim(0, 1); ax.set_ylim(0, 1); frame(ax, half, half, i == rows - 1, j == 0); tag(ax, m, y=.045)
             if i == rows - 1: ax.set_xlabel('x / L', labelpad=1)
-            if j == 0: ax.set_ylabel('y / L', labelpad=1); ax.set_title('Lid moving to the right, Kn %g' % Kn)
-        t = [v for v in np.arange(.96, 1.061, .01) if lv[0] - 1e-9 <= v <= lv[-1] + 1e-9]; c = fig.colorbar(im, cax=fig.add_axes([9.15/W, (y0 + .1)/H, .14/W, (s - .2)/H]), ticks=t); c.set_label(r'temperature $%s$' % GAMMA); c.outline.set_linewidth(.6)
+            if j == 0: ax.set_ylabel('y / L', labelpad=1); ax.set_title('Lid moving to the right, Kn %g' % Kn + (', Mach %g' % Ma if Ma else ''))
+        t = [v for v in np.arange(.5, 3, step) if lv[0] - 1e-9 <= v <= lv[-1] + 1e-9]; c = fig.colorbar(im, cax=fig.add_axes([9.15/W, (y0 + .1)/H, .14/W, (s - .2)/H]), ticks=t); c.set_label(r'temperature $%s$' % GAMMA); c.outline.set_linewidth(.6)
     return fig
+
+
+def fastlid(cases): return cavity(cases, (0.1, 0.4), {k: np.linspace(.95, 1.35, 33) for k in (0.1, 0.4)}, Ma=1, step=.1, model='R26g')
 
 
 def profiles(cases):
@@ -71,6 +77,64 @@ def profiles(cases):
         for m in ('R13', 'R26'): ax.plot(g, f*run.linear((x, x), cases.field('cavity%g' % Kn, m, (64, 64))(c), (mid, g) if h else (g, mid)), label=m, **STYLE[m])
         ax.set_title(t); ax.set_ylabel(l); ax.set_xlabel('y / L, at x = L / 2'); ax.set_xlim(-.02, 1.02); ax.margins(y=.06); ax.ticklabel_format(axis='y', useOffset=False)
     A[0, 0].legend(loc='upper left', handlelength=2.6)
+    return fig
+
+
+def breakdown(cases):
+    """square cavity, slow lid: R13, R26 as far as it has a solution, and R26 with the gradients alone in its closures (R26g), against the Knudsen number"""
+    K = [k for k in run.CAVITY if run.cavity_lines(k)]; x = run.centres(64); D, F = {}, {}; fig, A = plt.subplots(2, 2, figsize=(10, 7.7), layout='constrained')
+    for m in ('R13', 'R26', 'R26g'):
+        for k in K:
+            if not os.path.isdir(os.path.join(cases.folder, 'cavity%g_%s' % (k, m))): continue
+            r = run.read_case(os.path.join(cases.folder, 'cavity%g_%s' % (k, m)), 'momentFoam' + m.rstrip('g')); P = run.cavity_lines(k); g = r['patches']['lid']; F[m, k] = -g['Fx'], g['heat']
+            D[m, k] = [run.difference(run.linear((x, x), run.cells(r, c, (64, 64)), (np.where(h, .5, s), np.where(h, s, .5))), v) for c in ('ux', 'T') for s, v, h in (P[c],)]
+    S = dict(R13=dict(STYLE['R13'], marker='s', ms=5, label='R13'), R26=dict(STYLE['R26'], marker='o', ms=5.5, label='R26'), R26g=dict(color=RED, ls=':', lw=1.8, marker='o', mfc='white', ms=5.5, label='R26, closureProducts 0'))
+    R = {k: run.reference('cavity_Kn%g' % k) for k in K if os.path.exists(os.path.join(run.REF, 'cavity_Kn%g.npz' % k))}
+    for ax, (T, i, name) in zip(A.ravel(), ((D, 0, 'Velocity along the lid'), (D, 1, 'Temperature'), (F, 0, 'Force on the lid'), (F, 1, 'Heat into the lid'))):
+        for m in ('R26g', 'R13', 'R26'): k = [q for q in K if (m, q) in T]; ax.plot(k, [T[m, q][i] for q in k], zorder=3 + (m == 'R26'), **S[m])
+        if T is F: ax.plot(list(R), [-R[k]['force'] if i == 0 else R[k]['heatLid'] for k in R], label='DSMC', zorder=6, **dict(DOT, ms=7, mew=1.3)); ax.set_ylabel(r'$F/(p_0L)$' if i == 0 else r'$Q/(p_0%sL)$' % SPEED)
+        else: ax.set_ylabel('difference from DSMC, % of range'); ax.axhline(5, color='#888', lw=.8, ls=(0, (2, 3)), zorder=1)
+        ax.set_ylim(bottom=0); ax.set_xscale('log'); ax.set_xticks(K, ['%g' % k for k in K]); ax.minorticks_off(); ax.set_xlabel('Knudsen number'); ax.set_title(name)
+    h, l = A[1, 0].get_legend_handles_labels(); o = [l.index(n) for n in ('DSMC', 'R13', 'R26', 'R26, closureProducts 0')]; fig.legend([h[i] for i in o], [l[i] for i in o], loc='outside lower center', ncols=4, handlelength=2.8, columnspacing=2.4)
+    return fig
+
+
+def validity(cases):
+    """difference in %, written into a marker, for each flow (rows, by the Mach number of the stream or the lid) against the Knudsen number"""
+    import csv
+    rows = [(d['flow'], float(d['Mach']), float(d['Kn']), d['model'], None if d['difference'] == 'no solution' else abs(float(d['difference']))) for d in csv.DictReader(l for l in open(os.path.join(HERE, 'validity.csv')) if l[0] != '#')]; x = run.centres(64)
+    for Kn, Ma in [(k, None) for k in run.CAVITY] + run.FAST:
+        tag = '_Ma%g' % Ma if Ma else ''; P = run.cavity_lines(Kn, tag)
+        for m in ('R13', 'R26', 'R26g'):
+            case = os.path.join(cases.folder, 'cavity%g%s_%s' % (Kn, tag, m))
+            if not P or not os.path.isdir(case) or (m == 'R26g' and os.path.isdir(case[:-1])): continue
+            r = run.read_case(case, 'momentFoam' + m.rstrip('g')); s, v, h = P['T']; rows.append(('cavity', Ma or .31, Kn, m, run.difference(run.linear((x, x), run.cells(r, 'T', (64, 64)), (np.where(h, .5, s), np.where(h, s, .5))), v)))
+    for d in csv.DictReader(l for l in open(os.path.join(run.REF, 'cylinder.csv')) if l[0] != '#'):                     # the larger of the differences in drag and heat
+        for m in ('R13', 'R26'):
+            Kn, Ma = float(d['Kn']), float(d['Mach']); case = os.path.join(cases.folder, 'cylinder%g%s_%s' % (Kn, '' if Ma == 2 else '_Ma%g' % Ma, m))
+            if os.path.isdir(case): g = run.read_case(case, 'momentFoam' + m)['patches']['cylinder']; k = np.pi/g['area']; rows.append(('cylinder', Ma, Kn, m, 100*max(abs(g['Fx']*k/float(d['drag']) - 1), abs(g['heat']*k/float(d['heat']) - 1))))
+    names = {('channel', 0): 'Channel, slow flow, flow rate', ('sphere', 0): 'Sphere, slow stream, drag', ('cavity', .31): 'Cavity, lid at Mach 0.31, temperature'}; order = {'cavity': 0, 'cylinder': 1, 'sphere': 2, 'normal shock': 3}
+    keys = [k for k in names] + sorted({r[:2] for r in rows} - set(names), key=lambda k: (k[1], order[k[0]])); Y = {k: i for i, k in enumerate(keys)}
+    for k in keys: names.setdefault(k, 'Cavity, lid at Mach %g, temperature' % k[1] if k[0] == 'cavity' else '%s, Mach %g, %s' % (k[0].capitalize(), k[1], 'thickness' if 'shock' in k[0] else 'drag and heat' if k[1] > 1 else 'drag'))
+    fig, A = plt.subplots(1, 2, figsize=(10, 1.5 + .4*len(keys)), sharey=True, layout='constrained')
+    for ax, m in zip(A, ('R13', 'R26')):
+        place = {}                                                                                      # squares that would lie on each other are moved apart by equal parts
+        for k in keys:
+            K = sorted(r[2] for r in rows if r[:2] == k and r[3].rstrip('g') == m); x = np.log10(K)
+            for _ in range(60):
+                for i in range(len(x) - 1): e = max(0, .153 - x[i+1] + x[i])/2; x[i] -= e; x[i+1] += e
+            place.update({(*k, a): 10**b for a, b in zip(K, x)})
+        for f, Ma, Kn, q, d in rows:
+            if q.rstrip('g') != m: continue
+            y = Y[f, Ma]; Kn = place[f, Ma, Kn]
+            if d is None: ax.plot(Kn, y, marker='x', ms=10, mew=2.4, color='#555', ls='', zorder=4); continue
+            n = round(d); c = '#2E8B57' if n <= 5 else '#F5B335' if n <= 15 else '#C7302E'; ax.plot(Kn, y, marker='s', ms=17.5, mfc=c, mec='white', mew=1.2, ls='', zorder=3)
+            ax.text(Kn, y - .02, '%d' % n + ('*' if q == 'R26g' else ''), ha='center', va='center', fontsize=7.6 if n > 9 and q == 'R26g' else 8.5, color='black' if c == '#F5B335' else 'white', zorder=5, fontweight='bold')
+        for i in range(len(keys)): ax.axhline(i, color='#E4E4E4', lw=.8, zorder=1)
+        ax.set_xscale('log'); ax.set_xlim(.04, 6.6); K = [.05, .1, .2, .5, 1, 2, 5]; ax.set_xticks(K, ['%g' % k for k in K]); ax.minorticks_off(); ax.set_ylim(-.6, len(keys) - .4); ax.set_title(m); ax.set_xlabel('Knudsen number')
+        ax.set_yticks(range(len(keys)), [names[k] for k in keys]); ax.tick_params(axis='y', length=0)
+    H = [plt.Line2D([], [], ls='', marker='s', ms=11, mfc=c, mec='white', label=n) for c, n in (('#2E8B57', 'within 5 %'), ('#F5B335', '6 to 15 %'), ('#C7302E', 'more than 15 %'))] + [plt.Line2D([], [], ls='', marker='x', ms=9, mew=2.4, color='#555', label='no solution')]
+    fig.legend(handles=H, loc='outside lower center', ncols=4, columnspacing=1.6, handletextpad=.3)
     return fig
 
 
@@ -164,4 +228,4 @@ def yang(cases):
 if __name__ == '__main__':
     if len(sys.argv) != 2: sys.exit(__doc__)
     with plt.rc_context(SHEET):
-        for f in (cavity, profiles, geometries, yang): fig = f(Cases(sys.argv[1])); out = os.path.join(HERE, dict(yang='yang2019').get(f.__name__, f.__name__) + '.png'); fig.savefig(out, dpi=200); plt.close(fig); print(out)
+        for f in (cavity, breakdown, fastlid, validity, profiles, geometries, yang): fig = f(Cases(sys.argv[1])); out = os.path.join(HERE, dict(yang='yang2019').get(f.__name__, f.__name__) + '.png'); fig.savefig(out, dpi=200); plt.close(fig); print(out)

@@ -112,7 +112,7 @@ public:
         log(s);
     }
 
-    // where the incomplete factorisation has not led to a solution: planar flow by a direct one
+    // where the incomplete factorisation is too weak or has not led to a solution: planar flow by a direct one
     bool switchToDirect()
     {
         if (direct || ctl.linear != "auto" || DIM == 3 || NE >= directLimit()) return false;
@@ -146,7 +146,7 @@ public:
         if (peak(r) < 100.0*ctl.tol) dtau = 1e12;
         bool fresh = false;
         haveFactor = false;
-        int polish = 0;
+        int polish = 0, weak = 0;
         std::vector<double> hist;
         for (int it = 0; it < ctl.maxIter; ++it)
         {
@@ -177,6 +177,19 @@ public:
             const bool lin = gmres(X, r, dtau, dx, its, rel);
             nLin += its;
             const double limit = 10.0*ctl.krylovTol;
+            // planar flow: where all iterations are used up with three new factorisations in a row, a direct one goes on from here
+            if (fresh) weak = !lin || its >= krylov ? weak + 1 : 0;
+            if (weak > 2)
+            {
+                weak = 0;
+                if (switchToDirect())
+                {
+                    log("   " + std::to_string(its) + " iterations are not enough for the linear systems: direct factorisation from here on");
+                    if (!residual(X, r)) return false;               // by the new evaluator: the products in GMRES are differences to it
+                    haveFactor = false;
+                    continue;
+                }
+            }
             if ((!lin || rel > limit) && !fresh) { haveFactor = false; continue; }
             if ((!lin || rel > 0.3) && dtau > 1.0) { dtau *= 0.2; haveFactor = false; continue; }       // too long a step for the linear solver
             // step
@@ -418,6 +431,7 @@ private:
     void colour()
     {
         col.assign(NE, -1);
+        members.clear();                                    // of the pattern before, after a change to the direct factorisation
         std::vector<int> mark;
         for (int j = 0; j < NE; ++j)
         {

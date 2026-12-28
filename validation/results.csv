@@ -1,298 +1,699 @@
 flow,model,cells,quantity,value,reference,unit,seconds,residual
-cavity Kn 0.05,R13,64,"ux, center lines",0.306817,,"% of range, DSMC",5.8,9.7e-13
-cavity Kn 0.05,R13,64,"uy, center lines",0.353026,,"% of range, DSMC",5.8,9.7e-13
-cavity Kn 0.05,R13,64,"T, center lines",5.58463,,"% of range, DSMC",5.8,9.7e-13
-cavity Kn 0.05,R13,64,"rho, center lines",1.95468,,"% of range, DSMC",5.8,9.7e-13
-cavity Kn 0.05,R13,64,"sxy, center lines",0.655195,,"% of range, DSMC",5.8,9.7e-13
-cavity Kn 0.05,R13,64,"sxx, center lines",0.791513,,"% of range, DSMC",5.8,9.7e-13
-cavity Kn 0.05,R13,64,"syy, center lines",0.82188,,"% of range, DSMC",5.8,9.7e-13
-cavity Kn 0.05,R13,64,"qx, center lines",3.94805,,"% of range, DSMC",5.8,9.7e-13
-cavity Kn 0.05,R13,64,"qy, center lines",2.57965,,"% of range, DSMC",5.8,9.7e-13
-cavity Kn 0.05,R13,64,force on the lid,-0.0984887,,"p L, DSMC",5.8,9.7e-13
-cavity Kn 0.05,R13,64,heat into the lid,0.0293111,,"p sqrt(RT) L, DSMC",5.8,9.7e-13
-cavity Kn 0.05,R13,64,heat into the other walls,0.0101033,,"p sqrt(RT) L, DSMC",5.8,9.7e-13
-cavity Kn 0.05,R26,64,"ux, center lines",0.220971,,"% of range, DSMC",26.9,1.1e-12
-cavity Kn 0.05,R26,64,"uy, center lines",0.245623,,"% of range, DSMC",26.9,1.1e-12
-cavity Kn 0.05,R26,64,"T, center lines",1.03082,,"% of range, DSMC",26.9,1.1e-12
-cavity Kn 0.05,R26,64,"rho, center lines",0.503815,,"% of range, DSMC",26.9,1.1e-12
-cavity Kn 0.05,R26,64,"sxy, center lines",0.33675,,"% of range, DSMC",26.9,1.1e-12
-cavity Kn 0.05,R26,64,"sxx, center lines",0.679018,,"% of range, DSMC",26.9,1.1e-12
-cavity Kn 0.05,R26,64,"syy, center lines",0.603609,,"% of range, DSMC",26.9,1.1e-12
-cavity Kn 0.05,R26,64,"qx, center lines",3.4942,,"% of range, DSMC",26.9,1.1e-12
-cavity Kn 0.05,R26,64,"qy, center lines",1.71789,,"% of range, DSMC",26.9,1.1e-12
-cavity Kn 0.05,R26,64,force on the lid,-0.10023,,"p L, DSMC",26.9,1.1e-12
-cavity Kn 0.05,R26,64,heat into the lid,0.0274953,,"p sqrt(RT) L, DSMC",26.9,1.1e-12
-cavity Kn 0.05,R26,64,heat into the other walls,0.0126159,,"p sqrt(RT) L, DSMC",26.9,1.1e-12
-cavity Kn 0.1,R13,64,"ux, center lines",0.835802,,"% of range, DSMC",5.5,2.0e-12
-cavity Kn 0.1,R13,64,"uy, center lines",1.20235,,"% of range, DSMC",5.5,2.0e-12
-cavity Kn 0.1,R13,64,"T, center lines",9.78817,,"% of range, DSMC",5.5,2.0e-12
-cavity Kn 0.1,R13,64,"rho, center lines",3.64776,,"% of range, DSMC",5.5,2.0e-12
-cavity Kn 0.1,R13,64,"sxy, center lines",2.09742,,"% of range, DSMC",5.5,2.0e-12
-cavity Kn 0.1,R13,64,"sxx, center lines",1.93198,,"% of range, DSMC",5.5,2.0e-12
-cavity Kn 0.1,R13,64,"syy, center lines",1.93456,,"% of range, DSMC",5.5,2.0e-12
-cavity Kn 0.1,R13,64,"qx, center lines",9.29784,,"% of range, DSMC",5.5,2.0e-12
-cavity Kn 0.1,R13,64,"qy, center lines",7.20606,,"% of range, DSMC",5.5,2.0e-12
-cavity Kn 0.1,R13,64,force on the lid,-0.126982,-0.125951,"p L, DSMC",5.5,2.0e-12
-cavity Kn 0.1,R13,64,heat into the lid,0.0381386,0.0334568,"p sqrt(RT) L, DSMC",5.5,2.0e-12
-cavity Kn 0.1,R13,64,heat into the other walls,0.0126785,0.016953,"p sqrt(RT) L, DSMC",5.5,2.0e-12
-cavity Kn 0.1,R13,64,ux,1.30874,,"% of range, DSMC",5.5,2.0e-12
-cavity Kn 0.1,R13,64,uy,1.92608,,"% of range, DSMC",5.5,2.0e-12
-cavity Kn 0.1,R13,64,T,7.80651,,"% of range, DSMC",5.5,2.0e-12
-cavity Kn 0.1,R13,64,rho,0.786582,,"% of range, DSMC",5.5,2.0e-12
-cavity Kn 0.1,R13,64,sxy,4.19798,,"% of range, DSMC",5.5,2.0e-12
-cavity Kn 0.1,R13,64,sxx,1.83199,,"% of range, DSMC",5.5,2.0e-12
-cavity Kn 0.1,R13,64,syy,2.1576,,"% of range, DSMC",5.5,2.0e-12
-cavity Kn 0.1,R13,64,qx,5.41244,,"% of range, DSMC",5.5,2.0e-12
-cavity Kn 0.1,R13,64,qy,8.81217,,"% of range, DSMC",5.5,2.0e-12
-cavity Kn 0.1,R26,64,"ux, center lines",0.461209,,"% of range, DSMC",24.7,1.8e-12
-cavity Kn 0.1,R26,64,"uy, center lines",0.510776,,"% of range, DSMC",24.7,1.8e-12
-cavity Kn 0.1,R26,64,"T, center lines",2.17452,,"% of range, DSMC",24.7,1.8e-12
-cavity Kn 0.1,R26,64,"rho, center lines",1.46108,,"% of range, DSMC",24.7,1.8e-12
-cavity Kn 0.1,R26,64,"sxy, center lines",1.19855,,"% of range, DSMC",24.7,1.8e-12
-cavity Kn 0.1,R26,64,"sxx, center lines",1.69522,,"% of range, DSMC",24.7,1.8e-12
-cavity Kn 0.1,R26,64,"syy, center lines",1.59765,,"% of range, DSMC",24.7,1.8e-12
-cavity Kn 0.1,R26,64,"qx, center lines",6.02602,,"% of range, DSMC",24.7,1.8e-12
-cavity Kn 0.1,R26,64,"qy, center lines",4.36298,,"% of range, DSMC",24.7,1.8e-12
-cavity Kn 0.1,R26,64,force on the lid,-0.13188,-0.125951,"p L, DSMC",24.7,1.8e-12
-cavity Kn 0.1,R26,64,heat into the lid,0.0345046,0.0334568,"p sqrt(RT) L, DSMC",24.7,1.8e-12
-cavity Kn 0.1,R26,64,heat into the other walls,0.018273,0.016953,"p sqrt(RT) L, DSMC",24.7,1.8e-12
-cavity Kn 0.1,R26,64,ux,0.697144,,"% of range, DSMC",24.7,1.8e-12
-cavity Kn 0.1,R26,64,uy,0.644597,,"% of range, DSMC",24.7,1.8e-12
-cavity Kn 0.1,R26,64,T,3.45675,,"% of range, DSMC",24.7,1.8e-12
-cavity Kn 0.1,R26,64,rho,0.314426,,"% of range, DSMC",24.7,1.8e-12
-cavity Kn 0.1,R26,64,sxy,1.43933,,"% of range, DSMC",24.7,1.8e-12
-cavity Kn 0.1,R26,64,sxx,0.868422,,"% of range, DSMC",24.7,1.8e-12
-cavity Kn 0.1,R26,64,syy,1.02156,,"% of range, DSMC",24.7,1.8e-12
-cavity Kn 0.1,R26,64,qx,4.46427,,"% of range, DSMC",24.7,1.8e-12
-cavity Kn 0.1,R26,64,qy,9.87702,,"% of range, DSMC",24.7,1.8e-12
-cavity Kn 0.2,R13,64,"ux, center lines",2.07605,,"% of range, DSMC",5.0,4.7e-12
-cavity Kn 0.2,R13,64,"uy, center lines",3.48939,,"% of range, DSMC",5.0,4.7e-12
-cavity Kn 0.2,R13,64,"T, center lines",19.3004,,"% of range, DSMC",5.0,4.7e-12
-cavity Kn 0.2,R13,64,"rho, center lines",6.77818,,"% of range, DSMC",5.0,4.7e-12
-cavity Kn 0.2,R13,64,"sxy, center lines",5.85652,,"% of range, DSMC",5.0,4.7e-12
-cavity Kn 0.2,R13,64,"sxx, center lines",5.29231,,"% of range, DSMC",5.0,4.7e-12
-cavity Kn 0.2,R13,64,"syy, center lines",4.91704,,"% of range, DSMC",5.0,4.7e-12
-cavity Kn 0.2,R13,64,"qx, center lines",14.1976,,"% of range, DSMC",5.0,4.7e-12
-cavity Kn 0.2,R13,64,"qy, center lines",16.0028,,"% of range, DSMC",5.0,4.7e-12
-cavity Kn 0.2,R13,64,force on the lid,-0.14926,,"p L, DSMC",5.0,4.7e-12
-cavity Kn 0.2,R13,64,heat into the lid,0.0461026,,"p sqrt(RT) L, DSMC",5.0,4.7e-12
-cavity Kn 0.2,R13,64,heat into the other walls,0.0136301,,"p sqrt(RT) L, DSMC",5.0,4.7e-12
-cavity Kn 0.2,R26,64,"ux, center lines",0.92871,,"% of range, DSMC",25.8,4.2e-12
-cavity Kn 0.2,R26,64,"uy, center lines",1.28302,,"% of range, DSMC",25.8,4.2e-12
-cavity Kn 0.2,R26,64,"T, center lines",2.95893,,"% of range, DSMC",25.8,4.2e-12
-cavity Kn 0.2,R26,64,"rho, center lines",2.36383,,"% of range, DSMC",25.8,4.2e-12
-cavity Kn 0.2,R26,64,"sxy, center lines",1.12662,,"% of range, DSMC",25.8,4.2e-12
-cavity Kn 0.2,R26,64,"sxx, center lines",1.89985,,"% of range, DSMC",25.8,4.2e-12
-cavity Kn 0.2,R26,64,"syy, center lines",1.9743,,"% of range, DSMC",25.8,4.2e-12
-cavity Kn 0.2,R26,64,"qx, center lines",10.4335,,"% of range, DSMC",25.8,4.2e-12
-cavity Kn 0.2,R26,64,"qy, center lines",10.1517,,"% of range, DSMC",25.8,4.2e-12
-cavity Kn 0.2,R26,64,force on the lid,-0.1617,,"p L, DSMC",25.8,4.2e-12
-cavity Kn 0.2,R26,64,heat into the lid,0.0403716,,"p sqrt(RT) L, DSMC",25.8,4.2e-12
-cavity Kn 0.2,R26,64,heat into the other walls,0.0243396,,"p sqrt(RT) L, DSMC",25.8,4.2e-12
-cavity Kn 0.4,R13,64,"ux, center lines",3.85602,,"% of range, DSMC",4.8,8.4e-12
-cavity Kn 0.4,R13,64,"uy, center lines",6.55494,,"% of range, DSMC",4.8,8.4e-12
-cavity Kn 0.4,R13,64,"T, center lines",32.5205,,"% of range, DSMC",4.8,8.4e-12
-cavity Kn 0.4,R13,64,"rho, center lines",11.4303,,"% of range, DSMC",4.8,8.4e-12
-cavity Kn 0.4,R13,64,"sxy, center lines",13.3073,,"% of range, DSMC",4.8,8.4e-12
-cavity Kn 0.4,R13,64,"sxx, center lines",7.58957,,"% of range, DSMC",4.8,8.4e-12
-cavity Kn 0.4,R13,64,"syy, center lines",6.43855,,"% of range, DSMC",4.8,8.4e-12
-cavity Kn 0.4,R13,64,"qx, center lines",25.643,,"% of range, DSMC",4.8,8.4e-12
-cavity Kn 0.4,R13,64,"qy, center lines",39.3554,,"% of range, DSMC",4.8,8.4e-12
-cavity Kn 0.4,R13,64,force on the lid,-0.16152,-0.16992,"p L, DSMC",4.8,8.4e-12
-cavity Kn 0.4,R13,64,heat into the lid,0.0521716,0.0419468,"p sqrt(RT) L, DSMC",4.8,8.4e-12
-cavity Kn 0.4,R13,64,heat into the other walls,0.0124675,0.0260531,"p sqrt(RT) L, DSMC",4.8,8.4e-12
-cavity Kn 0.4,R13,64,ux,4.23472,,"% of range, DSMC",4.8,8.4e-12
-cavity Kn 0.4,R13,64,uy,5.73355,,"% of range, DSMC",4.8,8.4e-12
-cavity Kn 0.4,R13,64,T,22.1804,,"% of range, DSMC",4.8,8.4e-12
-cavity Kn 0.4,R13,64,rho,3.41972,,"% of range, DSMC",4.8,8.4e-12
-cavity Kn 0.4,R13,64,sxy,10.6158,,"% of range, DSMC",4.8,8.4e-12
-cavity Kn 0.4,R13,64,sxx,7.20036,,"% of range, DSMC",4.8,8.4e-12
-cavity Kn 0.4,R13,64,syy,9.35279,,"% of range, DSMC",4.8,8.4e-12
-cavity Kn 0.4,R13,64,qx,16.9333,,"% of range, DSMC",4.8,8.4e-12
-cavity Kn 0.4,R13,64,qy,30.7941,,"% of range, DSMC",4.8,8.4e-12
-cavity Kn 0.4,R26,64,"ux, center lines",2.09511,,"% of range, DSMC",29.0,7.9e-12
-cavity Kn 0.4,R26,64,"uy, center lines",2.56385,,"% of range, DSMC",29.0,7.9e-12
-cavity Kn 0.4,R26,64,"T, center lines",2.73825,,"% of range, DSMC",29.0,7.9e-12
-cavity Kn 0.4,R26,64,"rho, center lines",2.50358,,"% of range, DSMC",29.0,7.9e-12
-cavity Kn 0.4,R26,64,"sxy, center lines",3.24185,,"% of range, DSMC",29.0,7.9e-12
-cavity Kn 0.4,R26,64,"sxx, center lines",4.49627,,"% of range, DSMC",29.0,7.9e-12
-cavity Kn 0.4,R26,64,"syy, center lines",4.79127,,"% of range, DSMC",29.0,7.9e-12
-cavity Kn 0.4,R26,64,"qx, center lines",22.2196,,"% of range, DSMC",29.0,7.9e-12
-cavity Kn 0.4,R26,64,"qy, center lines",31.101,,"% of range, DSMC",29.0,7.9e-12
-cavity Kn 0.4,R26,64,force on the lid,-0.186978,-0.16992,"p L, DSMC",29.0,7.9e-12
-cavity Kn 0.4,R26,64,heat into the lid,0.0453404,0.0419468,"p sqrt(RT) L, DSMC",29.0,7.9e-12
-cavity Kn 0.4,R26,64,heat into the other walls,0.0294869,0.0260531,"p sqrt(RT) L, DSMC",29.0,7.9e-12
-cavity Kn 0.4,R26,64,ux,2.89993,,"% of range, DSMC",29.0,7.9e-12
-cavity Kn 0.4,R26,64,uy,2.01528,,"% of range, DSMC",29.0,7.9e-12
-cavity Kn 0.4,R26,64,T,11.816,,"% of range, DSMC",29.0,7.9e-12
-cavity Kn 0.4,R26,64,rho,0.917134,,"% of range, DSMC",29.0,7.9e-12
-cavity Kn 0.4,R26,64,sxy,3.57816,,"% of range, DSMC",29.0,7.9e-12
-cavity Kn 0.4,R26,64,sxx,2.72608,,"% of range, DSMC",29.0,7.9e-12
-cavity Kn 0.4,R26,64,syy,3.28421,,"% of range, DSMC",29.0,7.9e-12
-cavity Kn 0.4,R26,64,qx,14.7069,,"% of range, DSMC",29.0,7.9e-12
-cavity Kn 0.4,R26,64,qy,33.3719,,"% of range, DSMC",29.0,7.9e-12
-heated cavity,R13,64,rho,3.14769,,"% of range, DSMC",5.2,1.6e-11
-heated cavity,R13,64,T,2.255,,"% of range, DSMC",5.2,1.6e-11
-heated cavity,R13,64,qx,1.33579,,"% of range, DSMC",5.2,1.6e-11
-heated cavity,R13,64,qy,4.90217,,"% of range, DSMC",5.2,1.6e-11
-heated cavity,R13,64,sxx,16.8885,,"% of range, DSMC",5.2,1.6e-11
-heated cavity,R13,64,sxy,3.85566,,"% of range, DSMC",5.2,1.6e-11
-heated cavity,R13,64,syy,17.8035,,"% of range, DSMC",5.2,1.6e-11
-heated cavity,R13,64,ux,32.6448,,"% of range, DSMC",5.2,1.6e-11
-heated cavity,R13,64,uy,36.387,,"% of range, DSMC",5.2,1.6e-11
-heated cavity,R13,64,heat from the hot wall,0.159112,0.151721,"p sqrt(RT) L, DSMC",5.2,1.6e-11
-heated cavity,R26,64,rho,0.81066,,"% of range, DSMC",17.5,2.1e-12
-heated cavity,R26,64,T,0.868206,,"% of range, DSMC",17.5,2.1e-12
-heated cavity,R26,64,qx,0.850421,,"% of range, DSMC",17.5,2.1e-12
-heated cavity,R26,64,qy,1.73048,,"% of range, DSMC",17.5,2.1e-12
-heated cavity,R26,64,sxx,8.61799,,"% of range, DSMC",17.5,2.1e-12
-heated cavity,R26,64,sxy,5.10678,,"% of range, DSMC",17.5,2.1e-12
-heated cavity,R26,64,syy,9.02481,,"% of range, DSMC",17.5,2.1e-12
-heated cavity,R26,64,ux,15.3673,,"% of range, DSMC",17.5,2.1e-12
-heated cavity,R26,64,uy,15.0732,,"% of range, DSMC",17.5,2.1e-12
-heated cavity,R26,64,heat from the hot wall,0.157377,0.151721,"p sqrt(RT) L, DSMC",17.5,2.1e-12
-cube,R13,32,rho,0.858697,,"% of range, DSMC",19.3,7.6e-13
-cube,R13,32,ux,1.54707,,"% of range, DSMC",19.3,7.6e-13
-cube,R13,32,uy,1.91984,,"% of range, DSMC",19.3,7.6e-13
-cube,R13,32,T,6.02629,,"% of range, DSMC",19.3,7.6e-13
-cube,R13,32,sxx,2.2838,,"% of range, DSMC",19.3,7.6e-13
-cube,R13,32,sxy,5.12405,,"% of range, DSMC",19.3,7.6e-13
-cube,R13,32,syy,2.63429,,"% of range, DSMC",19.3,7.6e-13
-cube,R13,32,qx,6.93972,,"% of range, DSMC",19.3,7.6e-13
-cube,R13,32,qy,8.43743,,"% of range, DSMC",19.3,7.6e-13
-cube,R26,32,rho,0.537125,,"% of range, DSMC",70.8,8.4e-13
-cube,R26,32,ux,1.02229,,"% of range, DSMC",70.8,8.4e-13
-cube,R26,32,uy,0.908689,,"% of range, DSMC",70.8,8.4e-13
-cube,R26,32,T,4.13015,,"% of range, DSMC",70.8,8.4e-13
-cube,R26,32,sxx,1.19074,,"% of range, DSMC",70.8,8.4e-13
-cube,R26,32,sxy,1.42948,,"% of range, DSMC",70.8,8.4e-13
-cube,R26,32,syy,1.30326,,"% of range, DSMC",70.8,8.4e-13
-cube,R26,32,qx,5.76796,,"% of range, DSMC",70.8,8.4e-13
-cube,R26,32,qy,10.6961,,"% of range, DSMC",70.8,8.4e-13
-square duct,R13,32,uz,3.35999,,"% of range, DSMC",2.8,7.4e-13
-square duct,R13,32,rho,13.6004,,"% of range, DSMC",2.8,7.4e-13
-square duct,R13,32,T,18.6352,,"% of range, DSMC",2.8,7.4e-13
-square duct,R13,32,qx,2.37232,,"% of range, DSMC",2.8,7.4e-13
-square duct,R13,32,qz,11.6992,,"% of range, DSMC",2.8,7.4e-13
-square duct,R13,32,sxz,0.946953,,"% of range, DSMC",2.8,7.4e-13
-square duct,R13,32,szz,7.00901,,"% of range, DSMC",2.8,7.4e-13
-square duct,R13,32,mass flow,0.248606,0.258447,"rho sqrt(RT) L^2, DSMC",2.8,7.4e-13
-square duct,R26,32,uz,1.01783,,"% of range, DSMC",11.6,7.3e-13
-square duct,R26,32,rho,4.55262,,"% of range, DSMC",11.6,7.3e-13
-square duct,R26,32,T,6.30622,,"% of range, DSMC",11.6,7.3e-13
-square duct,R26,32,qx,2.15505,,"% of range, DSMC",11.6,7.3e-13
-square duct,R26,32,qz,11.2612,,"% of range, DSMC",11.6,7.3e-13
-square duct,R26,32,sxz,0.778595,,"% of range, DSMC",11.6,7.3e-13
-square duct,R26,32,szz,6.9479,,"% of range, DSMC",11.6,7.3e-13
-square duct,R26,32,mass flow,0.255666,0.258447,"rho sqrt(RT) L^2, DSMC",11.6,7.3e-13
-backward step,R13,64,p,0.537797,,"% of range, DSMC",10.7,8.9e-13
-backward step,R13,64,ux,1.82811,,"% of range, DSMC",10.7,8.9e-13
-backward step,R13,64,uy,2.1303,,"% of range, DSMC",10.7,8.9e-13
-backward step,R13,64,T,9.52295,,"% of range, DSMC",10.7,8.9e-13
-backward step,R13,64,sxy,1.20348,,"% of range, DSMC",10.7,8.9e-13
-backward step,R13,64,qx,6.81808,,"% of range, DSMC",10.7,8.9e-13
-backward step,R13,64,qy,3.73134,,"% of range, DSMC",10.7,8.9e-13
-backward step,R13,64,mass flow,0.0794142,0.0813759,"rho sqrt(RT) L, DSMC",10.7,8.9e-13
-backward step,R26,64,p,0.326558,,"% of range, DSMC",32.2,7.7e-13
-backward step,R26,64,ux,0.955876,,"% of range, DSMC",32.2,7.7e-13
-backward step,R26,64,uy,1.40931,,"% of range, DSMC",32.2,7.7e-13
-backward step,R26,64,T,9.1413,,"% of range, DSMC",32.2,7.7e-13
-backward step,R26,64,sxy,0.996335,,"% of range, DSMC",32.2,7.7e-13
-backward step,R26,64,qx,6.50776,,"% of range, DSMC",32.2,7.7e-13
-backward step,R26,64,qy,3.74027,,"% of range, DSMC",32.2,7.7e-13
-backward step,R26,64,mass flow,0.0803269,0.0813759,"rho sqrt(RT) L, DSMC",32.2,7.7e-13
-grain,R13,24,drag,0.313082,0.314596,"p L^2, DSMC",15.4,6.3e-13
-grain,R13,24,force y,-0.000251716,-0.000471672,"p L^2, DSMC",15.4,6.3e-13
-grain,R13,24,force z,-0.00413037,-0.00573127,"p L^2, DSMC",15.4,6.3e-13
-grain,R13,24,heat,0.489654,0.464709,"p sqrt(RT) L^2, DSMC",15.4,6.3e-13
-grain,R13,24,rho,2.15605,,"% of range, DSMC",15.4,6.3e-13
-grain,R13,24,ux,1.49914,,"% of range, DSMC",15.4,6.3e-13
-grain,R13,24,uy,3.19267,,"% of range, DSMC",15.4,6.3e-13
-grain,R13,24,uz,2.93023,,"% of range, DSMC",15.4,6.3e-13
-grain,R13,24,T,2.21762,,"% of range, DSMC",15.4,6.3e-13
-grain,R13,24,qx,3.52583,,"% of range, DSMC",15.4,6.3e-13
-grain,R13,24,qy,3.16784,,"% of range, DSMC",15.4,6.3e-13
-grain,R13,24,qz,3.05698,,"% of range, DSMC",15.4,6.3e-13
-grain,R13,24,sxy,3.64958,,"% of range, DSMC",15.4,6.3e-13
-grain,R13,24,sxz,3.91719,,"% of range, DSMC",15.4,6.3e-13
-grain,R26,24,drag,0.317874,0.314596,"p L^2, DSMC",64.1,9.2e-13
-grain,R26,24,force y,-0.000372465,-0.000471672,"p L^2, DSMC",64.1,9.2e-13
-grain,R26,24,force z,-0.00451011,-0.00573127,"p L^2, DSMC",64.1,9.2e-13
-grain,R26,24,heat,0.472076,0.464709,"p sqrt(RT) L^2, DSMC",64.1,9.2e-13
-grain,R26,24,rho,1.89442,,"% of range, DSMC",64.1,9.2e-13
-grain,R26,24,ux,1.1196,,"% of range, DSMC",64.1,9.2e-13
-grain,R26,24,uy,3.1624,,"% of range, DSMC",64.1,9.2e-13
-grain,R26,24,uz,2.88412,,"% of range, DSMC",64.1,9.2e-13
-grain,R26,24,T,1.94873,,"% of range, DSMC",64.1,9.2e-13
-grain,R26,24,qx,3.43459,,"% of range, DSMC",64.1,9.2e-13
-grain,R26,24,qy,3.06506,,"% of range, DSMC",64.1,9.2e-13
-grain,R26,24,qz,2.93627,,"% of range, DSMC",64.1,9.2e-13
-grain,R26,24,sxy,3.70839,,"% of range, DSMC",64.1,9.2e-13
-grain,R26,24,sxz,3.98557,,"% of range, DSMC",64.1,9.2e-13
-"cavity of Yang et al., Kn 0.01",R13,64,ux against DVM,0.112683,,% of range,2.1,1.7e-12
-"cavity of Yang et al., Kn 0.01",R13,64,"ux against DVM, 0.1 < s < 0.9",0.0998724,,% of range,2.1,1.7e-12
-"cavity of Yang et al., Kn 0.01",R13,64,uy against DVM,0.846443,,% of range,2.1,1.7e-12
-"cavity of Yang et al., Kn 0.01",R13,64,"uy against DVM, 0.1 < s < 0.9",0.94757,,% of range,2.1,1.7e-12
-"cavity of Yang et al., Kn 0.01",R13,64,qx against DVM,2.8885,,% of range,2.1,1.7e-12
-"cavity of Yang et al., Kn 0.01",R13,64,"qx against DVM, 0.1 < s < 0.9",1.50394,,% of range,2.1,1.7e-12
-"cavity of Yang et al., Kn 0.01",R13,64,qx against published R13,2.39008,,% of range,2.1,1.7e-12
-"cavity of Yang et al., Kn 0.01",R13,64,"qx against published R13, 0.1 < s < 0.9",1.56015,,% of range,2.1,1.7e-12
-"cavity of Yang et al., Kn 0.01",R13,64,qy against DVM,2.4624,,% of range,2.1,1.7e-12
-"cavity of Yang et al., Kn 0.01",R13,64,"qy against DVM, 0.1 < s < 0.9",1.61423,,% of range,2.1,1.7e-12
-"cavity of Yang et al., Kn 0.01",R13,64,qy against published R13,6.62909,,% of range,2.1,1.7e-12
-"cavity of Yang et al., Kn 0.01",R13,64,"qy against published R13, 0.1 < s < 0.9",7.10245,,% of range,2.1,1.7e-12
-"cavity of Yang et al., Kn 0.01",R26,64,ux against DVM,0.216443,,% of range,8.8,1.9e-12
-"cavity of Yang et al., Kn 0.01",R26,64,"ux against DVM, 0.1 < s < 0.9",0.165167,,% of range,8.8,1.9e-12
-"cavity of Yang et al., Kn 0.01",R26,64,ux against published R26,0.102901,,% of range,8.8,1.9e-12
-"cavity of Yang et al., Kn 0.01",R26,64,"ux against published R26, 0.1 < s < 0.9",0.0813373,,% of range,8.8,1.9e-12
-"cavity of Yang et al., Kn 0.01",R26,64,uy against DVM,0.922204,,% of range,8.8,1.9e-12
-"cavity of Yang et al., Kn 0.01",R26,64,"uy against DVM, 0.1 < s < 0.9",1.05249,,% of range,8.8,1.9e-12
-"cavity of Yang et al., Kn 0.01",R26,64,uy against published R26,0.719587,,% of range,8.8,1.9e-12
-"cavity of Yang et al., Kn 0.01",R26,64,"uy against published R26, 0.1 < s < 0.9",0.777621,,% of range,8.8,1.9e-12
-"cavity of Yang et al., Kn 0.01",R26,64,qx against DVM,5.2084,,% of range,8.8,1.9e-12
-"cavity of Yang et al., Kn 0.01",R26,64,"qx against DVM, 0.1 < s < 0.9",1.22971,,% of range,8.8,1.9e-12
-"cavity of Yang et al., Kn 0.01",R26,64,qx against published R26,11.2234,,% of range,8.8,1.9e-12
-"cavity of Yang et al., Kn 0.01",R26,64,"qx against published R26, 0.1 < s < 0.9",1.88326,,% of range,8.8,1.9e-12
-"cavity of Yang et al., Kn 0.01",R26,64,qy against DVM,4.62844,,% of range,8.8,1.9e-12
-"cavity of Yang et al., Kn 0.01",R26,64,"qy against DVM, 0.1 < s < 0.9",1.32604,,% of range,8.8,1.9e-12
-"cavity of Yang et al., Kn 0.01",R26,64,qy against published R26,9.75956,,% of range,8.8,1.9e-12
-"cavity of Yang et al., Kn 0.01",R26,64,"qy against published R26, 0.1 < s < 0.9",2.52446,,% of range,8.8,1.9e-12
-"cavity of Yang et al., Kn 0.1",R13,64,ux against DVM,1.37784,,% of range,6.8,6.0e-12
-"cavity of Yang et al., Kn 0.1",R13,64,"ux against DVM, 0.1 < s < 0.9",0.520922,,% of range,6.8,6.0e-12
-"cavity of Yang et al., Kn 0.1",R13,64,uy against DVM,2.10086,,% of range,6.8,6.0e-12
-"cavity of Yang et al., Kn 0.1",R13,64,"uy against DVM, 0.1 < s < 0.9",0.976878,,% of range,6.8,6.0e-12
-"cavity of Yang et al., Kn 0.1",R13,64,qx against DVM,15.8101,,% of range,6.8,6.0e-12
-"cavity of Yang et al., Kn 0.1",R13,64,"qx against DVM, 0.1 < s < 0.9",13.1203,,% of range,6.8,6.0e-12
-"cavity of Yang et al., Kn 0.1",R13,64,qx against published R13,19.2872,,% of range,6.8,6.0e-12
-"cavity of Yang et al., Kn 0.1",R13,64,"qx against published R13, 0.1 < s < 0.9",13.671,,% of range,6.8,6.0e-12
-"cavity of Yang et al., Kn 0.1",R13,64,qx against DSMC,11.793,,% of range,6.8,6.0e-12
-"cavity of Yang et al., Kn 0.1",R13,64,"qx against DSMC, 0.1 < s < 0.9",4.4447,,% of range,6.8,6.0e-12
-"cavity of Yang et al., Kn 0.1",R13,64,qy against DVM,21.3331,,% of range,6.8,6.0e-12
-"cavity of Yang et al., Kn 0.1",R13,64,"qy against DVM, 0.1 < s < 0.9",16.8737,,% of range,6.8,6.0e-12
-"cavity of Yang et al., Kn 0.1",R13,64,qy against published R13,26.8727,,% of range,6.8,6.0e-12
-"cavity of Yang et al., Kn 0.1",R13,64,"qy against published R13, 0.1 < s < 0.9",18.3253,,% of range,6.8,6.0e-12
-"cavity of Yang et al., Kn 0.1",R13,64,qy against DSMC,14.7299,,% of range,6.8,6.0e-12
-"cavity of Yang et al., Kn 0.1",R13,64,"qy against DSMC, 0.1 < s < 0.9",5.33961,,% of range,6.8,6.0e-12
-"cavity of Yang et al., Kn 0.1",R26,64,ux against DVM,0.573206,,% of range,30.2,6.4e-12
-"cavity of Yang et al., Kn 0.1",R26,64,"ux against DVM, 0.1 < s < 0.9",0.283312,,% of range,30.2,6.4e-12
-"cavity of Yang et al., Kn 0.1",R26,64,ux against published R26,1.27433,,% of range,30.2,6.4e-12
-"cavity of Yang et al., Kn 0.1",R26,64,"ux against published R26, 0.1 < s < 0.9",0.648359,,% of range,30.2,6.4e-12
-"cavity of Yang et al., Kn 0.1",R26,64,uy against DVM,0.710972,,% of range,30.2,6.4e-12
-"cavity of Yang et al., Kn 0.1",R26,64,"uy against DVM, 0.1 < s < 0.9",0.318097,,% of range,30.2,6.4e-12
-"cavity of Yang et al., Kn 0.1",R26,64,uy against published R26,2.03273,,% of range,30.2,6.4e-12
-"cavity of Yang et al., Kn 0.1",R26,64,"uy against published R26, 0.1 < s < 0.9",1.59908,,% of range,30.2,6.4e-12
-"cavity of Yang et al., Kn 0.1",R26,64,qx against DVM,10.4829,,% of range,30.2,6.4e-12
-"cavity of Yang et al., Kn 0.1",R26,64,"qx against DVM, 0.1 < s < 0.9",4.92935,,% of range,30.2,6.4e-12
-"cavity of Yang et al., Kn 0.1",R26,64,qx against published R26,18.6275,,% of range,30.2,6.4e-12
-"cavity of Yang et al., Kn 0.1",R26,64,"qx against published R26, 0.1 < s < 0.9",2.29737,,% of range,30.2,6.4e-12
-"cavity of Yang et al., Kn 0.1",R26,64,qx against DSMC,12.8033,,% of range,30.2,6.4e-12
-"cavity of Yang et al., Kn 0.1",R26,64,"qx against DSMC, 0.1 < s < 0.9",4.81876,,% of range,30.2,6.4e-12
-"cavity of Yang et al., Kn 0.1",R26,64,qy against DVM,17.201,,% of range,30.2,6.4e-12
-"cavity of Yang et al., Kn 0.1",R26,64,"qy against DVM, 0.1 < s < 0.9",6.75038,,% of range,30.2,6.4e-12
-"cavity of Yang et al., Kn 0.1",R26,64,qy against published R26,23.7712,,% of range,30.2,6.4e-12
-"cavity of Yang et al., Kn 0.1",R26,64,"qy against published R26, 0.1 < s < 0.9",3.38592,,% of range,30.2,6.4e-12
-"cavity of Yang et al., Kn 0.1",R26,64,qy against DSMC,11.7889,,% of range,30.2,6.4e-12
-"cavity of Yang et al., Kn 0.1",R26,64,"qy against DSMC, 0.1 < s < 0.9",5.27063,,% of range,30.2,6.4e-12
+cavity Kn 0.05,R13,64,"ux, center lines",0.306817,,"% of range, DSMC",5.3,9.6e-13
+cavity Kn 0.05,R13,64,"uy, center lines",0.353026,,"% of range, DSMC",5.3,9.6e-13
+cavity Kn 0.05,R13,64,"T, center lines",5.58463,,"% of range, DSMC",5.3,9.6e-13
+cavity Kn 0.05,R13,64,"rho, center lines",1.95468,,"% of range, DSMC",5.3,9.6e-13
+cavity Kn 0.05,R13,64,"sxy, center lines",0.655195,,"% of range, DSMC",5.3,9.6e-13
+cavity Kn 0.05,R13,64,"sxx, center lines",0.791513,,"% of range, DSMC",5.3,9.6e-13
+cavity Kn 0.05,R13,64,"syy, center lines",0.82188,,"% of range, DSMC",5.3,9.6e-13
+cavity Kn 0.05,R13,64,"qx, center lines",3.94805,,"% of range, DSMC",5.3,9.6e-13
+cavity Kn 0.05,R13,64,"qy, center lines",2.57965,,"% of range, DSMC",5.3,9.6e-13
+cavity Kn 0.05,R13,64,force on the lid,-0.0984887,,"p L, DSMC",5.3,9.6e-13
+cavity Kn 0.05,R13,64,heat into the lid,0.0293111,,"p sqrt(RT) L, DSMC",5.3,9.6e-13
+cavity Kn 0.05,R13,64,heat into the other walls,0.0101033,,"p sqrt(RT) L, DSMC",5.3,9.6e-13
+cavity Kn 0.05,R26,64,"ux, center lines",0.220971,,"% of range, DSMC",26.6,1.0e-12
+cavity Kn 0.05,R26,64,"uy, center lines",0.245623,,"% of range, DSMC",26.6,1.0e-12
+cavity Kn 0.05,R26,64,"T, center lines",1.03082,,"% of range, DSMC",26.6,1.0e-12
+cavity Kn 0.05,R26,64,"rho, center lines",0.503815,,"% of range, DSMC",26.6,1.0e-12
+cavity Kn 0.05,R26,64,"sxy, center lines",0.33675,,"% of range, DSMC",26.6,1.0e-12
+cavity Kn 0.05,R26,64,"sxx, center lines",0.679018,,"% of range, DSMC",26.6,1.0e-12
+cavity Kn 0.05,R26,64,"syy, center lines",0.603609,,"% of range, DSMC",26.6,1.0e-12
+cavity Kn 0.05,R26,64,"qx, center lines",3.4942,,"% of range, DSMC",26.6,1.0e-12
+cavity Kn 0.05,R26,64,"qy, center lines",1.71789,,"% of range, DSMC",26.6,1.0e-12
+cavity Kn 0.05,R26,64,force on the lid,-0.10023,,"p L, DSMC",26.6,1.0e-12
+cavity Kn 0.05,R26,64,heat into the lid,0.0274953,,"p sqrt(RT) L, DSMC",26.6,1.0e-12
+cavity Kn 0.05,R26,64,heat into the other walls,0.0126159,,"p sqrt(RT) L, DSMC",26.6,1.0e-12
+cavity Kn 0.05,R26g,64,"ux, center lines",0.217568,,"% of range, DSMC",25.5,1.1e-12
+cavity Kn 0.05,R26g,64,"uy, center lines",0.237347,,"% of range, DSMC",25.5,1.1e-12
+cavity Kn 0.05,R26g,64,"T, center lines",1.1621,,"% of range, DSMC",25.5,1.1e-12
+cavity Kn 0.05,R26g,64,"rho, center lines",0.634099,,"% of range, DSMC",25.5,1.1e-12
+cavity Kn 0.05,R26g,64,"sxy, center lines",0.328418,,"% of range, DSMC",25.5,1.1e-12
+cavity Kn 0.05,R26g,64,"sxx, center lines",0.813168,,"% of range, DSMC",25.5,1.1e-12
+cavity Kn 0.05,R26g,64,"syy, center lines",0.689216,,"% of range, DSMC",25.5,1.1e-12
+cavity Kn 0.05,R26g,64,"qx, center lines",3.13054,,"% of range, DSMC",25.5,1.1e-12
+cavity Kn 0.05,R26g,64,"qy, center lines",1.72747,,"% of range, DSMC",25.5,1.1e-12
+cavity Kn 0.05,R26g,64,force on the lid,-0.100236,,"p L, DSMC",25.5,1.1e-12
+cavity Kn 0.05,R26g,64,heat into the lid,0.0273102,,"p sqrt(RT) L, DSMC",25.5,1.1e-12
+cavity Kn 0.05,R26g,64,heat into the other walls,0.0128035,,"p sqrt(RT) L, DSMC",25.5,1.1e-12
+cavity Kn 0.1,R13,64,"ux, center lines",0.835802,,"% of range, DSMC",5.9,2.0e-12
+cavity Kn 0.1,R13,64,"uy, center lines",1.20235,,"% of range, DSMC",5.9,2.0e-12
+cavity Kn 0.1,R13,64,"T, center lines",9.78817,,"% of range, DSMC",5.9,2.0e-12
+cavity Kn 0.1,R13,64,"rho, center lines",3.64776,,"% of range, DSMC",5.9,2.0e-12
+cavity Kn 0.1,R13,64,"sxy, center lines",2.09742,,"% of range, DSMC",5.9,2.0e-12
+cavity Kn 0.1,R13,64,"sxx, center lines",1.93198,,"% of range, DSMC",5.9,2.0e-12
+cavity Kn 0.1,R13,64,"syy, center lines",1.93456,,"% of range, DSMC",5.9,2.0e-12
+cavity Kn 0.1,R13,64,"qx, center lines",9.29784,,"% of range, DSMC",5.9,2.0e-12
+cavity Kn 0.1,R13,64,"qy, center lines",7.20606,,"% of range, DSMC",5.9,2.0e-12
+cavity Kn 0.1,R13,64,force on the lid,-0.126982,-0.125951,"p L, DSMC",5.9,2.0e-12
+cavity Kn 0.1,R13,64,heat into the lid,0.0381386,0.0334568,"p sqrt(RT) L, DSMC",5.9,2.0e-12
+cavity Kn 0.1,R13,64,heat into the other walls,0.0126785,0.016953,"p sqrt(RT) L, DSMC",5.9,2.0e-12
+cavity Kn 0.1,R13,64,ux,1.30874,,"% of range, DSMC",5.9,2.0e-12
+cavity Kn 0.1,R13,64,uy,1.92608,,"% of range, DSMC",5.9,2.0e-12
+cavity Kn 0.1,R13,64,T,7.80651,,"% of range, DSMC",5.9,2.0e-12
+cavity Kn 0.1,R13,64,rho,0.786582,,"% of range, DSMC",5.9,2.0e-12
+cavity Kn 0.1,R13,64,sxy,4.19798,,"% of range, DSMC",5.9,2.0e-12
+cavity Kn 0.1,R13,64,sxx,1.83199,,"% of range, DSMC",5.9,2.0e-12
+cavity Kn 0.1,R13,64,syy,2.1576,,"% of range, DSMC",5.9,2.0e-12
+cavity Kn 0.1,R13,64,qx,5.41244,,"% of range, DSMC",5.9,2.0e-12
+cavity Kn 0.1,R13,64,qy,8.81217,,"% of range, DSMC",5.9,2.0e-12
+cavity Kn 0.1,R26,64,"ux, center lines",0.461209,,"% of range, DSMC",25.7,1.7e-12
+cavity Kn 0.1,R26,64,"uy, center lines",0.510776,,"% of range, DSMC",25.7,1.7e-12
+cavity Kn 0.1,R26,64,"T, center lines",2.17452,,"% of range, DSMC",25.7,1.7e-12
+cavity Kn 0.1,R26,64,"rho, center lines",1.46108,,"% of range, DSMC",25.7,1.7e-12
+cavity Kn 0.1,R26,64,"sxy, center lines",1.19855,,"% of range, DSMC",25.7,1.7e-12
+cavity Kn 0.1,R26,64,"sxx, center lines",1.69522,,"% of range, DSMC",25.7,1.7e-12
+cavity Kn 0.1,R26,64,"syy, center lines",1.59765,,"% of range, DSMC",25.7,1.7e-12
+cavity Kn 0.1,R26,64,"qx, center lines",6.02602,,"% of range, DSMC",25.7,1.7e-12
+cavity Kn 0.1,R26,64,"qy, center lines",4.36298,,"% of range, DSMC",25.7,1.7e-12
+cavity Kn 0.1,R26,64,force on the lid,-0.13188,-0.125951,"p L, DSMC",25.7,1.7e-12
+cavity Kn 0.1,R26,64,heat into the lid,0.0345046,0.0334568,"p sqrt(RT) L, DSMC",25.7,1.7e-12
+cavity Kn 0.1,R26,64,heat into the other walls,0.018273,0.016953,"p sqrt(RT) L, DSMC",25.7,1.7e-12
+cavity Kn 0.1,R26,64,ux,0.697144,,"% of range, DSMC",25.7,1.7e-12
+cavity Kn 0.1,R26,64,uy,0.644597,,"% of range, DSMC",25.7,1.7e-12
+cavity Kn 0.1,R26,64,T,3.45675,,"% of range, DSMC",25.7,1.7e-12
+cavity Kn 0.1,R26,64,rho,0.314426,,"% of range, DSMC",25.7,1.7e-12
+cavity Kn 0.1,R26,64,sxy,1.43933,,"% of range, DSMC",25.7,1.7e-12
+cavity Kn 0.1,R26,64,sxx,0.868422,,"% of range, DSMC",25.7,1.7e-12
+cavity Kn 0.1,R26,64,syy,1.02156,,"% of range, DSMC",25.7,1.7e-12
+cavity Kn 0.1,R26,64,qx,4.46427,,"% of range, DSMC",25.7,1.7e-12
+cavity Kn 0.1,R26,64,qy,9.87702,,"% of range, DSMC",25.7,1.7e-12
+cavity Kn 0.1,R26g,64,"ux, center lines",0.424528,,"% of range, DSMC",25.7,2.1e-12
+cavity Kn 0.1,R26g,64,"uy, center lines",0.494736,,"% of range, DSMC",25.7,2.1e-12
+cavity Kn 0.1,R26g,64,"T, center lines",2.59561,,"% of range, DSMC",25.7,2.1e-12
+cavity Kn 0.1,R26g,64,"rho, center lines",1.5872,,"% of range, DSMC",25.7,2.1e-12
+cavity Kn 0.1,R26g,64,"sxy, center lines",1.16477,,"% of range, DSMC",25.7,2.1e-12
+cavity Kn 0.1,R26g,64,"sxx, center lines",1.80226,,"% of range, DSMC",25.7,2.1e-12
+cavity Kn 0.1,R26g,64,"syy, center lines",1.68115,,"% of range, DSMC",25.7,2.1e-12
+cavity Kn 0.1,R26g,64,"qx, center lines",5.29675,,"% of range, DSMC",25.7,2.1e-12
+cavity Kn 0.1,R26g,64,"qy, center lines",4.41248,,"% of range, DSMC",25.7,2.1e-12
+cavity Kn 0.1,R26g,64,force on the lid,-0.131829,-0.125951,"p L, DSMC",25.7,2.1e-12
+cavity Kn 0.1,R26g,64,heat into the lid,0.0339625,0.0334568,"p sqrt(RT) L, DSMC",25.7,2.1e-12
+cavity Kn 0.1,R26g,64,heat into the other walls,0.0187946,0.016953,"p sqrt(RT) L, DSMC",25.7,2.1e-12
+cavity Kn 0.1,R26g,64,ux,0.683931,,"% of range, DSMC",25.7,2.1e-12
+cavity Kn 0.1,R26g,64,uy,0.619523,,"% of range, DSMC",25.7,2.1e-12
+cavity Kn 0.1,R26g,64,T,3.52877,,"% of range, DSMC",25.7,2.1e-12
+cavity Kn 0.1,R26g,64,rho,0.350559,,"% of range, DSMC",25.7,2.1e-12
+cavity Kn 0.1,R26g,64,sxy,1.39283,,"% of range, DSMC",25.7,2.1e-12
+cavity Kn 0.1,R26g,64,sxx,0.954737,,"% of range, DSMC",25.7,2.1e-12
+cavity Kn 0.1,R26g,64,syy,1.04887,,"% of range, DSMC",25.7,2.1e-12
+cavity Kn 0.1,R26g,64,qx,4.4291,,"% of range, DSMC",25.7,2.1e-12
+cavity Kn 0.1,R26g,64,qy,9.8775,,"% of range, DSMC",25.7,2.1e-12
+cavity Kn 0.2,R13,64,"ux, center lines",2.07605,,"% of range, DSMC",5.2,3.8e-12
+cavity Kn 0.2,R13,64,"uy, center lines",3.48939,,"% of range, DSMC",5.2,3.8e-12
+cavity Kn 0.2,R13,64,"T, center lines",19.3004,,"% of range, DSMC",5.2,3.8e-12
+cavity Kn 0.2,R13,64,"rho, center lines",6.77818,,"% of range, DSMC",5.2,3.8e-12
+cavity Kn 0.2,R13,64,"sxy, center lines",5.85652,,"% of range, DSMC",5.2,3.8e-12
+cavity Kn 0.2,R13,64,"sxx, center lines",5.29231,,"% of range, DSMC",5.2,3.8e-12
+cavity Kn 0.2,R13,64,"syy, center lines",4.91704,,"% of range, DSMC",5.2,3.8e-12
+cavity Kn 0.2,R13,64,"qx, center lines",14.1976,,"% of range, DSMC",5.2,3.8e-12
+cavity Kn 0.2,R13,64,"qy, center lines",16.0028,,"% of range, DSMC",5.2,3.8e-12
+cavity Kn 0.2,R13,64,force on the lid,-0.14926,-0.151699,"p L, DSMC",5.2,3.8e-12
+cavity Kn 0.2,R13,64,heat into the lid,0.0461026,0.038677,"p sqrt(RT) L, DSMC",5.2,3.8e-12
+cavity Kn 0.2,R13,64,heat into the other walls,0.0136301,0.0220222,"p sqrt(RT) L, DSMC",5.2,3.8e-12
+cavity Kn 0.2,R13,64,ux,2.65649,,"% of range, DSMC",5.2,3.8e-12
+cavity Kn 0.2,R13,64,uy,3.73543,,"% of range, DSMC",5.2,3.8e-12
+cavity Kn 0.2,R13,64,T,13.1318,,"% of range, DSMC",5.2,3.8e-12
+cavity Kn 0.2,R13,64,rho,1.61042,,"% of range, DSMC",5.2,3.8e-12
+cavity Kn 0.2,R13,64,sxy,6.6634,,"% of range, DSMC",5.2,3.8e-12
+cavity Kn 0.2,R13,64,sxx,3.81423,,"% of range, DSMC",5.2,3.8e-12
+cavity Kn 0.2,R13,64,syy,4.5976,,"% of range, DSMC",5.2,3.8e-12
+cavity Kn 0.2,R13,64,qx,9.93396,,"% of range, DSMC",5.2,3.8e-12
+cavity Kn 0.2,R13,64,qy,15.9463,,"% of range, DSMC",5.2,3.8e-12
+cavity Kn 0.2,R26,64,"ux, center lines",0.92871,,"% of range, DSMC",29.0,4.7e-12
+cavity Kn 0.2,R26,64,"uy, center lines",1.28302,,"% of range, DSMC",29.0,4.7e-12
+cavity Kn 0.2,R26,64,"T, center lines",2.95893,,"% of range, DSMC",29.0,4.7e-12
+cavity Kn 0.2,R26,64,"rho, center lines",2.36383,,"% of range, DSMC",29.0,4.7e-12
+cavity Kn 0.2,R26,64,"sxy, center lines",1.12662,,"% of range, DSMC",29.0,4.7e-12
+cavity Kn 0.2,R26,64,"sxx, center lines",1.89985,,"% of range, DSMC",29.0,4.7e-12
+cavity Kn 0.2,R26,64,"syy, center lines",1.9743,,"% of range, DSMC",29.0,4.7e-12
+cavity Kn 0.2,R26,64,"qx, center lines",10.4335,,"% of range, DSMC",29.0,4.7e-12
+cavity Kn 0.2,R26,64,"qy, center lines",10.1517,,"% of range, DSMC",29.0,4.7e-12
+cavity Kn 0.2,R26,64,force on the lid,-0.1617,-0.151699,"p L, DSMC",29.0,4.7e-12
+cavity Kn 0.2,R26,64,heat into the lid,0.0403716,0.038677,"p sqrt(RT) L, DSMC",29.0,4.7e-12
+cavity Kn 0.2,R26,64,heat into the other walls,0.0243396,0.0220222,"p sqrt(RT) L, DSMC",29.0,4.7e-12
+cavity Kn 0.2,R26,64,ux,1.50215,,"% of range, DSMC",29.0,4.7e-12
+cavity Kn 0.2,R26,64,uy,1.30176,,"% of range, DSMC",29.0,4.7e-12
+cavity Kn 0.2,R26,64,T,6.51711,,"% of range, DSMC",29.0,4.7e-12
+cavity Kn 0.2,R26,64,rho,0.528419,,"% of range, DSMC",29.0,4.7e-12
+cavity Kn 0.2,R26,64,sxy,2.09728,,"% of range, DSMC",29.0,4.7e-12
+cavity Kn 0.2,R26,64,sxx,1.53558,,"% of range, DSMC",29.0,4.7e-12
+cavity Kn 0.2,R26,64,syy,1.89826,,"% of range, DSMC",29.0,4.7e-12
+cavity Kn 0.2,R26,64,qx,8.23673,,"% of range, DSMC",29.0,4.7e-12
+cavity Kn 0.2,R26,64,qy,17.5368,,"% of range, DSMC",29.0,4.7e-12
+cavity Kn 0.2,R26g,64,"ux, center lines",0.863754,,"% of range, DSMC",44.9,3.9e-12
+cavity Kn 0.2,R26g,64,"uy, center lines",1.24801,,"% of range, DSMC",44.9,3.9e-12
+cavity Kn 0.2,R26g,64,"T, center lines",3.28282,,"% of range, DSMC",44.9,3.9e-12
+cavity Kn 0.2,R26g,64,"rho, center lines",2.45452,,"% of range, DSMC",44.9,3.9e-12
+cavity Kn 0.2,R26g,64,"sxy, center lines",1.09581,,"% of range, DSMC",44.9,3.9e-12
+cavity Kn 0.2,R26g,64,"sxx, center lines",2.35758,,"% of range, DSMC",44.9,3.9e-12
+cavity Kn 0.2,R26g,64,"syy, center lines",2.18565,,"% of range, DSMC",44.9,3.9e-12
+cavity Kn 0.2,R26g,64,"qx, center lines",9.91968,,"% of range, DSMC",44.9,3.9e-12
+cavity Kn 0.2,R26g,64,"qy, center lines",10.0425,,"% of range, DSMC",44.9,3.9e-12
+cavity Kn 0.2,R26g,64,force on the lid,-0.161533,-0.151699,"p L, DSMC",44.9,3.9e-12
+cavity Kn 0.2,R26g,64,heat into the lid,0.0391454,0.038677,"p sqrt(RT) L, DSMC",44.9,3.9e-12
+cavity Kn 0.2,R26g,64,heat into the other walls,0.0254988,0.0220222,"p sqrt(RT) L, DSMC",44.9,3.9e-12
+cavity Kn 0.2,R26g,64,ux,1.45611,,"% of range, DSMC",44.9,3.9e-12
+cavity Kn 0.2,R26g,64,uy,1.25368,,"% of range, DSMC",44.9,3.9e-12
+cavity Kn 0.2,R26g,64,T,6.45744,,"% of range, DSMC",44.9,3.9e-12
+cavity Kn 0.2,R26g,64,rho,0.576583,,"% of range, DSMC",44.9,3.9e-12
+cavity Kn 0.2,R26g,64,sxy,2.01531,,"% of range, DSMC",44.9,3.9e-12
+cavity Kn 0.2,R26g,64,sxx,1.62786,,"% of range, DSMC",44.9,3.9e-12
+cavity Kn 0.2,R26g,64,syy,1.88311,,"% of range, DSMC",44.9,3.9e-12
+cavity Kn 0.2,R26g,64,qx,8.23489,,"% of range, DSMC",44.9,3.9e-12
+cavity Kn 0.2,R26g,64,qy,17.6926,,"% of range, DSMC",44.9,3.9e-12
+cavity Kn 0.4,R13,64,"ux, center lines",3.85602,,"% of range, DSMC",9.0,7.5e-12
+cavity Kn 0.4,R13,64,"uy, center lines",6.55494,,"% of range, DSMC",9.0,7.5e-12
+cavity Kn 0.4,R13,64,"T, center lines",32.5205,,"% of range, DSMC",9.0,7.5e-12
+cavity Kn 0.4,R13,64,"rho, center lines",11.4303,,"% of range, DSMC",9.0,7.5e-12
+cavity Kn 0.4,R13,64,"sxy, center lines",13.3073,,"% of range, DSMC",9.0,7.5e-12
+cavity Kn 0.4,R13,64,"sxx, center lines",7.58957,,"% of range, DSMC",9.0,7.5e-12
+cavity Kn 0.4,R13,64,"syy, center lines",6.43855,,"% of range, DSMC",9.0,7.5e-12
+cavity Kn 0.4,R13,64,"qx, center lines",25.643,,"% of range, DSMC",9.0,7.5e-12
+cavity Kn 0.4,R13,64,"qy, center lines",39.3554,,"% of range, DSMC",9.0,7.5e-12
+cavity Kn 0.4,R13,64,force on the lid,-0.16152,-0.16992,"p L, DSMC",9.0,7.5e-12
+cavity Kn 0.4,R13,64,heat into the lid,0.0521716,0.0419468,"p sqrt(RT) L, DSMC",9.0,7.5e-12
+cavity Kn 0.4,R13,64,heat into the other walls,0.0124675,0.0260531,"p sqrt(RT) L, DSMC",9.0,7.5e-12
+cavity Kn 0.4,R13,64,ux,4.23472,,"% of range, DSMC",9.0,7.5e-12
+cavity Kn 0.4,R13,64,uy,5.73355,,"% of range, DSMC",9.0,7.5e-12
+cavity Kn 0.4,R13,64,T,22.1804,,"% of range, DSMC",9.0,7.5e-12
+cavity Kn 0.4,R13,64,rho,3.41972,,"% of range, DSMC",9.0,7.5e-12
+cavity Kn 0.4,R13,64,sxy,10.6158,,"% of range, DSMC",9.0,7.5e-12
+cavity Kn 0.4,R13,64,sxx,7.20036,,"% of range, DSMC",9.0,7.5e-12
+cavity Kn 0.4,R13,64,syy,9.35279,,"% of range, DSMC",9.0,7.5e-12
+cavity Kn 0.4,R13,64,qx,16.9333,,"% of range, DSMC",9.0,7.5e-12
+cavity Kn 0.4,R13,64,qy,30.7941,,"% of range, DSMC",9.0,7.5e-12
+cavity Kn 0.4,R26,64,"ux, center lines",2.09511,,"% of range, DSMC",45.3,9.8e-12
+cavity Kn 0.4,R26,64,"uy, center lines",2.56385,,"% of range, DSMC",45.3,9.8e-12
+cavity Kn 0.4,R26,64,"T, center lines",2.73825,,"% of range, DSMC",45.3,9.8e-12
+cavity Kn 0.4,R26,64,"rho, center lines",2.50358,,"% of range, DSMC",45.3,9.8e-12
+cavity Kn 0.4,R26,64,"sxy, center lines",3.24185,,"% of range, DSMC",45.3,9.8e-12
+cavity Kn 0.4,R26,64,"sxx, center lines",4.49627,,"% of range, DSMC",45.3,9.8e-12
+cavity Kn 0.4,R26,64,"syy, center lines",4.79127,,"% of range, DSMC",45.3,9.8e-12
+cavity Kn 0.4,R26,64,"qx, center lines",22.2196,,"% of range, DSMC",45.3,9.8e-12
+cavity Kn 0.4,R26,64,"qy, center lines",31.101,,"% of range, DSMC",45.3,9.8e-12
+cavity Kn 0.4,R26,64,force on the lid,-0.186978,-0.16992,"p L, DSMC",45.3,9.8e-12
+cavity Kn 0.4,R26,64,heat into the lid,0.0453404,0.0419468,"p sqrt(RT) L, DSMC",45.3,9.8e-12
+cavity Kn 0.4,R26,64,heat into the other walls,0.0294869,0.0260531,"p sqrt(RT) L, DSMC",45.3,9.8e-12
+cavity Kn 0.4,R26,64,ux,2.89993,,"% of range, DSMC",45.3,9.8e-12
+cavity Kn 0.4,R26,64,uy,2.01528,,"% of range, DSMC",45.3,9.8e-12
+cavity Kn 0.4,R26,64,T,11.816,,"% of range, DSMC",45.3,9.8e-12
+cavity Kn 0.4,R26,64,rho,0.917134,,"% of range, DSMC",45.3,9.8e-12
+cavity Kn 0.4,R26,64,sxy,3.57816,,"% of range, DSMC",45.3,9.8e-12
+cavity Kn 0.4,R26,64,sxx,2.72608,,"% of range, DSMC",45.3,9.8e-12
+cavity Kn 0.4,R26,64,syy,3.28421,,"% of range, DSMC",45.3,9.8e-12
+cavity Kn 0.4,R26,64,qx,14.7069,,"% of range, DSMC",45.3,9.8e-12
+cavity Kn 0.4,R26,64,qy,33.3719,,"% of range, DSMC",45.3,9.8e-12
+cavity Kn 0.4,R26g,64,"ux, center lines",2.03077,,"% of range, DSMC",23.4,7.8e-12
+cavity Kn 0.4,R26g,64,"uy, center lines",2.49572,,"% of range, DSMC",23.4,7.8e-12
+cavity Kn 0.4,R26g,64,"T, center lines",3.79644,,"% of range, DSMC",23.4,7.8e-12
+cavity Kn 0.4,R26g,64,"rho, center lines",2.73128,,"% of range, DSMC",23.4,7.8e-12
+cavity Kn 0.4,R26g,64,"sxy, center lines",3.21823,,"% of range, DSMC",23.4,7.8e-12
+cavity Kn 0.4,R26g,64,"sxx, center lines",4.82967,,"% of range, DSMC",23.4,7.8e-12
+cavity Kn 0.4,R26g,64,"syy, center lines",4.68832,,"% of range, DSMC",23.4,7.8e-12
+cavity Kn 0.4,R26g,64,"qx, center lines",21.9314,,"% of range, DSMC",23.4,7.8e-12
+cavity Kn 0.4,R26g,64,"qy, center lines",31.2315,,"% of range, DSMC",23.4,7.8e-12
+cavity Kn 0.4,R26g,64,force on the lid,-0.186478,-0.16992,"p L, DSMC",23.4,7.8e-12
+cavity Kn 0.4,R26g,64,heat into the lid,0.0432485,0.0419468,"p sqrt(RT) L, DSMC",23.4,7.8e-12
+cavity Kn 0.4,R26g,64,heat into the other walls,0.0313787,0.0260531,"p sqrt(RT) L, DSMC",23.4,7.8e-12
+cavity Kn 0.4,R26g,64,ux,2.79151,,"% of range, DSMC",23.4,7.8e-12
+cavity Kn 0.4,R26g,64,uy,1.88875,,"% of range, DSMC",23.4,7.8e-12
+cavity Kn 0.4,R26g,64,T,11.4511,,"% of range, DSMC",23.4,7.8e-12
+cavity Kn 0.4,R26g,64,rho,0.976736,,"% of range, DSMC",23.4,7.8e-12
+cavity Kn 0.4,R26g,64,sxy,3.40602,,"% of range, DSMC",23.4,7.8e-12
+cavity Kn 0.4,R26g,64,sxx,2.71998,,"% of range, DSMC",23.4,7.8e-12
+cavity Kn 0.4,R26g,64,syy,2.99598,,"% of range, DSMC",23.4,7.8e-12
+cavity Kn 0.4,R26g,64,qx,14.3576,,"% of range, DSMC",23.4,7.8e-12
+cavity Kn 0.4,R26g,64,qy,34.0385,,"% of range, DSMC",23.4,7.8e-12
+cavity Kn 0.7,R13,64,"ux, center lines",4.67435,,"% of range, DSMC",4.7,1.4e-11
+cavity Kn 0.7,R13,64,"uy, center lines",8.27548,,"% of range, DSMC",4.7,1.4e-11
+cavity Kn 0.7,R13,64,"T, center lines",53.5595,,"% of range, DSMC",4.7,1.4e-11
+cavity Kn 0.7,R13,64,"rho, center lines",16.8826,,"% of range, DSMC",4.7,1.4e-11
+cavity Kn 0.7,R13,64,"sxy, center lines",17.603,,"% of range, DSMC",4.7,1.4e-11
+cavity Kn 0.7,R13,64,"sxx, center lines",8.79802,,"% of range, DSMC",4.7,1.4e-11
+cavity Kn 0.7,R13,64,"syy, center lines",11.0786,,"% of range, DSMC",4.7,1.4e-11
+cavity Kn 0.7,R13,64,"qx, center lines",47.938,,"% of range, DSMC",4.7,1.4e-11
+cavity Kn 0.7,R13,64,"qy, center lines",65.5042,,"% of range, DSMC",4.7,1.4e-11
+cavity Kn 0.7,R13,64,force on the lid,-0.165085,-0.179749,"p L, DSMC",4.7,1.4e-11
+cavity Kn 0.7,R13,64,heat into the lid,0.0566875,0.0437048,"p sqrt(RT) L, DSMC",4.7,1.4e-11
+cavity Kn 0.7,R13,64,heat into the other walls,0.00937843,0.028255,"p sqrt(RT) L, DSMC",4.7,1.4e-11
+cavity Kn 0.7,R13,64,ux,5.06403,,"% of range, DSMC",4.7,1.4e-11
+cavity Kn 0.7,R13,64,uy,6.79565,,"% of range, DSMC",4.7,1.4e-11
+cavity Kn 0.7,R13,64,T,34.0545,,"% of range, DSMC",4.7,1.4e-11
+cavity Kn 0.7,R13,64,rho,5.6684,,"% of range, DSMC",4.7,1.4e-11
+cavity Kn 0.7,R13,64,sxy,13.2921,,"% of range, DSMC",4.7,1.4e-11
+cavity Kn 0.7,R13,64,sxx,11.1044,,"% of range, DSMC",4.7,1.4e-11
+cavity Kn 0.7,R13,64,syy,15.9595,,"% of range, DSMC",4.7,1.4e-11
+cavity Kn 0.7,R13,64,qx,25.4067,,"% of range, DSMC",4.7,1.4e-11
+cavity Kn 0.7,R13,64,qy,36.106,,"% of range, DSMC",4.7,1.4e-11
+cavity Kn 0.7,R26g,64,"ux, center lines",3.23023,,"% of range, DSMC",23.6,1.5e-11
+cavity Kn 0.7,R26g,64,"uy, center lines",3.41299,,"% of range, DSMC",23.6,1.5e-11
+cavity Kn 0.7,R26g,64,"T, center lines",6.63942,,"% of range, DSMC",23.6,1.5e-11
+cavity Kn 0.7,R26g,64,"rho, center lines",2.98739,,"% of range, DSMC",23.6,1.5e-11
+cavity Kn 0.7,R26g,64,"sxy, center lines",5.64961,,"% of range, DSMC",23.6,1.5e-11
+cavity Kn 0.7,R26g,64,"sxx, center lines",6.21427,,"% of range, DSMC",23.6,1.5e-11
+cavity Kn 0.7,R26g,64,"syy, center lines",5.588,,"% of range, DSMC",23.6,1.5e-11
+cavity Kn 0.7,R26g,64,"qx, center lines",31.0608,,"% of range, DSMC",23.6,1.5e-11
+cavity Kn 0.7,R26g,64,"qy, center lines",57.8126,,"% of range, DSMC",23.6,1.5e-11
+cavity Kn 0.7,R26g,64,force on the lid,-0.203028,-0.179749,"p L, DSMC",23.6,1.5e-11
+cavity Kn 0.7,R26g,64,heat into the lid,0.0466916,0.0437048,"p sqrt(RT) L, DSMC",23.6,1.5e-11
+cavity Kn 0.7,R26g,64,heat into the other walls,0.0345586,0.028255,"p sqrt(RT) L, DSMC",23.6,1.5e-11
+cavity Kn 0.7,R26g,64,ux,4.30702,,"% of range, DSMC",23.6,1.5e-11
+cavity Kn 0.7,R26g,64,uy,2.62528,,"% of range, DSMC",23.6,1.5e-11
+cavity Kn 0.7,R26g,64,T,16.108,,"% of range, DSMC",23.6,1.5e-11
+cavity Kn 0.7,R26g,64,rho,1.60335,,"% of range, DSMC",23.6,1.5e-11
+cavity Kn 0.7,R26g,64,sxy,5.3585,,"% of range, DSMC",23.6,1.5e-11
+cavity Kn 0.7,R26g,64,sxx,4.70454,,"% of range, DSMC",23.6,1.5e-11
+cavity Kn 0.7,R26g,64,syy,5.00676,,"% of range, DSMC",23.6,1.5e-11
+cavity Kn 0.7,R26g,64,qx,21.5921,,"% of range, DSMC",23.6,1.5e-11
+cavity Kn 0.7,R26g,64,qy,39.7622,,"% of range, DSMC",23.6,1.5e-11
+cavity Kn 1,R13,64,"ux, center lines",4.95293,,"% of range, DSMC",5.3,1.9e-11
+cavity Kn 1,R13,64,"uy, center lines",8.82014,,"% of range, DSMC",5.3,1.9e-11
+cavity Kn 1,R13,64,"T, center lines",72.4376,,"% of range, DSMC",5.3,1.9e-11
+cavity Kn 1,R13,64,"rho, center lines",21.378,,"% of range, DSMC",5.3,1.9e-11
+cavity Kn 1,R13,64,"sxy, center lines",18.7506,,"% of range, DSMC",5.3,1.9e-11
+cavity Kn 1,R13,64,"sxx, center lines",10.316,,"% of range, DSMC",5.3,1.9e-11
+cavity Kn 1,R13,64,"syy, center lines",15.553,,"% of range, DSMC",5.3,1.9e-11
+cavity Kn 1,R13,64,"qx, center lines",72.807,,"% of range, DSMC",5.3,1.9e-11
+cavity Kn 1,R13,64,"qy, center lines",87.336,,"% of range, DSMC",5.3,1.9e-11
+cavity Kn 1,R13,64,force on the lid,-0.165489,-0.184335,"p L, DSMC",5.3,1.9e-11
+cavity Kn 1,R13,64,heat into the lid,0.0599389,0.0442833,"p sqrt(RT) L, DSMC",5.3,1.9e-11
+cavity Kn 1,R13,64,heat into the other walls,0.00628865,0.0294815,"p sqrt(RT) L, DSMC",5.3,1.9e-11
+cavity Kn 1,R13,64,ux,5.37402,,"% of range, DSMC",5.3,1.9e-11
+cavity Kn 1,R13,64,uy,7.26465,,"% of range, DSMC",5.3,1.9e-11
+cavity Kn 1,R13,64,T,43.1197,,"% of range, DSMC",5.3,1.9e-11
+cavity Kn 1,R13,64,rho,7.28657,,"% of range, DSMC",5.3,1.9e-11
+cavity Kn 1,R13,64,sxy,14.0758,,"% of range, DSMC",5.3,1.9e-11
+cavity Kn 1,R13,64,sxx,14.059,,"% of range, DSMC",5.3,1.9e-11
+cavity Kn 1,R13,64,syy,21.1532,,"% of range, DSMC",5.3,1.9e-11
+cavity Kn 1,R13,64,qx,31.2311,,"% of range, DSMC",5.3,1.9e-11
+cavity Kn 1,R13,64,qy,47.6501,,"% of range, DSMC",5.3,1.9e-11
+cavity Kn 1,R26g,64,"ux, center lines",3.95707,,"% of range, DSMC",25.1,2.0e-11
+cavity Kn 1,R26g,64,"uy, center lines",3.88695,,"% of range, DSMC",25.1,2.0e-11
+cavity Kn 1,R26g,64,"T, center lines",10.317,,"% of range, DSMC",25.1,2.0e-11
+cavity Kn 1,R26g,64,"rho, center lines",3.28528,,"% of range, DSMC",25.1,2.0e-11
+cavity Kn 1,R26g,64,"sxy, center lines",7.33941,,"% of range, DSMC",25.1,2.0e-11
+cavity Kn 1,R26g,64,"sxx, center lines",6.6609,,"% of range, DSMC",25.1,2.0e-11
+cavity Kn 1,R26g,64,"syy, center lines",5.7484,,"% of range, DSMC",25.1,2.0e-11
+cavity Kn 1,R26g,64,"qx, center lines",31.3477,,"% of range, DSMC",25.1,2.0e-11
+cavity Kn 1,R26g,64,"qy, center lines",72.8654,,"% of range, DSMC",25.1,2.0e-11
+cavity Kn 1,R26g,64,force on the lid,-0.212128,-0.184335,"p L, DSMC",25.1,2.0e-11
+cavity Kn 1,R26g,64,heat into the lid,0.0491246,0.0442833,"p sqrt(RT) L, DSMC",25.1,2.0e-11
+cavity Kn 1,R26g,64,heat into the other walls,0.0357674,0.0294815,"p sqrt(RT) L, DSMC",25.1,2.0e-11
+cavity Kn 1,R26g,64,ux,5.39495,,"% of range, DSMC",25.1,2.0e-11
+cavity Kn 1,R26g,64,uy,3.13905,,"% of range, DSMC",25.1,2.0e-11
+cavity Kn 1,R26g,64,T,18.4352,,"% of range, DSMC",25.1,2.0e-11
+cavity Kn 1,R26g,64,rho,2.0432,,"% of range, DSMC",25.1,2.0e-11
+cavity Kn 1,R26g,64,sxy,6.72805,,"% of range, DSMC",25.1,2.0e-11
+cavity Kn 1,R26g,64,sxx,6.42699,,"% of range, DSMC",25.1,2.0e-11
+cavity Kn 1,R26g,64,syy,6.65245,,"% of range, DSMC",25.1,2.0e-11
+cavity Kn 1,R26g,64,qx,25.1723,,"% of range, DSMC",25.1,2.0e-11
+cavity Kn 1,R26g,64,qy,45.8174,,"% of range, DSMC",25.1,2.0e-11
+cavity Kn 2,R13,64,"ux, center lines",5.00056,,"% of range, DSMC",5.1,4.2e-11
+cavity Kn 2,R13,64,"uy, center lines",9.35385,,"% of range, DSMC",5.1,4.2e-11
+cavity Kn 2,R13,64,"T, center lines",111.854,,"% of range, DSMC",5.1,4.2e-11
+cavity Kn 2,R13,64,"rho, center lines",27.792,,"% of range, DSMC",5.1,4.2e-11
+cavity Kn 2,R13,64,"sxy, center lines",18.7994,,"% of range, DSMC",5.1,4.2e-11
+cavity Kn 2,R13,64,"sxx, center lines",14.0221,,"% of range, DSMC",5.1,4.2e-11
+cavity Kn 2,R13,64,"syy, center lines",22.9322,,"% of range, DSMC",5.1,4.2e-11
+cavity Kn 2,R13,64,"qx, center lines",116.396,,"% of range, DSMC",5.1,4.2e-11
+cavity Kn 2,R13,64,"qy, center lines",141.995,,"% of range, DSMC",5.1,4.2e-11
+cavity Kn 2,R13,64,force on the lid,-0.164514,-0.189983,"p L, DSMC",5.1,4.2e-11
+cavity Kn 2,R13,64,heat into the lid,0.0666729,0.0450892,"p sqrt(RT) L, DSMC",5.1,4.2e-11
+cavity Kn 2,R13,64,heat into the other walls,-0.000835683,0.0309652,"p sqrt(RT) L, DSMC",5.1,4.2e-11
+cavity Kn 2,R13,64,ux,5.56459,,"% of range, DSMC",5.1,4.2e-11
+cavity Kn 2,R13,64,uy,7.46981,,"% of range, DSMC",5.1,4.2e-11
+cavity Kn 2,R13,64,T,64.318,,"% of range, DSMC",5.1,4.2e-11
+cavity Kn 2,R13,64,rho,10.4426,,"% of range, DSMC",5.1,4.2e-11
+cavity Kn 2,R13,64,sxy,14.3107,,"% of range, DSMC",5.1,4.2e-11
+cavity Kn 2,R13,64,sxx,18.4746,,"% of range, DSMC",5.1,4.2e-11
+cavity Kn 2,R13,64,syy,31.1073,,"% of range, DSMC",5.1,4.2e-11
+cavity Kn 2,R13,64,qx,40.2358,,"% of range, DSMC",5.1,4.2e-11
+cavity Kn 2,R13,64,qy,71.58,,"% of range, DSMC",5.1,4.2e-11
+cavity Kn 2,R26g,64,"ux, center lines",5.22916,,"% of range, DSMC",24.7,3.7e-11
+cavity Kn 2,R26g,64,"uy, center lines",4.3193,,"% of range, DSMC",24.7,3.7e-11
+cavity Kn 2,R26g,64,"T, center lines",19.6798,,"% of range, DSMC",24.7,3.7e-11
+cavity Kn 2,R26g,64,"rho, center lines",3.86734,,"% of range, DSMC",24.7,3.7e-11
+cavity Kn 2,R26g,64,"sxy, center lines",10.545,,"% of range, DSMC",24.7,3.7e-11
+cavity Kn 2,R26g,64,"sxx, center lines",8.28855,,"% of range, DSMC",24.7,3.7e-11
+cavity Kn 2,R26g,64,"syy, center lines",5.95654,,"% of range, DSMC",24.7,3.7e-11
+cavity Kn 2,R26g,64,"qx, center lines",28.0865,,"% of range, DSMC",24.7,3.7e-11
+cavity Kn 2,R26g,64,"qy, center lines",95.2957,,"% of range, DSMC",24.7,3.7e-11
+cavity Kn 2,R26g,64,force on the lid,-0.227233,-0.189983,"p L, DSMC",24.7,3.7e-11
+cavity Kn 2,R26g,64,heat into the lid,0.054241,0.0450892,"p sqrt(RT) L, DSMC",24.7,3.7e-11
+cavity Kn 2,R26g,64,heat into the other walls,0.036696,0.0309652,"p sqrt(RT) L, DSMC",24.7,3.7e-11
+cavity Kn 2,R26g,64,ux,7.87757,,"% of range, DSMC",24.7,3.7e-11
+cavity Kn 2,R26g,64,uy,4.61339,,"% of range, DSMC",24.7,3.7e-11
+cavity Kn 2,R26g,64,T,22.0324,,"% of range, DSMC",24.7,3.7e-11
+cavity Kn 2,R26g,64,rho,2.85098,,"% of range, DSMC",24.7,3.7e-11
+cavity Kn 2,R26g,64,sxy,9.41786,,"% of range, DSMC",24.7,3.7e-11
+cavity Kn 2,R26g,64,sxx,10.4442,,"% of range, DSMC",24.7,3.7e-11
+cavity Kn 2,R26g,64,syy,10.3397,,"% of range, DSMC",24.7,3.7e-11
+cavity Kn 2,R26g,64,qx,33.5258,,"% of range, DSMC",24.7,3.7e-11
+cavity Kn 2,R26g,64,qy,50.3682,,"% of range, DSMC",24.7,3.7e-11
+cavity Kn 5,R13,64,"ux, center lines",4.51841,,"% of range, DSMC",5.2,1.0e-10
+cavity Kn 5,R13,64,"uy, center lines",10.5247,,"% of range, DSMC",5.2,1.0e-10
+cavity Kn 5,R13,64,"T, center lines",104.365,,"% of range, DSMC",5.2,1.0e-10
+cavity Kn 5,R13,64,"rho, center lines",26.7745,,"% of range, DSMC",5.2,1.0e-10
+cavity Kn 5,R13,64,"sxy, center lines",18.0305,,"% of range, DSMC",5.2,1.0e-10
+cavity Kn 5,R13,64,"sxx, center lines",18.6976,,"% of range, DSMC",5.2,1.0e-10
+cavity Kn 5,R13,64,"syy, center lines",30.8236,,"% of range, DSMC",5.2,1.0e-10
+cavity Kn 5,R13,64,"qx, center lines",96.3333,,"% of range, DSMC",5.2,1.0e-10
+cavity Kn 5,R13,64,"qy, center lines",192.914,,"% of range, DSMC",5.2,1.0e-10
+cavity Kn 5,R13,64,force on the lid,-0.163462,-0.193292,"p L, DSMC",5.2,1.0e-10
+cavity Kn 5,R13,64,heat into the lid,0.0722659,0.0457132,"p sqrt(RT) L, DSMC",5.2,1.0e-10
+cavity Kn 5,R13,64,heat into the other walls,-0.00684959,0.0316616,"p sqrt(RT) L, DSMC",5.2,1.0e-10
+cavity Kn 5,R13,64,ux,5.96256,,"% of range, DSMC",5.2,1.0e-10
+cavity Kn 5,R13,64,uy,7.73819,,"% of range, DSMC",5.2,1.0e-10
+cavity Kn 5,R13,64,T,72.9711,,"% of range, DSMC",5.2,1.0e-10
+cavity Kn 5,R13,64,rho,12.6634,,"% of range, DSMC",5.2,1.0e-10
+cavity Kn 5,R13,64,sxy,13.8614,,"% of range, DSMC",5.2,1.0e-10
+cavity Kn 5,R13,64,sxx,22.0029,,"% of range, DSMC",5.2,1.0e-10
+cavity Kn 5,R13,64,syy,39.8509,,"% of range, DSMC",5.2,1.0e-10
+cavity Kn 5,R13,64,qx,37.0946,,"% of range, DSMC",5.2,1.0e-10
+cavity Kn 5,R13,64,qy,96.7899,,"% of range, DSMC",5.2,1.0e-10
+cavity Kn 5,R26g,64,"ux, center lines",10.1294,,"% of range, DSMC",30.9,1.0e-10
+cavity Kn 5,R26g,64,"uy, center lines",3.11554,,"% of range, DSMC",30.9,1.0e-10
+cavity Kn 5,R26g,64,"T, center lines",26.129,,"% of range, DSMC",30.9,1.0e-10
+cavity Kn 5,R26g,64,"rho, center lines",5.82262,,"% of range, DSMC",30.9,1.0e-10
+cavity Kn 5,R26g,64,"sxy, center lines",14.3925,,"% of range, DSMC",30.9,1.0e-10
+cavity Kn 5,R26g,64,"sxx, center lines",17.46,,"% of range, DSMC",30.9,1.0e-10
+cavity Kn 5,R26g,64,"syy, center lines",11.5356,,"% of range, DSMC",30.9,1.0e-10
+cavity Kn 5,R26g,64,"qx, center lines",94.0605,,"% of range, DSMC",30.9,1.0e-10
+cavity Kn 5,R26g,64,"qy, center lines",60.0547,,"% of range, DSMC",30.9,1.0e-10
+cavity Kn 5,R26g,64,force on the lid,-0.245972,-0.193292,"p L, DSMC",30.9,1.0e-10
+cavity Kn 5,R26g,64,heat into the lid,0.0629508,0.0457132,"p sqrt(RT) L, DSMC",30.9,1.0e-10
+cavity Kn 5,R26g,64,heat into the other walls,0.0354854,0.0316616,"p sqrt(RT) L, DSMC",30.9,1.0e-10
+cavity Kn 5,R26g,64,ux,13.6385,,"% of range, DSMC",30.9,1.0e-10
+cavity Kn 5,R26g,64,uy,9.5674,,"% of range, DSMC",30.9,1.0e-10
+cavity Kn 5,R26g,64,T,20.9856,,"% of range, DSMC",30.9,1.0e-10
+cavity Kn 5,R26g,64,rho,3.61187,,"% of range, DSMC",30.9,1.0e-10
+cavity Kn 5,R26g,64,sxy,12.4882,,"% of range, DSMC",30.9,1.0e-10
+cavity Kn 5,R26g,64,sxx,17.5558,,"% of range, DSMC",30.9,1.0e-10
+cavity Kn 5,R26g,64,syy,15.0105,,"% of range, DSMC",30.9,1.0e-10
+cavity Kn 5,R26g,64,qx,65.7487,,"% of range, DSMC",30.9,1.0e-10
+cavity Kn 5,R26g,64,qy,84.8133,,"% of range, DSMC",30.9,1.0e-10
+cavity Kn 0.1 Mach 1,R13,64,"ux, center lines",1.26648,,"% of range, DSMC",16.6,2.6e-12
+cavity Kn 0.1 Mach 1,R13,64,"uy, center lines",1.24723,,"% of range, DSMC",16.6,2.6e-12
+cavity Kn 0.1 Mach 1,R13,64,"T, center lines",16.1056,,"% of range, DSMC",16.6,2.6e-12
+cavity Kn 0.1 Mach 1,R13,64,"rho, center lines",8.42476,,"% of range, DSMC",16.6,2.6e-12
+cavity Kn 0.1 Mach 1,R13,64,"sxy, center lines",2.12149,,"% of range, DSMC",16.6,2.6e-12
+cavity Kn 0.1 Mach 1,R13,64,"sxx, center lines",2.38813,,"% of range, DSMC",16.6,2.6e-12
+cavity Kn 0.1 Mach 1,R13,64,"syy, center lines",3.29908,,"% of range, DSMC",16.6,2.6e-12
+cavity Kn 0.1 Mach 1,R13,64,"qx, center lines",7.89268,,"% of range, DSMC",16.6,2.6e-12
+cavity Kn 0.1 Mach 1,R13,64,"qy, center lines",8.39724,,"% of range, DSMC",16.6,2.6e-12
+cavity Kn 0.1 Mach 1,R13,64,force on the lid,-0.454242,-0.452903,"p L, DSMC",16.6,2.6e-12
+cavity Kn 0.1 Mach 1,R13,64,heat into the lid,0.427472,0.38155,"p sqrt(RT) L, DSMC",16.6,2.6e-12
+cavity Kn 0.1 Mach 1,R13,64,heat into the other walls,0.158952,0.20313,"p sqrt(RT) L, DSMC",16.6,2.6e-12
+cavity Kn 0.1 Mach 1,R13,64,ux,1.71435,,"% of range, DSMC",16.6,2.6e-12
+cavity Kn 0.1 Mach 1,R13,64,uy,2.33463,,"% of range, DSMC",16.6,2.6e-12
+cavity Kn 0.1 Mach 1,R13,64,T,12.2448,,"% of range, DSMC",16.6,2.6e-12
+cavity Kn 0.1 Mach 1,R13,64,rho,1.43588,,"% of range, DSMC",16.6,2.6e-12
+cavity Kn 0.1 Mach 1,R13,64,sxy,3.91874,,"% of range, DSMC",16.6,2.6e-12
+cavity Kn 0.1 Mach 1,R13,64,sxx,1.36287,,"% of range, DSMC",16.6,2.6e-12
+cavity Kn 0.1 Mach 1,R13,64,syy,1.71762,,"% of range, DSMC",16.6,2.6e-12
+cavity Kn 0.1 Mach 1,R13,64,qx,2.65339,,"% of range, DSMC",16.6,2.6e-12
+cavity Kn 0.1 Mach 1,R13,64,qy,8.23414,,"% of range, DSMC",16.6,2.6e-12
+cavity Kn 0.1 Mach 1,R26g,64,"ux, center lines",0.239154,,"% of range, DSMC",68.0,2.2e-12
+cavity Kn 0.1 Mach 1,R26g,64,"uy, center lines",0.794277,,"% of range, DSMC",68.0,2.2e-12
+cavity Kn 0.1 Mach 1,R26g,64,"T, center lines",1.48065,,"% of range, DSMC",68.0,2.2e-12
+cavity Kn 0.1 Mach 1,R26g,64,"rho, center lines",1.08486,,"% of range, DSMC",68.0,2.2e-12
+cavity Kn 0.1 Mach 1,R26g,64,"sxy, center lines",0.566323,,"% of range, DSMC",68.0,2.2e-12
+cavity Kn 0.1 Mach 1,R26g,64,"sxx, center lines",2.79023,,"% of range, DSMC",68.0,2.2e-12
+cavity Kn 0.1 Mach 1,R26g,64,"syy, center lines",3.27174,,"% of range, DSMC",68.0,2.2e-12
+cavity Kn 0.1 Mach 1,R26g,64,"qx, center lines",2.87369,,"% of range, DSMC",68.0,2.2e-12
+cavity Kn 0.1 Mach 1,R26g,64,"qy, center lines",1.54123,,"% of range, DSMC",68.0,2.2e-12
+cavity Kn 0.1 Mach 1,R26g,64,force on the lid,-0.486017,-0.452903,"p L, DSMC",68.0,2.2e-12
+cavity Kn 0.1 Mach 1,R26g,64,heat into the lid,0.397738,0.38155,"p sqrt(RT) L, DSMC",68.0,2.2e-12
+cavity Kn 0.1 Mach 1,R26g,64,heat into the other walls,0.229707,0.20313,"p sqrt(RT) L, DSMC",68.0,2.2e-12
+cavity Kn 0.1 Mach 1,R26g,64,ux,0.949671,,"% of range, DSMC",68.0,2.2e-12
+cavity Kn 0.1 Mach 1,R26g,64,uy,0.935823,,"% of range, DSMC",68.0,2.2e-12
+cavity Kn 0.1 Mach 1,R26g,64,T,2.51382,,"% of range, DSMC",68.0,2.2e-12
+cavity Kn 0.1 Mach 1,R26g,64,rho,0.800015,,"% of range, DSMC",68.0,2.2e-12
+cavity Kn 0.1 Mach 1,R26g,64,sxy,1.3894,,"% of range, DSMC",68.0,2.2e-12
+cavity Kn 0.1 Mach 1,R26g,64,sxx,1.13726,,"% of range, DSMC",68.0,2.2e-12
+cavity Kn 0.1 Mach 1,R26g,64,syy,1.22116,,"% of range, DSMC",68.0,2.2e-12
+cavity Kn 0.1 Mach 1,R26g,64,qx,2.26234,,"% of range, DSMC",68.0,2.2e-12
+cavity Kn 0.1 Mach 1,R26g,64,qy,4.55176,,"% of range, DSMC",68.0,2.2e-12
+cavity Kn 0.4 Mach 1,R13,64,"ux, center lines",5.85204,,"% of range, DSMC",15.3,9.8e-12
+cavity Kn 0.4 Mach 1,R13,64,"uy, center lines",7.32891,,"% of range, DSMC",15.3,9.8e-12
+cavity Kn 0.4 Mach 1,R13,64,"T, center lines",35.8808,,"% of range, DSMC",15.3,9.8e-12
+cavity Kn 0.4 Mach 1,R13,64,"rho, center lines",22.1785,,"% of range, DSMC",15.3,9.8e-12
+cavity Kn 0.4 Mach 1,R13,64,"sxy, center lines",13.6844,,"% of range, DSMC",15.3,9.8e-12
+cavity Kn 0.4 Mach 1,R13,64,"sxx, center lines",8.2058,,"% of range, DSMC",15.3,9.8e-12
+cavity Kn 0.4 Mach 1,R13,64,"syy, center lines",11.6371,,"% of range, DSMC",15.3,9.8e-12
+cavity Kn 0.4 Mach 1,R13,64,"qx, center lines",22.9797,,"% of range, DSMC",15.3,9.8e-12
+cavity Kn 0.4 Mach 1,R13,64,"qy, center lines",30.9131,,"% of range, DSMC",15.3,9.8e-12
+cavity Kn 0.4 Mach 1,R13,64,force on the lid,-0.570015,-0.601125,"p L, DSMC",15.3,9.8e-12
+cavity Kn 0.4 Mach 1,R13,64,heat into the lid,0.537958,0.471586,"p sqrt(RT) L, DSMC",15.3,9.8e-12
+cavity Kn 0.4 Mach 1,R13,64,heat into the other walls,0.197929,0.304367,"p sqrt(RT) L, DSMC",15.3,9.8e-12
+cavity Kn 0.4 Mach 1,R13,64,ux,6.0781,,"% of range, DSMC",15.3,9.8e-12
+cavity Kn 0.4 Mach 1,R13,64,uy,6.55083,,"% of range, DSMC",15.3,9.8e-12
+cavity Kn 0.4 Mach 1,R13,64,T,25.6291,,"% of range, DSMC",15.3,9.8e-12
+cavity Kn 0.4 Mach 1,R13,64,rho,4.40148,,"% of range, DSMC",15.3,9.8e-12
+cavity Kn 0.4 Mach 1,R13,64,sxy,8.81569,,"% of range, DSMC",15.3,9.8e-12
+cavity Kn 0.4 Mach 1,R13,64,sxx,4.37463,,"% of range, DSMC",15.3,9.8e-12
+cavity Kn 0.4 Mach 1,R13,64,syy,5.98276,,"% of range, DSMC",15.3,9.8e-12
+cavity Kn 0.4 Mach 1,R13,64,qx,7.61817,,"% of range, DSMC",15.3,9.8e-12
+cavity Kn 0.4 Mach 1,R13,64,qy,16.8943,,"% of range, DSMC",15.3,9.8e-12
+cavity Kn 0.4 Mach 1,R26g,64,"ux, center lines",2.95234,,"% of range, DSMC",66.7,9.7e-12
+cavity Kn 0.4 Mach 1,R26g,64,"uy, center lines",4.17249,,"% of range, DSMC",66.7,9.7e-12
+cavity Kn 0.4 Mach 1,R26g,64,"T, center lines",3.52307,,"% of range, DSMC",66.7,9.7e-12
+cavity Kn 0.4 Mach 1,R26g,64,"rho, center lines",7.767,,"% of range, DSMC",66.7,9.7e-12
+cavity Kn 0.4 Mach 1,R26g,64,"sxy, center lines",5.43438,,"% of range, DSMC",66.7,9.7e-12
+cavity Kn 0.4 Mach 1,R26g,64,"sxx, center lines",4.76175,,"% of range, DSMC",66.7,9.7e-12
+cavity Kn 0.4 Mach 1,R26g,64,"syy, center lines",7.31448,,"% of range, DSMC",66.7,9.7e-12
+cavity Kn 0.4 Mach 1,R26g,64,"qx, center lines",22.2462,,"% of range, DSMC",66.7,9.7e-12
+cavity Kn 0.4 Mach 1,R26g,64,"qy, center lines",13.7156,,"% of range, DSMC",66.7,9.7e-12
+cavity Kn 0.4 Mach 1,R26g,64,force on the lid,-0.672197,-0.601125,"p L, DSMC",66.7,9.7e-12
+cavity Kn 0.4 Mach 1,R26g,64,heat into the lid,0.495719,0.471586,"p sqrt(RT) L, DSMC",66.7,9.7e-12
+cavity Kn 0.4 Mach 1,R26g,64,heat into the other walls,0.372084,0.304367,"p sqrt(RT) L, DSMC",66.7,9.7e-12
+cavity Kn 0.4 Mach 1,R26g,64,ux,3.90706,,"% of range, DSMC",66.7,9.7e-12
+cavity Kn 0.4 Mach 1,R26g,64,uy,3.06329,,"% of range, DSMC",66.7,9.7e-12
+cavity Kn 0.4 Mach 1,R26g,64,T,8.59368,,"% of range, DSMC",66.7,9.7e-12
+cavity Kn 0.4 Mach 1,R26g,64,rho,1.67648,,"% of range, DSMC",66.7,9.7e-12
+cavity Kn 0.4 Mach 1,R26g,64,sxy,3.81236,,"% of range, DSMC",66.7,9.7e-12
+cavity Kn 0.4 Mach 1,R26g,64,sxx,1.96278,,"% of range, DSMC",66.7,9.7e-12
+cavity Kn 0.4 Mach 1,R26g,64,syy,2.55887,,"% of range, DSMC",66.7,9.7e-12
+cavity Kn 0.4 Mach 1,R26g,64,qx,7.55239,,"% of range, DSMC",66.7,9.7e-12
+cavity Kn 0.4 Mach 1,R26g,64,qy,13.895,,"% of range, DSMC",66.7,9.7e-12
+cavity Kn 1 Mach 1,R13,64,"ux, center lines",7.36842,,"% of range, DSMC",15.4,3.0e-11
+cavity Kn 1 Mach 1,R13,64,"uy, center lines",10.4909,,"% of range, DSMC",15.4,3.0e-11
+cavity Kn 1 Mach 1,R13,64,"T, center lines",64.4022,,"% of range, DSMC",15.4,3.0e-11
+cavity Kn 1 Mach 1,R13,64,"rho, center lines",38.0898,,"% of range, DSMC",15.4,3.0e-11
+cavity Kn 1 Mach 1,R13,64,"sxy, center lines",18.8412,,"% of range, DSMC",15.4,3.0e-11
+cavity Kn 1 Mach 1,R13,64,"sxx, center lines",11.7997,,"% of range, DSMC",15.4,3.0e-11
+cavity Kn 1 Mach 1,R13,64,"syy, center lines",16.5795,,"% of range, DSMC",15.4,3.0e-11
+cavity Kn 1 Mach 1,R13,64,"qx, center lines",45.3463,,"% of range, DSMC",15.4,3.0e-11
+cavity Kn 1 Mach 1,R13,64,"qy, center lines",58.6096,,"% of range, DSMC",15.4,3.0e-11
+cavity Kn 1 Mach 1,R13,64,force on the lid,-0.551662,-0.649303,"p L, DSMC",15.4,3.0e-11
+cavity Kn 1 Mach 1,R13,64,heat into the lid,0.548261,0.49573,"p sqrt(RT) L, DSMC",15.4,3.0e-11
+cavity Kn 1 Mach 1,R13,64,heat into the other walls,0.163932,0.342344,"p sqrt(RT) L, DSMC",15.4,3.0e-11
+cavity Kn 1 Mach 1,R13,64,ux,7.12122,,"% of range, DSMC",15.4,3.0e-11
+cavity Kn 1 Mach 1,R13,64,uy,8.60459,,"% of range, DSMC",15.4,3.0e-11
+cavity Kn 1 Mach 1,R13,64,T,48.7034,,"% of range, DSMC",15.4,3.0e-11
+cavity Kn 1 Mach 1,R13,64,rho,8.97104,,"% of range, DSMC",15.4,3.0e-11
+cavity Kn 1 Mach 1,R13,64,sxy,10.8148,,"% of range, DSMC",15.4,3.0e-11
+cavity Kn 1 Mach 1,R13,64,sxx,7.43758,,"% of range, DSMC",15.4,3.0e-11
+cavity Kn 1 Mach 1,R13,64,syy,11.1481,,"% of range, DSMC",15.4,3.0e-11
+cavity Kn 1 Mach 1,R13,64,qx,12.3814,,"% of range, DSMC",15.4,3.0e-11
+cavity Kn 1 Mach 1,R13,64,qy,31.292,,"% of range, DSMC",15.4,3.0e-11
+cavity Kn 1 Mach 1,R26g,64,"ux, center lines",7.01152,,"% of range, DSMC",82.7,2.0e-11
+cavity Kn 1 Mach 1,R26g,64,"uy, center lines",8.71583,,"% of range, DSMC",82.7,2.0e-11
+cavity Kn 1 Mach 1,R26g,64,"T, center lines",9.51421,,"% of range, DSMC",82.7,2.0e-11
+cavity Kn 1 Mach 1,R26g,64,"rho, center lines",16.4311,,"% of range, DSMC",82.7,2.0e-11
+cavity Kn 1 Mach 1,R26g,64,"sxy, center lines",14.9161,,"% of range, DSMC",82.7,2.0e-11
+cavity Kn 1 Mach 1,R26g,64,"sxx, center lines",8.01694,,"% of range, DSMC",82.7,2.0e-11
+cavity Kn 1 Mach 1,R26g,64,"syy, center lines",12.2617,,"% of range, DSMC",82.7,2.0e-11
+cavity Kn 1 Mach 1,R26g,64,"qx, center lines",46.3495,,"% of range, DSMC",82.7,2.0e-11
+cavity Kn 1 Mach 1,R26g,64,"qy, center lines",32.797,,"% of range, DSMC",82.7,2.0e-11
+cavity Kn 1 Mach 1,R26g,64,force on the lid,-0.76118,-0.649303,"p L, DSMC",82.7,2.0e-11
+cavity Kn 1 Mach 1,R26g,64,heat into the lid,0.568433,0.49573,"p sqrt(RT) L, DSMC",82.7,2.0e-11
+cavity Kn 1 Mach 1,R26g,64,heat into the other walls,0.414246,0.342344,"p sqrt(RT) L, DSMC",82.7,2.0e-11
+cavity Kn 1 Mach 1,R26g,64,ux,8.01685,,"% of range, DSMC",82.7,2.0e-11
+cavity Kn 1 Mach 1,R26g,64,uy,5.74015,,"% of range, DSMC",82.7,2.0e-11
+cavity Kn 1 Mach 1,R26g,64,T,17.3823,,"% of range, DSMC",82.7,2.0e-11
+cavity Kn 1 Mach 1,R26g,64,rho,3.8992,,"% of range, DSMC",82.7,2.0e-11
+cavity Kn 1 Mach 1,R26g,64,sxy,8.82538,,"% of range, DSMC",82.7,2.0e-11
+cavity Kn 1 Mach 1,R26g,64,sxx,3.85998,,"% of range, DSMC",82.7,2.0e-11
+cavity Kn 1 Mach 1,R26g,64,syy,5.53049,,"% of range, DSMC",82.7,2.0e-11
+cavity Kn 1 Mach 1,R26g,64,qx,12.3648,,"% of range, DSMC",82.7,2.0e-11
+cavity Kn 1 Mach 1,R26g,64,qy,23.0891,,"% of range, DSMC",82.7,2.0e-11
+cylinder Mach 2 Kn 0.25,R13,3072,drag,6.50646,6.715,"p D, DSMC",9.5,8.3e-12
+cylinder Mach 2 Kn 0.25,R13,3072,heat,4.29565,4.4358,"p sqrt(RT) D, DSMC",9.5,8.3e-12
+cylinder Mach 2 Kn 0.25,R26,3072,drag,6.70026,6.715,"p D, DSMC",78.1,3.9e-11
+cylinder Mach 2 Kn 0.25,R26,3072,heat,4.53819,4.4358,"p sqrt(RT) D, DSMC",78.1,3.9e-11
+cylinder Mach 2 Kn 0.4,R13,3072,drag,6.70517,7.151,"p D, DSMC",11.2,1.9e-11
+cylinder Mach 2 Kn 0.4,R13,3072,heat,4.71319,5.2717,"p sqrt(RT) D, DSMC",11.2,1.9e-11
+cylinder Mach 2 Kn 0.4,R26,3072,drag,6.95446,7.151,"p D, DSMC",212.0,8.6e-10
+cylinder Mach 2 Kn 0.4,R26,3072,heat,5.20049,5.2717,"p sqrt(RT) D, DSMC",212.0,8.6e-10
+cylinder Mach 2 Kn 0.5,R13,3072,drag,6.74932,7.376,"p D, DSMC",11.1,2.9e-11
+cylinder Mach 2 Kn 0.5,R13,3072,heat,4.76159,5.6898,"p sqrt(RT) D, DSMC",11.1,2.9e-11
+cylinder Mach 2 Kn 1,R13,3072,drag,6.54398,8.1317,"p D, DSMC",30.5,5.7e-11
+cylinder Mach 2 Kn 1,R13,3072,heat,4.23811,6.9821,"p sqrt(RT) D, DSMC",30.5,5.7e-11
+cylinder Mach 5 Kn 0.25,R13,3072,drag,35.7024,37.7729,"p D, DSMC",22.3,1.6e-10
+cylinder Mach 5 Kn 0.25,R13,3072,heat,73.2693,79.2786,"p sqrt(RT) D, DSMC",22.3,1.6e-10
+heated cavity,R13,64,rho,3.14769,,"% of range, DSMC",5.0,1.6e-11
+heated cavity,R13,64,T,2.255,,"% of range, DSMC",5.0,1.6e-11
+heated cavity,R13,64,qx,1.33579,,"% of range, DSMC",5.0,1.6e-11
+heated cavity,R13,64,qy,4.90217,,"% of range, DSMC",5.0,1.6e-11
+heated cavity,R13,64,sxx,16.8885,,"% of range, DSMC",5.0,1.6e-11
+heated cavity,R13,64,sxy,3.85566,,"% of range, DSMC",5.0,1.6e-11
+heated cavity,R13,64,syy,17.8035,,"% of range, DSMC",5.0,1.6e-11
+heated cavity,R13,64,ux,32.6448,,"% of range, DSMC",5.0,1.6e-11
+heated cavity,R13,64,uy,36.387,,"% of range, DSMC",5.0,1.6e-11
+heated cavity,R13,64,heat from the hot wall,0.159112,0.151721,"p sqrt(RT) L, DSMC",5.0,1.6e-11
+heated cavity,R26,64,rho,0.81066,,"% of range, DSMC",16.1,2.1e-12
+heated cavity,R26,64,T,0.868206,,"% of range, DSMC",16.1,2.1e-12
+heated cavity,R26,64,qx,0.850421,,"% of range, DSMC",16.1,2.1e-12
+heated cavity,R26,64,qy,1.73048,,"% of range, DSMC",16.1,2.1e-12
+heated cavity,R26,64,sxx,8.61799,,"% of range, DSMC",16.1,2.1e-12
+heated cavity,R26,64,sxy,5.10678,,"% of range, DSMC",16.1,2.1e-12
+heated cavity,R26,64,syy,9.02481,,"% of range, DSMC",16.1,2.1e-12
+heated cavity,R26,64,ux,15.3673,,"% of range, DSMC",16.1,2.1e-12
+heated cavity,R26,64,uy,15.0732,,"% of range, DSMC",16.1,2.1e-12
+heated cavity,R26,64,heat from the hot wall,0.157377,0.151721,"p sqrt(RT) L, DSMC",16.1,2.1e-12
+cube,R13,32,rho,0.858697,,"% of range, DSMC",18.6,8.4e-13
+cube,R13,32,ux,1.54707,,"% of range, DSMC",18.6,8.4e-13
+cube,R13,32,uy,1.91984,,"% of range, DSMC",18.6,8.4e-13
+cube,R13,32,T,6.02629,,"% of range, DSMC",18.6,8.4e-13
+cube,R13,32,sxx,2.2838,,"% of range, DSMC",18.6,8.4e-13
+cube,R13,32,sxy,5.12405,,"% of range, DSMC",18.6,8.4e-13
+cube,R13,32,syy,2.63429,,"% of range, DSMC",18.6,8.4e-13
+cube,R13,32,qx,6.93972,,"% of range, DSMC",18.6,8.4e-13
+cube,R13,32,qy,8.43743,,"% of range, DSMC",18.6,8.4e-13
+cube,R26,32,rho,0.537125,,"% of range, DSMC",70.5,7.5e-13
+cube,R26,32,ux,1.02229,,"% of range, DSMC",70.5,7.5e-13
+cube,R26,32,uy,0.908689,,"% of range, DSMC",70.5,7.5e-13
+cube,R26,32,T,4.13015,,"% of range, DSMC",70.5,7.5e-13
+cube,R26,32,sxx,1.19074,,"% of range, DSMC",70.5,7.5e-13
+cube,R26,32,sxy,1.42948,,"% of range, DSMC",70.5,7.5e-13
+cube,R26,32,syy,1.30326,,"% of range, DSMC",70.5,7.5e-13
+cube,R26,32,qx,5.76796,,"% of range, DSMC",70.5,7.5e-13
+cube,R26,32,qy,10.6961,,"% of range, DSMC",70.5,7.5e-13
+square duct,R13,32,uz,3.35999,,"% of range, DSMC",3.0,7.4e-13
+square duct,R13,32,rho,13.6004,,"% of range, DSMC",3.0,7.4e-13
+square duct,R13,32,T,18.6352,,"% of range, DSMC",3.0,7.4e-13
+square duct,R13,32,qx,2.37232,,"% of range, DSMC",3.0,7.4e-13
+square duct,R13,32,qz,11.6992,,"% of range, DSMC",3.0,7.4e-13
+square duct,R13,32,sxz,0.946953,,"% of range, DSMC",3.0,7.4e-13
+square duct,R13,32,szz,7.00901,,"% of range, DSMC",3.0,7.4e-13
+square duct,R13,32,mass flow,0.248606,0.258447,"rho sqrt(RT) L^2, DSMC",3.0,7.4e-13
+square duct,R26,32,uz,1.01783,,"% of range, DSMC",11.7,7.3e-13
+square duct,R26,32,rho,4.55262,,"% of range, DSMC",11.7,7.3e-13
+square duct,R26,32,T,6.30622,,"% of range, DSMC",11.7,7.3e-13
+square duct,R26,32,qx,2.15505,,"% of range, DSMC",11.7,7.3e-13
+square duct,R26,32,qz,11.2612,,"% of range, DSMC",11.7,7.3e-13
+square duct,R26,32,sxz,0.778595,,"% of range, DSMC",11.7,7.3e-13
+square duct,R26,32,szz,6.9479,,"% of range, DSMC",11.7,7.3e-13
+square duct,R26,32,mass flow,0.255666,0.258447,"rho sqrt(RT) L^2, DSMC",11.7,7.3e-13
+backward step,R13,64,p,0.537797,,"% of range, DSMC",11.2,8.8e-13
+backward step,R13,64,ux,1.82811,,"% of range, DSMC",11.2,8.8e-13
+backward step,R13,64,uy,2.1303,,"% of range, DSMC",11.2,8.8e-13
+backward step,R13,64,T,9.52295,,"% of range, DSMC",11.2,8.8e-13
+backward step,R13,64,sxy,1.20348,,"% of range, DSMC",11.2,8.8e-13
+backward step,R13,64,qx,6.81808,,"% of range, DSMC",11.2,8.8e-13
+backward step,R13,64,qy,3.73134,,"% of range, DSMC",11.2,8.8e-13
+backward step,R13,64,mass flow,0.0794142,0.0813759,"rho sqrt(RT) L, DSMC",11.2,8.8e-13
+backward step,R26,64,p,0.326558,,"% of range, DSMC",31.1,8.4e-13
+backward step,R26,64,ux,0.955876,,"% of range, DSMC",31.1,8.4e-13
+backward step,R26,64,uy,1.40931,,"% of range, DSMC",31.1,8.4e-13
+backward step,R26,64,T,9.1413,,"% of range, DSMC",31.1,8.4e-13
+backward step,R26,64,sxy,0.996335,,"% of range, DSMC",31.1,8.4e-13
+backward step,R26,64,qx,6.50776,,"% of range, DSMC",31.1,8.4e-13
+backward step,R26,64,qy,3.74027,,"% of range, DSMC",31.1,8.4e-13
+backward step,R26,64,mass flow,0.0803269,0.0813759,"rho sqrt(RT) L, DSMC",31.1,8.4e-13
+grain,R13,24,drag,0.313082,0.314596,"p L^2, DSMC",15.3,5.9e-13
+grain,R13,24,force y,-0.000251716,-0.000471672,"p L^2, DSMC",15.3,5.9e-13
+grain,R13,24,force z,-0.00413037,-0.00573127,"p L^2, DSMC",15.3,5.9e-13
+grain,R13,24,heat,0.489654,0.464709,"p sqrt(RT) L^2, DSMC",15.3,5.9e-13
+grain,R13,24,rho,2.15605,,"% of range, DSMC",15.3,5.9e-13
+grain,R13,24,ux,1.49914,,"% of range, DSMC",15.3,5.9e-13
+grain,R13,24,uy,3.19267,,"% of range, DSMC",15.3,5.9e-13
+grain,R13,24,uz,2.93023,,"% of range, DSMC",15.3,5.9e-13
+grain,R13,24,T,2.21762,,"% of range, DSMC",15.3,5.9e-13
+grain,R13,24,qx,3.52583,,"% of range, DSMC",15.3,5.9e-13
+grain,R13,24,qy,3.16784,,"% of range, DSMC",15.3,5.9e-13
+grain,R13,24,qz,3.05698,,"% of range, DSMC",15.3,5.9e-13
+grain,R13,24,sxy,3.64958,,"% of range, DSMC",15.3,5.9e-13
+grain,R13,24,sxz,3.91719,,"% of range, DSMC",15.3,5.9e-13
+grain,R26,24,drag,0.317874,0.314596,"p L^2, DSMC",65.6,1.3e-12
+grain,R26,24,force y,-0.000372465,-0.000471672,"p L^2, DSMC",65.6,1.3e-12
+grain,R26,24,force z,-0.00451011,-0.00573127,"p L^2, DSMC",65.6,1.3e-12
+grain,R26,24,heat,0.472076,0.464709,"p sqrt(RT) L^2, DSMC",65.6,1.3e-12
+grain,R26,24,rho,1.89442,,"% of range, DSMC",65.6,1.3e-12
+grain,R26,24,ux,1.1196,,"% of range, DSMC",65.6,1.3e-12
+grain,R26,24,uy,3.1624,,"% of range, DSMC",65.6,1.3e-12
+grain,R26,24,uz,2.88412,,"% of range, DSMC",65.6,1.3e-12
+grain,R26,24,T,1.94873,,"% of range, DSMC",65.6,1.3e-12
+grain,R26,24,qx,3.43459,,"% of range, DSMC",65.6,1.3e-12
+grain,R26,24,qy,3.06506,,"% of range, DSMC",65.6,1.3e-12
+grain,R26,24,qz,2.93627,,"% of range, DSMC",65.6,1.3e-12
+grain,R26,24,sxy,3.70839,,"% of range, DSMC",65.6,1.3e-12
+grain,R26,24,sxz,3.98557,,"% of range, DSMC",65.6,1.3e-12
+"cavity of Yang et al., Kn 0.01",R13,64,ux against DVM,0.112683,,% of range,1.3,1.7e-12
+"cavity of Yang et al., Kn 0.01",R13,64,"ux against DVM, 0.1 < s < 0.9",0.0998724,,% of range,1.3,1.7e-12
+"cavity of Yang et al., Kn 0.01",R13,64,uy against DVM,0.846443,,% of range,1.3,1.7e-12
+"cavity of Yang et al., Kn 0.01",R13,64,"uy against DVM, 0.1 < s < 0.9",0.94757,,% of range,1.3,1.7e-12
+"cavity of Yang et al., Kn 0.01",R13,64,qx against DVM,2.8885,,% of range,1.3,1.7e-12
+"cavity of Yang et al., Kn 0.01",R13,64,"qx against DVM, 0.1 < s < 0.9",1.50394,,% of range,1.3,1.7e-12
+"cavity of Yang et al., Kn 0.01",R13,64,qx against published R13,2.39008,,% of range,1.3,1.7e-12
+"cavity of Yang et al., Kn 0.01",R13,64,"qx against published R13, 0.1 < s < 0.9",1.56015,,% of range,1.3,1.7e-12
+"cavity of Yang et al., Kn 0.01",R13,64,qy against DVM,2.4624,,% of range,1.3,1.7e-12
+"cavity of Yang et al., Kn 0.01",R13,64,"qy against DVM, 0.1 < s < 0.9",1.61423,,% of range,1.3,1.7e-12
+"cavity of Yang et al., Kn 0.01",R13,64,qy against published R13,6.62909,,% of range,1.3,1.7e-12
+"cavity of Yang et al., Kn 0.01",R13,64,"qy against published R13, 0.1 < s < 0.9",7.10245,,% of range,1.3,1.7e-12
+"cavity of Yang et al., Kn 0.01",R26,64,ux against DVM,0.216443,,% of range,4.6,1.9e-12
+"cavity of Yang et al., Kn 0.01",R26,64,"ux against DVM, 0.1 < s < 0.9",0.165167,,% of range,4.6,1.9e-12
+"cavity of Yang et al., Kn 0.01",R26,64,ux against published R26,0.102901,,% of range,4.6,1.9e-12
+"cavity of Yang et al., Kn 0.01",R26,64,"ux against published R26, 0.1 < s < 0.9",0.0813373,,% of range,4.6,1.9e-12
+"cavity of Yang et al., Kn 0.01",R26,64,uy against DVM,0.922204,,% of range,4.6,1.9e-12
+"cavity of Yang et al., Kn 0.01",R26,64,"uy against DVM, 0.1 < s < 0.9",1.05249,,% of range,4.6,1.9e-12
+"cavity of Yang et al., Kn 0.01",R26,64,uy against published R26,0.719587,,% of range,4.6,1.9e-12
+"cavity of Yang et al., Kn 0.01",R26,64,"uy against published R26, 0.1 < s < 0.9",0.777621,,% of range,4.6,1.9e-12
+"cavity of Yang et al., Kn 0.01",R26,64,qx against DVM,5.2084,,% of range,4.6,1.9e-12
+"cavity of Yang et al., Kn 0.01",R26,64,"qx against DVM, 0.1 < s < 0.9",1.22971,,% of range,4.6,1.9e-12
+"cavity of Yang et al., Kn 0.01",R26,64,qx against published R26,11.2234,,% of range,4.6,1.9e-12
+"cavity of Yang et al., Kn 0.01",R26,64,"qx against published R26, 0.1 < s < 0.9",1.88326,,% of range,4.6,1.9e-12
+"cavity of Yang et al., Kn 0.01",R26,64,qy against DVM,4.62844,,% of range,4.6,1.9e-12
+"cavity of Yang et al., Kn 0.01",R26,64,"qy against DVM, 0.1 < s < 0.9",1.32604,,% of range,4.6,1.9e-12
+"cavity of Yang et al., Kn 0.01",R26,64,qy against published R26,9.75956,,% of range,4.6,1.9e-12
+"cavity of Yang et al., Kn 0.01",R26,64,"qy against published R26, 0.1 < s < 0.9",2.52446,,% of range,4.6,1.9e-12
+"cavity of Yang et al., Kn 0.1",R13,64,ux against DVM,1.37784,,% of range,3.7,6.0e-12
+"cavity of Yang et al., Kn 0.1",R13,64,"ux against DVM, 0.1 < s < 0.9",0.520922,,% of range,3.7,6.0e-12
+"cavity of Yang et al., Kn 0.1",R13,64,uy against DVM,2.10086,,% of range,3.7,6.0e-12
+"cavity of Yang et al., Kn 0.1",R13,64,"uy against DVM, 0.1 < s < 0.9",0.976878,,% of range,3.7,6.0e-12
+"cavity of Yang et al., Kn 0.1",R13,64,qx against DVM,15.8101,,% of range,3.7,6.0e-12
+"cavity of Yang et al., Kn 0.1",R13,64,"qx against DVM, 0.1 < s < 0.9",13.1203,,% of range,3.7,6.0e-12
+"cavity of Yang et al., Kn 0.1",R13,64,qx against published R13,19.2872,,% of range,3.7,6.0e-12
+"cavity of Yang et al., Kn 0.1",R13,64,"qx against published R13, 0.1 < s < 0.9",13.671,,% of range,3.7,6.0e-12
+"cavity of Yang et al., Kn 0.1",R13,64,qx against DSMC,11.793,,% of range,3.7,6.0e-12
+"cavity of Yang et al., Kn 0.1",R13,64,"qx against DSMC, 0.1 < s < 0.9",4.4447,,% of range,3.7,6.0e-12
+"cavity of Yang et al., Kn 0.1",R13,64,qy against DVM,21.3331,,% of range,3.7,6.0e-12
+"cavity of Yang et al., Kn 0.1",R13,64,"qy against DVM, 0.1 < s < 0.9",16.8737,,% of range,3.7,6.0e-12
+"cavity of Yang et al., Kn 0.1",R13,64,qy against published R13,26.8727,,% of range,3.7,6.0e-12
+"cavity of Yang et al., Kn 0.1",R13,64,"qy against published R13, 0.1 < s < 0.9",18.3253,,% of range,3.7,6.0e-12
+"cavity of Yang et al., Kn 0.1",R13,64,qy against DSMC,14.7299,,% of range,3.7,6.0e-12
+"cavity of Yang et al., Kn 0.1",R13,64,"qy against DSMC, 0.1 < s < 0.9",5.33961,,% of range,3.7,6.0e-12
+"cavity of Yang et al., Kn 0.1",R26,64,ux against DVM,0.573206,,% of range,15.4,6.4e-12
+"cavity of Yang et al., Kn 0.1",R26,64,"ux against DVM, 0.1 < s < 0.9",0.283312,,% of range,15.4,6.4e-12
+"cavity of Yang et al., Kn 0.1",R26,64,ux against published R26,1.27433,,% of range,15.4,6.4e-12
+"cavity of Yang et al., Kn 0.1",R26,64,"ux against published R26, 0.1 < s < 0.9",0.648359,,% of range,15.4,6.4e-12
+"cavity of Yang et al., Kn 0.1",R26,64,uy against DVM,0.710972,,% of range,15.4,6.4e-12
+"cavity of Yang et al., Kn 0.1",R26,64,"uy against DVM, 0.1 < s < 0.9",0.318097,,% of range,15.4,6.4e-12
+"cavity of Yang et al., Kn 0.1",R26,64,uy against published R26,2.03273,,% of range,15.4,6.4e-12
+"cavity of Yang et al., Kn 0.1",R26,64,"uy against published R26, 0.1 < s < 0.9",1.59908,,% of range,15.4,6.4e-12
+"cavity of Yang et al., Kn 0.1",R26,64,qx against DVM,10.4829,,% of range,15.4,6.4e-12
+"cavity of Yang et al., Kn 0.1",R26,64,"qx against DVM, 0.1 < s < 0.9",4.92935,,% of range,15.4,6.4e-12
+"cavity of Yang et al., Kn 0.1",R26,64,qx against published R26,18.6275,,% of range,15.4,6.4e-12
+"cavity of Yang et al., Kn 0.1",R26,64,"qx against published R26, 0.1 < s < 0.9",2.29737,,% of range,15.4,6.4e-12
+"cavity of Yang et al., Kn 0.1",R26,64,qx against DSMC,12.8033,,% of range,15.4,6.4e-12
+"cavity of Yang et al., Kn 0.1",R26,64,"qx against DSMC, 0.1 < s < 0.9",4.81876,,% of range,15.4,6.4e-12
+"cavity of Yang et al., Kn 0.1",R26,64,qy against DVM,17.201,,% of range,15.4,6.4e-12
+"cavity of Yang et al., Kn 0.1",R26,64,"qy against DVM, 0.1 < s < 0.9",6.75038,,% of range,15.4,6.4e-12
+"cavity of Yang et al., Kn 0.1",R26,64,qy against published R26,23.7712,,% of range,15.4,6.4e-12
+"cavity of Yang et al., Kn 0.1",R26,64,"qy against published R26, 0.1 < s < 0.9",3.38592,,% of range,15.4,6.4e-12
+"cavity of Yang et al., Kn 0.1",R26,64,qy against DSMC,11.7889,,% of range,15.4,6.4e-12
+"cavity of Yang et al., Kn 0.1",R26,64,"qy against DSMC, 0.1 < s < 0.9",5.27063,,% of range,15.4,6.4e-12
 channel Kn 0.1,R13,128,u against the published R13,0.154569,,% of the middle velocity,0.0,4.0e-12
 channel Kn 0.1,R13,128,u wall,0.92246,0.9194,"1e-2 sqrt(2RT), exact linear",0.0,4.0e-12
 channel Kn 0.1,R13,128,u middle,3.25053,3.2544,"1e-2 sqrt(2RT), exact linear",0.0,4.0e-12
@@ -309,14 +710,14 @@ channel Kn 0.1,R26,128,u against the published R26,0.0765177,,% of the middle ve
 channel Kn 0.1,R26,128,u wall,0.843942,0.8436,"1e-2 sqrt(2RT), exact linear",0.2,3.4e-12
 channel Kn 0.1,R26,128,u middle,3.33904,3.3397,"1e-2 sqrt(2RT), exact linear",0.2,3.4e-12
 channel Kn 0.1,R26,128,u against DVM,1.1839,,% of the middle velocity,0.2,3.4e-12
-channel Kn 0.5,R26,128,u against the published R26,0.0361953,,% of the middle velocity,0.6,2.3e-11
-channel Kn 0.5,R26,128,u wall,1.0293,1.0286,"1e-2 sqrt(2RT), exact linear",0.6,2.3e-11
-channel Kn 0.5,R26,128,u middle,1.71685,1.7174,"1e-2 sqrt(2RT), exact linear",0.6,2.3e-11
-channel Kn 0.5,R26,128,u against DVM,5.22542,,% of the middle velocity,0.6,2.3e-11
-channel Kn 1,R26,128,u against the published R26,3.52625,,% of the middle velocity,0.9,3.7e-11
-channel Kn 1,R26,128,u wall,1.19351,1.1927,"1e-2 sqrt(2RT), exact linear",0.9,3.7e-11
-channel Kn 1,R26,128,u middle,1.58253,1.5831,"1e-2 sqrt(2RT), exact linear",0.9,3.7e-11
-channel Kn 1,R26,128,u against DVM,6.72232,,% of the middle velocity,0.9,3.7e-11
+channel Kn 0.5,R26,128,u against the published R26,0.0361953,,% of the middle velocity,0.7,2.3e-11
+channel Kn 0.5,R26,128,u wall,1.0293,1.0286,"1e-2 sqrt(2RT), exact linear",0.7,2.3e-11
+channel Kn 0.5,R26,128,u middle,1.71685,1.7174,"1e-2 sqrt(2RT), exact linear",0.7,2.3e-11
+channel Kn 0.5,R26,128,u against DVM,5.22542,,% of the middle velocity,0.7,2.3e-11
+channel Kn 1,R26,128,u against the published R26,3.52625,,% of the middle velocity,1.0,3.7e-11
+channel Kn 1,R26,128,u wall,1.19351,1.1927,"1e-2 sqrt(2RT), exact linear",1.0,3.7e-11
+channel Kn 1,R26,128,u middle,1.58253,1.5831,"1e-2 sqrt(2RT), exact linear",1.0,3.7e-11
+channel Kn 1,R26,128,u against DVM,6.72232,,% of the middle velocity,1.0,3.7e-11
 couette Kn 0.1,R13,128,|q_x/sigma_xy| wall,0.270393,,"sqrt(RT), exact linear",0.0,3.1e-12
 couette Kn 0.1,R13,128,u gas/u wall,0.841511,,exact linear,0.0,3.1e-12
 couette Kn 0.1,R13,128,|q_x/q_y| next to the wall,1.56218,1.2594,DSMC,0.0,3.1e-12
@@ -347,21 +748,21 @@ couette Kn 0.75,R26,128,|q_x/q_y| next to the wall,0.657029,1.65744,DSMC,0.5,2.4
 couette Kn 1,R26,128,|q_x/sigma_xy| wall,0.0339993,0.03389,"sqrt(RT), exact linear",0.6,3.2e-11
 couette Kn 1,R26,128,u gas/u wall,0.415129,0.4151,exact linear,0.6,3.2e-11
 couette Kn 1,R26,128,|q_x/q_y| next to the wall,0.587934,1.69079,DSMC,0.6,3.2e-11
-"heated cavity, linear",R13,64,T,0.227102,,"% of rms, fenicsR13",3.5,5.0e-12
-"heated cavity, linear",R13,64,p,0.593179,,"% of rms, fenicsR13",3.5,5.0e-12
-"heated cavity, linear",R13,64,ux,2.36895,,"% of rms, fenicsR13",3.5,5.0e-12
-"heated cavity, linear",R13,64,uy,2.21205,,"% of rms, fenicsR13",3.5,5.0e-12
-"heated cavity, linear",R13,64,qx,0.23065,,"% of rms, fenicsR13",3.5,5.0e-12
-"heated cavity, linear",R13,64,qy,0.107062,,"% of rms, fenicsR13",3.5,5.0e-12
-"heated cavity, linear",R13,64,sxx,0.565063,,"% of rms, fenicsR13",3.5,5.0e-12
-"heated cavity, linear",R13,64,sxy,0.412722,,"% of rms, fenicsR13",3.5,5.0e-12
-"heated cavity, linear",R13,64,syy,0.606871,,"% of rms, fenicsR13",3.5,5.0e-12
-"heated cavity, linear",R13,64,heat from the hot wall,0.480487,0.480012,fenicsR13,3.5,5.0e-12
-"backward step, linear",R13,64,p,2.28039,,"% of rms, fenicsR13",7.6,2.1e-12
-"backward step, linear",R13,64,ux,1.17034,,"% of rms, fenicsR13",7.6,2.1e-12
-"backward step, linear",R13,64,uy,5.67477,,"% of rms, fenicsR13",7.6,2.1e-12
-"backward step, linear",R13,64,qx,2.06063,,"% of rms, fenicsR13",7.6,2.1e-12
-"backward step, linear",R13,64,qy,6.35731,,"% of rms, fenicsR13",7.6,2.1e-12
-"backward step, linear",R13,64,sxx,6.07597,,"% of rms, fenicsR13",7.6,2.1e-12
-"backward step, linear",R13,64,sxy,2.75772,,"% of rms, fenicsR13",7.6,2.1e-12
-"backward step, linear",R13,64,syy,6.01486,,"% of rms, fenicsR13",7.6,2.1e-12
+"heated cavity, linear",R13,64,T,0.227102,,"% of rms, fenicsR13",3.4,5.0e-12
+"heated cavity, linear",R13,64,p,0.593179,,"% of rms, fenicsR13",3.4,5.0e-12
+"heated cavity, linear",R13,64,ux,2.36895,,"% of rms, fenicsR13",3.4,5.0e-12
+"heated cavity, linear",R13,64,uy,2.21205,,"% of rms, fenicsR13",3.4,5.0e-12
+"heated cavity, linear",R13,64,qx,0.23065,,"% of rms, fenicsR13",3.4,5.0e-12
+"heated cavity, linear",R13,64,qy,0.107062,,"% of rms, fenicsR13",3.4,5.0e-12
+"heated cavity, linear",R13,64,sxx,0.565063,,"% of rms, fenicsR13",3.4,5.0e-12
+"heated cavity, linear",R13,64,sxy,0.412722,,"% of rms, fenicsR13",3.4,5.0e-12
+"heated cavity, linear",R13,64,syy,0.606871,,"% of rms, fenicsR13",3.4,5.0e-12
+"heated cavity, linear",R13,64,heat from the hot wall,0.480487,0.480012,fenicsR13,3.4,5.0e-12
+"backward step, linear",R13,64,p,2.28039,,"% of rms, fenicsR13",7.1,2.7e-12
+"backward step, linear",R13,64,ux,1.17034,,"% of rms, fenicsR13",7.1,2.7e-12
+"backward step, linear",R13,64,uy,5.67477,,"% of rms, fenicsR13",7.1,2.7e-12
+"backward step, linear",R13,64,qx,2.06063,,"% of rms, fenicsR13",7.1,2.7e-12
+"backward step, linear",R13,64,qy,6.35731,,"% of rms, fenicsR13",7.1,2.7e-12
+"backward step, linear",R13,64,sxx,6.07597,,"% of rms, fenicsR13",7.1,2.7e-12
+"backward step, linear",R13,64,sxy,2.75772,,"% of rms, fenicsR13",7.1,2.7e-12
+"backward step, linear",R13,64,syy,6.01486,,"% of rms, fenicsR13",7.1,2.7e-12
