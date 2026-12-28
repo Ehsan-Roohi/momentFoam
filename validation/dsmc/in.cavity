@@ -1,0 +1,50 @@
+# Lid-driven square cavity: argon as Maxwell molecules (ar.vss), walls at 300 K, L = 1e-6 m, Kn = lambda/L with lambda = mu sqrt(pi R T/2)/p.
+# Lid at 100 m/s, which is Mach 0.31:
+#     mpirun -np 2 spa_mpi -in in.cavity -var Kn 0.1
+#     python3 blocks.py cavity_Kn0.1          (makes ../reference/cavity_Kn0.1.npz from the blocks)
+# Lid at another Mach number M, speed M x 322.5936 m/s, with a shorter time step and shorter blocks:
+#     mpirun -np 2 spa_mpi -in in.cavity -var Kn 0.1 -var U 645.1872 -var name cavity_Kn0.1_Ma2 -var dt 0.8e-11 -var length 4000 -var blocks 3
+#     python3 blocks.py cavity_Kn0.1_Ma2
+variable Kn index 0.1
+variable U index 100.0
+variable name index cavity_Kn${Kn}
+variable dt index 1.768618312938e-11
+variable length index 10000
+variable N index 80
+variable ppc index 100
+variable blocks index 10
+variable n equal 1.726920512219e+24/v_Kn
+variable F equal v_n*1e-12/(v_N*v_N*v_ppc)
+variable steps equal v_length*v_blocks
+variable samples equal v_length/5
+seed 90517
+units si
+dimension 2
+global gridcut 0.0 comm/sort yes
+boundary s s p
+create_box 0 1e-06 0 1e-06 -5e-07 5e-07
+create_grid $N $N 1
+balance_grid rcb cell
+species ar.species Ar
+mixture gas Ar nrho $n temp 300.0 vstream 0 0 0
+global nrho $n fnum $F
+surf_collide fixed diffuse 300.0 1.0
+surf_collide lid diffuse 300.0 1.0 translate $U 0 0
+bound_modify xlo xhi ylo collide fixed
+bound_modify yhi collide lid
+collide vss gas ar.vss
+create_particles gas n 0
+timestep ${dt}
+stats 2000
+stats_style step cpu np ncoll
+run 5656
+reset_timestep 0
+compute f grid all gas nrho u v w
+compute t thermal/grid all gas temp
+compute h eflux/grid all gas heatx heaty heatz
+compute p pflux/grid all gas momxx momyy momzz momxy momyz momxz
+compute b boundary all press shx shy shz etot
+fix b ave/time 1 ${length} ${length} c_b[*] mode vector file ${name}.walls
+fix g ave/grid all 5 ${samples} ${length} c_f[*] c_t[*] c_h[*] c_p[*]
+dump g grid all ${length} ${name}.grid.* id xc yc f_g[*]
+run ${steps}

@@ -8,6 +8,9 @@ moment equations and the particles describe the same gas. Code: SPARTA, version 
 |---|---|---|
 | `channel_dvm_Kn*.csv` | channel, force 0.02 RT/L | discrete-velocity solution, Yang, Tang and Yang, Appl. Sci. 9 (2019) 2733, figure 1 |
 | `couette_dsmc_Kn*_q*.csv` | Couette flow, plates at -+0.21 sqrt(RT), heat fluxes | DSMC, Gu and Emerson, J. Fluid Mech. 636 (2009) 177, figure 3 |
+| `cavity_lines.csv` | square cavity with a moving lid, Kn 0.05 and 0.2, both center lines | DSMC of E. Roohi, repository R13-R26-Cavity, commit a78d3b6: `centerline_data.csv` and `latest_centerlines.csv` of the folder `r13-r26-refinement-20261104/figures`, in the units of this folder |
+| `cavity_Kn0.1.npz`, `cavity_Kn0.4.npz` | the same cavity in all 40 x 40 cells, with the force on the lid and the heat into it and into the other walls; `...Error`: standard error from the scatter of the blocks | DSMC made for this validation: 640 000 particles, 80 x 80 cells, ten and nine blocks of 10 000 steps after 5 656 (`../dsmc/in.cavity`, `../dsmc/blocks.py`) |
+| `yang2019_channel.csv`, `yang2019_cavity.csv` | channel at Kn 0.1, 0.5 and 1; cavity at Kn 0.01 and 0.1, argon at 273 K, lid 10 m/s | Yang, Tang and Yang 2019, figures 1, 5 and 7: R13, R26 and DVM (BGK model), points of the vector artwork as read by E. Roohi for the appendix of his article on the cavity (R13-R26-Cavity, `r26-validation-20261128`); curve `DSMC`: his SPARTA run of the same cavity |
 | `duct.npz` | square duct, Kn 0.1, body force 0.3 RT/L, 40 x 40 cells; mean over the eight symmetries of the square | DSMC made for this validation: 320 000 particles, 14 000 steps after 5 656 |
 | `heated.npz` | square cavity, Kn 0.1, bottom at 400 K, other walls at 300 K, 40 x 40 cells; mean with the mirror image | DSMC made for this validation: 320 000 particles, 24 000 steps after 5 656 |
 | `step.npz` | backward step of the tutorial, Kn 0.05 at the inlet, pressure 1 to 0.5, 250 x 50 cells | DSMC made for this validation: 620 000 particles, 9 000 steps after 9 428 |
@@ -17,9 +20,6 @@ moment equations and the particles describe the same gas. Code: SPARTA, version 
 
 In `step.npz` the entries `p_in`, `T_in`, `p_out` are the pressure and temperature that the gas has in the first and last column of cells. A pressure port of SPARTA
 (`fix emit/face ... subsonic`) does not hold its nominal values exactly, and the moment equations get the values that were there.
-
-Not in the repository: `cavity_lines.csv`, the lid-driven cavity at Kn 0.05 and 0.2 on both centre lines, DSMC of E. Roohi, data of an article in preparation. The differences in the README and in `../results.csv` were
-computed with it.
 
 The deck of the grain needs the surface: `python3 stl_to_surf.py ../../tutorials/particle/constant/triSurface/particle.stl grain.surf`. The deck of the cube asks for 36 000 steps; the run was ended at 27 000, and the last average written is the reference.
 

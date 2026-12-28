@@ -30,7 +30,7 @@ or to `bin` in this folder if that cannot be written to.
 
     tests/Alltest                         # twelve cases with R13 and eleven with R26 against reference loads, five to eight minutes on two cores
     python3 tests/equations/equations.py  # the R26 equations against integration over the molecular velocity (g++, numpy)
-    python3 validation/run.py             # both programs on nine flows against DSMC and other solutions, seven to eight minutes (numpy)
+    python3 validation/run.py             # both programs in cavities, channels, over a step and around a grain, against DSMC and other solutions, about ten minutes (numpy)
 
 On a cluster build and test in a job. On Unity (UMass), with v2512:
 
@@ -150,7 +150,7 @@ If the folder of the start time holds the fields `rho U T q sigma`, the run star
 ## system/momentSolution (optional)
 
 `tolerance 1e-9` (largest residual), `courant0` (first pseudo-time step; without it 1e4, nearly Newton's method, and if that fails 2 and 0.05), `maxIter 400`,
-`krylovTolerance 1e-3`, `krylovSteps`, `verbose`, `preconditioner auto|lu|ilu` (auto: incomplete factorisation with `fill 2` levels; above 15 000 cells with a correction over groups of
+`krylovTolerance 1e-3`, `krylovSteps`, `verbose`, `preconditioner auto|lu|ilu` (for planar flow at Kn above 0.2 set `lu`: a cavity of 64 x 64 cells at Kn 0.7 then takes R13 5 seconds instead of 89; auto: incomplete factorisation with `fill 2` levels; above 15 000 cells with a correction over groups of
 `coarseCells 50` cells, and in three dimensions `fill 1`; direct factorisation for wedges and one dimension, and for planar flow if the other fails).
 
 For streams faster than sound the program goes to the solution by stages, and the log names them. You can change: `dissipation 1` (third order, in place of the
@@ -306,14 +306,18 @@ With `collisions Shakhov` the thickness at Mach 3 is 4.00, 3.90 and 3.84 on 1 60
 
 ### Step, duct, cavities, cube and grain against DSMC
 
-`validation/run.py` runs both programs on nine flows and compares them with DSMC (SPARTA) and with a discrete-velocity solution; its references, the decks and the numbers of the last run are in `validation/`. The gas is
+`validation/run.py` runs both programs on these flows and compares them with DSMC (SPARTA) and with a discrete-velocity solution; its references, the decks and the numbers of the last run are in `validation/`. The gas is
 the same in all of them, Maxwell molecules between diffuse walls; Kn = lambda/L. Root of the mean square difference in % of the range of the quantity, for the cavity with a lid on both centre lines, otherwise over the
 whole flow; numbers with a sign are the difference of a load in %:
 
 | flow | quantity | R13 | R26 | scatter of DSMC |
 |---|---|---|---|---|
 | lid-driven cavity, lid 100 m/s in argon, Kn 0.05 | density, velocity, temperature, shear stress, heat flux x, y | 2.0, 0.3, 5.6, 0.7, 4.0, 2.6 | 0.5, 0.2, 1.0, 0.3, 3.5, 1.7 | |
+| the same, Kn 0.1 | | 3.6, 0.8, 9.8, 2.1, 9.3, 7.2 | 1.5, 0.5, 2.2, 1.2, 6.0, 4.4 | |
+| | force on the lid, heat into it, heat into the other walls | +0.8, +14, -25 | +4.7, +3.1, +7.8 | 0.03, 0.2, 0.5 |
 | the same, Kn 0.2 | | 6.8, 2.1, 19.3, 5.9, 14.2, 16.0 | 2.4, 0.9, 3.0, 1.1, 10.4, 10.2 | |
+| the same, Kn 0.4 | | 11.4, 3.9, 32.5, 13.3, 25.6, 39.4 | 2.5, 2.1, 2.7, 3.2, 22.2, 31.1 | |
+| | force on the lid, heat into it, heat into the other walls | -4.9, +24, -52 | +10.0, +8.1, +13 | 0.02, 0.2, 0.3 |
 | cavity heated from below, 400 and 300 K, Kn 0.1 | density, temperature, heat flux x, y, normal stress | 3.2, 2.3, 1.3, 4.9, 17 | 0.8, 0.9, 0.9, 1.7, 9 | 0.4, 0.3, 0.3, 0.7, 4 |
 | | heat from the hot wall | +4.9 | +3.7 | |
 | square duct, body force 0.3 RT/L, Kn 0.1 | velocity, temperature, axial heat flux, shear stress | 3.4, 18.6, 11.7, 1.0 | 1.0, 6.3, 11.3, 0.8 | 0.2, 3.0, 2.5, 0.2 |
@@ -328,7 +332,10 @@ whole flow; numbers with a sign are the difference of a load in %:
 
 ![R13 and R26 against DSMC and a discrete-velocity solution in seven flows](validation/r13_r26_dsmc.png)
 
-R26 is the better one nearly everywhere, most of all for the temperature of the driven cavity. It is not better for the axial heat flux in the duct, for the drag of the grain and for q_y in the cube, which is too large at
+![Square cavity with a moving lid: temperature and heat flow from DSMC, R26 and R13 at Kn 0.1 and 0.4](validation/cavity.png)
+
+R26 is the better one nearly everywhere, most of all for the temperature of the driven cavity. At Kn 0.4 the gas of R13 is much too hot below the lid and its heat flows there the wrong way, while R26 keeps the pattern of DSMC, but
+with upper corners that are too cold and too hot: in the whole cavity its temperature is off by 12 % (R13: 22 %). R26 makes the force on the lid too large. It is not better for the axial heat flux in the duct, for the drag of the grain and for q_y in the cube, which is too large at
 the downstream edge of the lid (13.3, 11.7, 10.7 % on 16, 24 and 32 cells). Where the difference is not much larger than the scatter (temperature and heat flux behind the step, the fields around the grain) the comparison
 says little.
 
@@ -336,7 +343,15 @@ Cells per length: cavities and step 64, duct and cube 32, channel 128; the grain
 these DSMC runs are 0.25 mean free paths wide, for the step 0.4 at the inlet and 0.2 at the outlet (for the grain 0.44, with near partners for the collisions). That makes the gas of DSMC more viscous by about 0.7 %, for the
 step by 1.8 to 0.5 % (Alexander, Garcia and Alder 1998), and its mass flow smaller by about as much. A pressure port is not the same thing in DSMC and here within a mean free path or two: the pressures of the ports of the step
 were corrected once, so that the mean pressures at x/L = 0.3 and 4.7 agree. The grain was compared in a closed tube and not in the open stream of the tutorial for the same reason.
-The DSMC data of the lid-driven cavity belong to an article in preparation and are not in the repository; without them `run.py` solves these two flows and compares nothing.
+The DSMC of the lid-driven cavity at Kn 0.05 and 0.2 is that of the author's study of this cavity ([R13-R26-Cavity](https://github.com/Ehsan-Roohi/R13-R26-Cavity)); at Kn 0.1 and 0.4 it was made for this comparison.
+
+**The channel and the cavity of Yang, Tang and Yang (2019)**, who solved R13, R26 and the BGK model with discrete velocities (DVM). In the channel momentFoam has the velocity of their R13 within 0.2 and 0.4 % at Kn 0.1 and 0.5, that of
+their R26 within 0.1 %; at Kn 1 their curves are 9.4 and 3.5 % away from momentFoam, which is within 0.3 % of the exact solution of the linear equations there. In the cavity with a lid at 10 m/s the velocity of R26 is within 0.7 % of
+the range of their DVM at Kn 0.1 and 0.9 % at Kn 0.01, that of R13 within 2.1 and 0.9 %. The heat flux of R26 is within 3.4 % of that of their R26 where the walls are more than a tenth of the width away. Next to the walls it is not:
+the heat flux along the wall, which their DVM and their R26 have, is about half as large at Kn 0.01; at Kn 0.1 it is small on the lid and has the wrong sign on the other three walls. The separate R26 solver of the author's study of the cavity
+(R13-R26-Cavity, `r26-validation-20261128`), extrapolated to fine cells, has the same values as momentFoam within 3 % at Kn 0.01. R13 has the right signs, with values 1.4 to 3 times those of their DVM at Kn 0.1.
+
+![Channel and cavity of Yang, Tang and Yang (2019) against their DVM, R26 and R13](validation/yang2019.png)
 
 **Another R26 program.** The branch `r26-validation` has a second program for the R26 equations, written independently of the one here. On the same meshes the loads of the two differ by less than 0.01 %, density, velocity,
 temperature, stress and heat flux by 0.03 % of their range or less (root of the mean square over the flow; cavities, duct, step and cube), R_ij, Delta and m_ijk by 0.13 % or less.
@@ -450,8 +465,8 @@ of the author to 14 digits. A cube turned in space gives the same fields to 15 d
 - The kinetic precursor is for a normal shock on one row of cells, not for the bow shock of a body.
 - R26: the equations with their nonlinear closure do not have a steady solution for every flow. Heat conduction between two plates, followed in small steps on fine
   meshes, ends at a ratio of the temperatures of 6.1, 3.9 and 2.7 at Kn 0.05, 0.1 and 0.3. The cylinder at Kn 0.1 was followed up to Mach 3, with thin cells at the wall and small steps. With `closureProducts 0` the solutions go further, but these are other equations.
-- R26: heat flux along walls and in cavities is poor. In the cavity of Yang et al. (2019) at Kn 0.1 the heat that goes into the four walls has the sign and size of their R26 solution, and that is wrong on three walls:
-  the solutions of the kinetic equation and DSMC in the same paper have the other sign there.
+- R26: heat flux along walls is poor. In the cavity of Yang et al. (2019) at Kn 0.1 the heat flux along the middle of the lid is less than a tenth of that of the kinetic equation, and on the other three walls it has the wrong
+  sign. The heat that goes into the walls is right to 3 to 13 % between Kn 0.1 and 0.4.
 - Steady flow only; one monatomic gas.
 - Threads on one machine, no MPI. Memory: about 45 kB per cell in three dimensions, so that a million cells need 45 GB; with R26 120 kB. Wedges need more: R26 on 1 280 cells 1.3 to 1.5 GB.
 - Both are theories for small and moderate Knudsen numbers: trust R13 up to 0.1 or 0.2 (lambda over the size of the body), less for strong shocks close to a body, and R26 for slow flow up to about 0.4, in channels up to 1.
