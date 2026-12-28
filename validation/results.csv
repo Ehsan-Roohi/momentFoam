@@ -927,6 +927,13 @@ grain_Ma2,R13,31752,uz,1.95032,,"% of range in the plane y = 0, DSMC (scatter 0.
 grain_Ma2,R13,31752,rho,0.883249,,"% of range in the plane y = 0, DSMC (scatter 0.36 %)",278.9,4.5e-12
 grain_Ma2,R13,31752,T,7.93126,,"% of range in the plane y = 0, DSMC (scatter 1.1 %)",278.9,4.5e-12
 grain_Ma2,R13,31752,p,0.740849,,"% of range in the plane y = 0, DSMC (scatter 0.33 %)",278.9,4.5e-12
+grain_Ma2,R26,31752,drag,5.60373,5.58444,"p L^2, DSMC",1999.9,3.6e-11
+grain_Ma2,R26,31752,heat,3.51267,3.42046,"p sqrt(RT) L^2, DSMC",1999.9,3.6e-11
+grain_Ma2,R26,31752,ux,3.7867,,"% of range in the plane y = 0, DSMC (scatter 0.65 %)",1999.9,3.6e-11
+grain_Ma2,R26,31752,uz,3.32461,,"% of range in the plane y = 0, DSMC (scatter 0.89 %)",1999.9,3.6e-11
+grain_Ma2,R26,31752,rho,0.855337,,"% of range in the plane y = 0, DSMC (scatter 0.36 %)",1999.9,3.6e-11
+grain_Ma2,R26,31752,T,4.33582,,"% of range in the plane y = 0, DSMC (scatter 1.1 %)",1999.9,3.6e-11
+grain_Ma2,R26,31752,p,1.04698,,"% of range in the plane y = 0, DSMC (scatter 0.33 %)",1999.9,3.6e-11
 channel between two pressures Kn 0.1,R13,2880,ux against DVM,3.63729,,% of range,3.9,2.1e-12
 channel between two pressures Kn 0.1,R13,2880,ux against published R13,0.489746,,% of range,3.9,2.1e-12
 channel between two pressures Kn 0.1,R13,2880,sxy against DVM,0.0723796,,% of range,3.9,2.1e-12

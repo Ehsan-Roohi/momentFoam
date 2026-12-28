@@ -32,7 +32,7 @@ or to `bin` in this folder if that cannot be written to.
 
     tests/Alltest                         # twelve cases with R13 and eleven with R26 against reference loads, three to six minutes on two cores
     python3 tests/equations/equations.py  # the R26 equations against integration over the molecular velocity (g++, numpy)
-    python3 validation/run.py             # both programs in cavities, channels, over a step, around cylinders and a grain, against DSMC and other solutions, about an hour (numpy, scipy)
+    python3 validation/run.py             # both programs in cavities, channels, over a step, around cylinders and a grain, against DSMC and other solutions, about two hours (numpy, scipy)
 
 On a cluster build and test in a job. On Unity (UMass), with v2512:
 
@@ -161,7 +161,7 @@ If the folder of the start time holds the fields `rho U T q sigma`, the run star
 Kn above 0.2. That change is made up to 80 000 cells and boundary faces with R13 and 22 000 with R26, without MKL up to 6 000 and 1 700. If a planar case does not converge on a finer mesh, set `lu`. In a large domain or at Kn above 0.2 `lu` from the start saves time).
 
 For streams faster than sound the program goes to the solution by stages, and the log names them. You can change: `dissipation 1` (third order, in place of the
-kinetic part of the flux of Rhie and Chow), `dissipationStages (1 0.3 0.1 0)` (first-order dissipation on the way), `startMach` (2.5 for bodies, 4 for a normal
+kinetic part of the flux of Rhie and Chow), `dissipationStages (1 0.3 0.1 0)` (first-order dissipation on the way; a last entry of 0.05 leaves 5 % of it in the solution, which R26 needed for the grain at Mach 2), `startMach` (2.5 for bodies, 4 for a normal
 shock: faster streams are reached from there by steps, halved where one fails), `stageTolerance`. `viscosityFactors (3 1)` starts from a larger
 viscosity. If a stage fails, the results are those of the stage before it, and the log says which one that was.
 
@@ -424,19 +424,23 @@ six flows at Kn 0.05 and 0.07 the angle of separation is then 1 to 2 degrees abo
 |---|---|---|---|---|
 | 0.31 | drag, p L^2 | 0.3716 +- 0.0011 | 0.3674 (-1.1 %) | 0.3733 (+0.5 %) |
 | | fields | scatter 1.2, 1.6, 2.5, 1.9 | 1.6, 1.7, 2.7, 2.1 | 1.3, 1.7, 2.7, 2.1 |
-| 2 | drag, p L^2 | 5.584 +- 0.0055 | 5.388 (-3.5 %) | - |
-| | heat, p sqrt(RT) L^2 | 3.420 +- 0.0057 | 3.261 (-4.7 %) | - |
-| | fields | scatter 0.7, 0.9, 0.4, 0.3 | 2.2, 2.0, 0.9, 0.7 | - |
-| | temperature in the plane | scatter 1.1 | 7.9 | - |
+| 2 | drag, p L^2 | 5.584 +- 0.0055 | 5.388 (-3.5 %) | 5.604 (+0.3 %) |
+| | heat, p sqrt(RT) L^2 | 3.420 +- 0.0057 | 3.261 (-4.7 %) | 3.513 (+2.7 %) |
+| | fields | scatter 0.7, 0.9, 0.4, 0.3 | 2.2, 2.0, 0.9, 0.7 | 3.8, 3.3, 0.9, 1.0 |
+| | temperature in the plane | scatter 1.1 | 7.9 | 4.3 |
 
 ![The grain in the slow stream, momentFoam with R26 above and DSMC below: speed and streamlines in the plane through the grain, pressure on the grain](validation/grain_slow.jpg)
 
 The differences in the fields of the slow stream are hardly larger than the scatter of DSMC. The heat that the slow stream brings to the grain is small: 0.0377 p sqrt(RT) L^2 with R26, 0.0345 +- 0.0013 in DSMC.
 At Mach 2 the mesh follows the surface (`validation/grain_mesh.py`, 31 752 cells, the first of 0.012 lengths). In front of the grain R13 has the shock of DSMC, with a temperature that differs by 1.9 % of the range there. Behind it the gas is much too hot, on the middle line up to 2.34 times the temperature of the
-stream in place of 1.50. On 11 400 cells the drag and the heat are 5.369 and 3.207, which points to 5.41 and 3.32 on very fine cells (-3.2 and -3.0 %). R26 converged at Mach 2 only on a mesh with cells of 1/16 of the length at the grain, where its drag is 2.0 % too large and its heat right,
-and not with thinner cells, so that these numbers say little.
+stream in place of 1.50. On 11 400 cells the drag and the heat are 5.369 and 3.207, which points to 5.41 and 3.32 on very fine cells (-3.2 and -3.0 %).
 
-![The grain at Mach 2, momentFoam with R13 on the left and DSMC on the right: temperature in the plane through the grain, heat flux into the grain](validation/grain_Ma2.jpg)
+R26 did not converge here without first-order dissipation. On 11 400 cells it keeps 5 % of it (`dissipationStages (1 0.3 0.1 0.05)`), with a drag of 5.551 and a heat of 3.392. On 31 752 cells it starts from that solution and keeps 7 %, which is as much per length; both
+together take about 40 minutes. With 10 % on 11 400 cells the drag and the heat are 5.633 and 3.574. Taken as linear in the dissipation and quadratic in the size of the cells, this points to 5.58 and 3.46 on very fine cells without dissipation (-0.1 and +1.1 %). From 0.4 lengths behind the
+grain on the temperature of R26 is within 7 % of that of DSMC (R13: 34 %). Nearer to the wall R26 is wrong: it has a pocket of cold gas there with a density down to 0.014 of that of the stream, where DSMC has 0.15 to 0.25. This pocket still depends on the mesh; on the coarser one the density
+is 0.04 at least.
+
+![The grain at Mach 2, R13, R26 and DSMC side by side: temperature in the plane through the grain, heat flux into the grain](validation/grain_Ma2.jpg)
 
 ![Velocity, pressure, temperature and density on lines through the grain at Mach 0.31 and 2](validation/grain_line.png)
 
@@ -603,6 +607,7 @@ of the author to 14 digits. A cube turned in space gives the same fields to 15 d
 ## What it does not do
 
 - A cylinder at Kn 0.1 converges at every Mach number that was tried between 0.3 and 2 with R13 and between 0.3 and 1.8 with R26, in steps of 0.1 with the boundary at 10 diameters. R26 at Mach 2 did so with the boundary at 4 diameters only.
+- The grain of `tutorials/particle` at Mach 2 converges with R26 only while 5 % of the first-order dissipation are left in the equations.
 - Bodies in fast streams have been tried with R13 at Mach 2 from Kn 0.01 to 1, at Mach 5 up to Kn 0.25 and at Mach 10 at Kn 0.1. At Mach 10 with Kn 0.25 and at Mach 5 with Kn 0.5 the run ended at Mach 8 and 4; R13 is not meant for these.
 - The kinetic precursor is for a normal shock on one row of cells, not for the bow shock of a body.
 - R26: the equations with their nonlinear closure do not have a steady solution for every flow. Heat conduction between two plates, followed in small steps on fine

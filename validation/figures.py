@@ -271,7 +271,7 @@ def subsonic(cases):
 def stream(cases):
     """the grain in a stream at Mach 0.31 and 2, as far as run.py has kept these cases: on the line through its middle along the stream, and for the slow stream also on the line across it at x = 0"""
     from grain_mesh import radius
-    F = [f for f in (('grain_slow', ('R13', 'R26'), (('x', 'ux'), ('x', 'p'), ('z', 'ux'))), ('grain_Ma2', ('R13',), (('x', 'T'), ('x', 'rho'), ('x', 'ux')))) if os.path.isdir(os.path.join(cases.folder, f[0] + '_R13'))]
+    F = [f for f in (('grain_slow', ('R13', 'R26'), (('x', 'ux'), ('x', 'p'), ('z', 'ux'))), ('grain_Ma2', ('R13', 'R26'), (('x', 'T'), ('x', 'rho'), ('x', 'ux')))) if os.path.isdir(os.path.join(cases.folder, f[0] + '_R13'))]
     fig, A = plt.subplots(len(F), 3, figsize=(10, 3.05*len(F)), layout='constrained', squeeze=False); NAMES = dict(T='temperature', rho='density', ux='velocity', p='pressure'); FIELDS = ('ux', 'rho', 'T'); end = lambda *d: float(radius(np.array([d], float))[0])
     for axes, (flow, models, names) in zip(A, F):
         R = run.reference(flow); U = float(R['Mach'])*np.sqrt(5/3); column = np.argsort(abs(R['x']))[:2]; gas = {}

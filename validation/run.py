@@ -7,7 +7,7 @@ are compared with solutions of kinetic models by discrete velocities.
     python3 validation/run.py [flow ...] [--models R13 R26 R26g] [--cells n] [--threads 2] [--keep folder [--reuse]] [--csv file]
 
 flows: cavity0.05 cavity0.1 cavity0.2 cavity0.4 cavity0.7 cavity1 cavity2 cavity5 cavity0.1_Ma1 cavity0.4_Ma1 cavity1_Ma1 cylinder0.25 cylinder0.4 cylinder0.5 cylinder1 cylinder0.25_Ma5 subsonic0.05 subsonic0.07 slow heated cube duct step grain grain_slow grain_Ma2 yang0.01 yang0.1 channel couette heatedLinear stepLinear
-       and in yang_flows.py pressure lid0.1 lid0.3 lid0.5 lid1 gradient0.01 gradient0.1 gradient0.5 beam0.1 beam0.5 beam1 radiometer0.1 radiometer0.5 radiometer1 square squares0.02 squares0.04 squares0.06 squares0.09  (all: about an hour on two cores)
+       and in yang_flows.py pressure lid0.1 lid0.3 lid0.5 lid1 gradient0.01 gradient0.1 gradient0.5 beam0.1 beam0.5 beam1 radiometer0.1 radiometer0.5 radiometer1 square squares0.02 squares0.04 squares0.06 squares0.09  (all: about two hours on two cores, 40 minutes of them for grain_Ma2 with R26)
 
 Units of all results: length L, density rho0, temperature T0, velocity sqrt(R T0), pressure and stress p0, heat flux p0 sqrt(R T0).
 Kn = lambda/L with lambda = mu sqrt(pi R T/2)/p, so that the entry `viscosity` is Kn sqrt(2/pi).
@@ -65,7 +65,7 @@ SOLVED = {}
 def solve(name, model, mesh, properties, stl=None, inside=None, solution='', start=None, snappy=None):
     """makes the case, the mesh, runs the program; returns the fields and the loads of the patches, None if it does not converge. stl: a body that snappyHexMesh cuts out of the
     block mesh, with cells of half the size at its surface (or as snappy says); inside: a point in the gas; solution: entries of system/momentSolution;
-    start: a solution on the same mesh to begin with"""
+    start: a solution to begin with, on the same mesh or, where mesh is a function, on another one"""
     exe = 'momentFoam' + model.rstrip('g'); case = os.path.join(OPT.keep, name + '_' + model); done = r'%s converged: ([\d.eE+-]+) s, max\|r\| ([\d.eE+-]+)' % exe
     if case in SOLVED: return SOLVED[case]
     if OPT.reuse and os.path.exists(case + '/log.' + exe):
@@ -79,7 +79,9 @@ def solve(name, model, mesh, properties, stl=None, inside=None, solution='', sta
     if solution: open(case + '/system/momentSolution', 'w').write(HEAD % 'momentSolution' + solution)
     if stl:
         os.makedirs(case + '/constant/triSurface'); shutil.copy(stl, case + '/constant/triSurface/body.stl'); open(case + '/system/snappyHexMeshDict', 'w').write(HEAD % 'snappyHexMeshDict' + (snappy or SNAPPY) % inside)
-    if callable(mesh): mesh(case)
+    if callable(mesh):
+        mesh(case)
+        if start: os.makedirs(case + '/0'); subprocess.run(['mapFields', os.path.abspath(start['case']), '-consistent', '-sourceTime', last(start['case'])], cwd=case, stdout=open(case + '/log.mapFields', 'w'), stderr=subprocess.STDOUT)
     for c in ['blockMesh']*(not callable(mesh)) + ['snappyHexMesh -overwrite']*bool(stl) + ['%s -threads %d' % (exe, OPT.threads)]:
         with open(case + '/log.' + c.split()[0], 'w') as f: subprocess.run(c.split(), cwd=case, stdout=f, stderr=subprocess.STDOUT)
         if start and not os.path.isdir(case + '/0'): shutil.copytree(os.path.join(start['case'], last(start['case'])), case + '/0')
@@ -406,9 +408,10 @@ def around(text, spheres):
         if text.count(a) != 1: sys.exit('no single "%s" in SNAPPY' % a)
         text = text.replace(a, b)
     return text
+def stream(U): return 'gas { viscosity %.12g; }\nboundary { body { type wall; T 1; } stream { type freeStream; p 1; T 1; U (%.12g 0 0); } }\n' % (mu(0.1), U)
 def in_a_stream(name, model, U, mesh, over=1, **o):
     """the grain of tutorials/particle in a stream of speed U, Kn 0.1 with its length, wall at the temperature of the stream: force, heat and the plane y = 0 against DSMC, there as means over squares of over x over cells"""
-    R = reference(name); r = solve(name, model, mesh, 'gas { viscosity %.12g; }\nboundary { body { type wall; T 1; } stream { type freeStream; p 1; T 1; U (%.12g 0 0); } }\n' % (mu(0.1), U), **o)
+    R = reference(name); r = solve(name, model, mesh, stream(U), **o)
     if not r: return
     g = r['patches']['body']; l, o = [], []; C = cell_centres(r['case']); n = len(C)
     for q, v, ref, e in (('drag', g['Fx'], R['force'][0], R['forceError'][0]), ('heat', g['heat'], R['heat'], R['heatError'])):
@@ -423,8 +426,13 @@ def grain_slow(model):
     """speed 0.4 sqrt(RT), Mach 0.31. The outer boundary is at 32 lengths; the box of the DSMC run ends at 2 to 3, and molecules come in through its sides with the density, velocity and temperature of the R26 solution there (dsmc/inflow.py)"""
     n = OPT.cells or 16; in_a_stream('grain_slow', model, 0.4, box(n, n, n, 64, 64, 64, dict(stream=('patch', 'x0 x1 y0 y1 z0 z1')), -32), stl=GRAIN, inside='9.63 9.13 9.17', over=4, snappy=around(SNAPPY, ((0, .85), (.1, 1.3), (.3, 2.1), (.6, 4), (1, 9), (2, 18))))
 def grain_fast(model):
-    """Mach 2, R13 alone: a mesh whose cells follow the surface (grain_mesh.py). With cells as thin as these at the wall R26 did not converge"""
-    if model == 'R13': import grain_mesh; n = OPT.cells or 14; in_a_stream('grain_Ma2', model, 2*np.sqrt(5/3), lambda case: grain_mesh.mesh(case, n, .012*14/n, 1.16**(14/n)))
+    """Mach 2, on a mesh whose cells follow the surface (grain_mesh.py). R26 did not converge here without first-order dissipation. It keeps 5 % of it on a coarser mesh, and starts on this one from that solution with 7 %, which is as much per length"""
+    import grain_mesh; U = 2*np.sqrt(5/3); mesh = lambda n: lambda case: grain_mesh.mesh(case, n, .012*14/n, 1.16**(14/n)); n = OPT.cells or 14; o = {}
+    if model == 'R26':
+        c = solve('grain_Ma2_start', model, mesh(round(n/1.4)), stream(U), solution='dissipationStages (1 0.3 0.1 0.05);')
+        if not c: return
+        o = dict(start=c, solution='dissipationStages (0.07); fill 2; krylovSteps 200;')
+    if model in ('R13', 'R26'): in_a_stream('grain_Ma2', model, U, mesh(n), **o)
 
 
 def share(v, r, s): return 100*np.sqrt(np.mean((v - r)[s]**2)/np.mean(r[s]**2))
