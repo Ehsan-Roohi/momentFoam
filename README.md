@@ -9,7 +9,7 @@ flow, flow driven by pressure or by moving walls, bodies in subsonic and superso
 
 Results, an interactive view of the shocks and first steps are on the [web page of momentFoam](https://ehsan-roohi.github.io/Boltzmann-SI/momentFoam/).
 
-Version 0.2.2, December 2026: planar flow at larger Knudsen numbers converges without settings of your own. The change to a direct factorisation comes early enough now, and an error in it is corrected.
+Version 0.2.2, December 2026: planar flow at larger Knudsen numbers is solved faster with the default settings, a cavity at Kn 0.7 with R13 in 4 s and not 95 s. The change to a direct factorisation comes early enough now, and an error in it is corrected.
 Version 0.2.1: bodies in streams near the speed of sound, by a free stream that lets waves out (`farField`). Version 0.2 brought the R26 equations. Developed by Ehsan Roohi, University of Massachusetts Amherst, with the AI assistant Claude.
 "What it does not do" below names the limits that were found. Beyond the reach of both sets of equations, at larger Knudsen numbers,
 [boltzmannFoam](https://github.com/Ehsan-Roohi/boltzmannFoam) solves the Boltzmann equation itself on the same kind of mesh.
@@ -390,8 +390,8 @@ steps (0.6, 0.8, 1). The error follows the Knudsen number more than the speed of
 | 2 | 1 | 8.132, 6.982 | -20, -39 | - |
 | 5 | 0.25 | 37.773, 79.279 | -5.5, -7.6 | - |
 
-R26 reaches Kn 0.4 in steps from the solution at Kn 0.25 (`startMach 100; dissipationStages (0);` and the fields of that solution in the folder 0); at 0.45 none was found. These cases need the direct factorisation, which the program takes by itself since version 0.2.2 (`system/momentSolution`). At Kn 1 R13 converges with the outer
-boundary at ten diameters and not at five. At Mach 10 with Kn 0.25 the run got to Mach 8, at Mach 5 with Kn 0.5 to Mach 4.
+R26 reaches Kn 0.4 in steps from the solution at Kn 0.25 (`startMach 100; dissipationStages (0);` and the fields of that solution in the folder 0); at 0.45 none was found. The script takes `preconditioner lu` for all of these cases. The outer
+boundary is at five diameters, at Kn 1 and at Mach 5 at ten: at Kn 0.5 R13 does not converge with it at four diameters, at Kn 1 not at five. At Mach 10 with Kn 0.25 the run got to Mach 8, at Mach 5 with Kn 0.5 to Mach 4.
 
 **The channel and the cavity of Yang, Tang and Yang (2019)**, who solved R13, R26 and the BGK model with discrete velocities (DVM). In the channel momentFoam has the velocity of their R13 within 0.2 and 0.4 % at Kn 0.1 and 0.5, that of
 their R26 within 0.1 %; at Kn 1 their curves are 9.4 and 3.5 % away from momentFoam, which is within 0.3 % of the exact solution of the linear equations there. In the cavity with a lid at 10 m/s the velocity of R26 is within 0.7 % of
