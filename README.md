@@ -418,18 +418,27 @@ six flows at Kn 0.05 and 0.07 the angle of separation is then 1 to 2 degrees abo
 
 **The grain of `tutorials/particle` in a stream**, Kn 0.1 with its length, its wall at the temperature of the stream, against DSMC. In a slow stream, Mach 0.31, the outer boundary of momentFoam is 32 lengths away (24 744 cells of snappyHexMesh, R13 37 s, R26
 3 min). The box of DSMC ends 2 to 3 lengths from the grain. That is too near for the molecules of the undisturbed stream to come in there: the drag is then 9 % larger. They come in with the density, velocity and temperature that the R26 solution has at the same place
-(`validation/dsmc/inflow.py`), so that both flows are those of an unbounded stream. Fields: velocity along and across the stream, density and pressure in the plane through the grain, root of the mean square difference in % of the range, of means over squares of 0.2 lengths:
+(`validation/dsmc/inflow.py`), so that both flows are those of an unbounded stream. Fields: velocity along and across the stream, density and pressure in the plane through the grain, root of the mean square difference in % of the range, at Mach 0.31 of means over squares of 0.2 lengths:
 
 | Mach | quantity | DSMC | R13 | R26 |
 |---|---|---|---|---|
 | 0.31 | drag, p L^2 | 0.3716 +- 0.0011 | 0.3674 (-1.1 %) | 0.3733 (+0.5 %) |
 | | fields | scatter 1.2, 1.6, 2.5, 1.9 | 1.6, 1.7, 2.7, 2.1 | 1.3, 1.7, 2.7, 2.1 |
+| 2 | drag, p L^2 | 5.584 +- 0.0055 | 5.388 (-3.5 %) | - |
+| | heat, p sqrt(RT) L^2 | 3.420 +- 0.0057 | 3.261 (-4.7 %) | - |
+| | fields | scatter 0.7, 0.9, 0.4, 0.3 | 2.2, 2.0, 0.9, 0.7 | - |
+| | temperature in the plane | scatter 1.1 | 7.9 | - |
 
 ![The grain in the slow stream, momentFoam with R26 above and DSMC below: speed and streamlines in the plane through the grain, pressure on the grain](validation/grain_slow.jpg)
 
 The differences in the fields of the slow stream are hardly larger than the scatter of DSMC. The heat that the slow stream brings to the grain is small: 0.0377 p sqrt(RT) L^2 with R26, 0.0345 +- 0.0013 in DSMC.
+At Mach 2 the mesh follows the surface (`validation/grain_mesh.py`, 31 752 cells, the first of 0.012 lengths). In front of the grain R13 has the shock of DSMC, with a temperature that differs by 1.9 % of the range there. Behind it the gas is much too hot, on the middle line up to 2.34 times the temperature of the
+stream in place of 1.50. On 11 400 cells the drag and the heat are 5.369 and 3.207, which points to 5.41 and 3.32 on very fine cells (-3.2 and -3.0 %). R26 converged at Mach 2 only on a mesh with cells of 1/16 of the length at the grain, where its drag is 2.0 % too large and its heat right,
+and not with thinner cells, so that these numbers say little.
 
-![Velocity and pressure on lines through the grain at Mach 0.31](validation/grain_line.png)
+![The grain at Mach 2, momentFoam with R13 on the left and DSMC on the right: temperature in the plane through the grain, heat flux into the grain](validation/grain_Ma2.jpg)
+
+![Velocity, pressure, temperature and density on lines through the grain at Mach 0.31 and 2](validation/grain_line.png)
 
 **The channel and the cavity of Yang, Tang and Yang (2019)**, who solved R13, R26 and the BGK model with discrete velocities (DVM). In the channel momentFoam has the velocity of their R13 within 0.2 and 0.4 % at Kn 0.1 and 0.5, that of
 their R26 within 0.1 %; at Kn 1 their curves are 9.4 and 3.5 % away from momentFoam, which is within 0.3 % of the exact solution of the linear equations there. In the cavity with a lid at 10 m/s the velocity of R26 is within 0.7 % of
