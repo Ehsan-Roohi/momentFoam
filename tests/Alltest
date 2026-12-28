@@ -1,6 +1,6 @@
 #!/bin/sh
 # Runs tutorials in tests/run with both programs and compares the loads of their patches with those in tests/reference:
-#   tests/Alltest [R13 | R26 | R13:case R26:case ...]      (nothing: all cases of the programs that are built, five to eight minutes on two cores)
+#   tests/Alltest [R13 | R26 | R13:case R26:case ...]      (nothing: all cases of the programs that are built, three to six minutes on two cores)
 cd "${0%/*}" || exit 1
 if [ -z "$WM_PROJECT_DIR" ]; then echo "tests/Alltest: load OpenFOAM first (source its etc/bashrc)"; exit 1; fi
 r13=$(for c in normalShock normalShockPrecursor ring channel backwardStep ductSI cavity3D particle cylinderMach0.8 cylinderMach2 cylinderMach5 sphereMach2; do echo "R13:$c"; done)

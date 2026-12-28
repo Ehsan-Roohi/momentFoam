@@ -766,3 +766,157 @@ couette Kn 1,R26,128,|q_x/q_y| next to the wall,0.587934,1.69079,DSMC,0.6,3.2e-1
 "backward step, linear",R13,64,sxx,6.07597,,"% of rms, fenicsR13",7.1,2.7e-12
 "backward step, linear",R13,64,sxy,2.75772,,"% of rms, fenicsR13",7.1,2.7e-12
 "backward step, linear",R13,64,syy,6.01486,,"% of rms, fenicsR13",7.1,2.7e-12
+subsonic cylinder Kn 0.05 Re 20,R13,10720,wake length,0.545825,0.584,"D, DSMC",54.1,1.4e-12
+subsonic cylinder Kn 0.05 Re 20,R13,10720,separation angle,36.2509,35.4,"degrees, DSMC",54.1,1.4e-12
+subsonic cylinder Kn 0.05 Re 20,R13,10720,drag coefficient,2.09634,,,54.1,1.4e-12
+subsonic cylinder Kn 0.05 Re 22,R13,10720,wake length,0.592136,0.68,"D, DSMC",19.8,1.1e-12
+subsonic cylinder Kn 0.05 Re 22,R13,10720,separation angle,36.8593,36.8,"degrees, DSMC",19.8,1.1e-12
+subsonic cylinder Kn 0.05 Re 22,R13,10720,drag coefficient,2.07909,,,19.8,1.1e-12
+subsonic cylinder Kn 0.05 Re 24,R13,10720,wake length,0.582553,0.627,"D, DSMC",27.0,1.3e-12
+subsonic cylinder Kn 0.05 Re 24,R13,10720,separation angle,36.1999,34.2,"degrees, DSMC",27.0,1.3e-12
+subsonic cylinder Kn 0.05 Re 24,R13,10720,drag coefficient,2.08911,,,27.0,1.3e-12
+subsonic cylinder Kn 0.05 Re 23,R13,10720,wake length,0.597046,,"D, DSMC",3.9,7.5e-10
+subsonic cylinder Kn 0.05 Re 23,R13,10720,separation angle,36.7348,,"degrees, DSMC",3.9,7.5e-10
+subsonic cylinder Kn 0.05 Re 23,R13,10720,drag coefficient,2.08048,,,3.9,7.5e-10
+subsonic cylinder Kn 0.05 Re 26,R13,10720,wake length,0.457398,0.476,"D, DSMC",19.0,1.5e-12
+subsonic cylinder Kn 0.05 Re 26,R13,10720,separation angle,33.2017,31.7,"degrees, DSMC",19.0,1.5e-12
+subsonic cylinder Kn 0.05 Re 26,R13,10720,drag coefficient,2.13224,,,19.0,1.5e-12
+subsonic cylinder Kn 0.05 Re 27,R13,10720,wake length,0.332864,,"D, DSMC",18.4,1.4e-12
+subsonic cylinder Kn 0.05 Re 27,R13,10720,separation angle,29.8635,,"degrees, DSMC",18.4,1.4e-12
+subsonic cylinder Kn 0.05 Re 27,R13,10720,drag coefficient,2.17124,,,18.4,1.4e-12
+subsonic cylinder Kn 0.05 Re 28,R13,10720,wake length,0.174381,0.198,"D, DSMC",75.8,1.1e-12
+subsonic cylinder Kn 0.05 Re 28,R13,10720,separation angle,23.5176,23.9,"degrees, DSMC",75.8,1.1e-12
+subsonic cylinder Kn 0.05 Re 28,R13,10720,drag coefficient,2.22934,,,75.8,1.1e-12
+subsonic cylinder Kn 0.05 Re 28.5,R13,10720,wake length,0.0873052,,"D, DSMC",58.9,1.2e-12
+subsonic cylinder Kn 0.05 Re 28.5,R13,10720,separation angle,17.2115,,"degrees, DSMC",58.9,1.2e-12
+subsonic cylinder Kn 0.05 Re 28.5,R13,10720,drag coefficient,2.26881,,,58.9,1.2e-12
+subsonic cylinder Kn 0.05 Re 18,R13,10720,wake length,0.472738,0.485,"D, DSMC",58.7,1.2e-12
+subsonic cylinder Kn 0.05 Re 18,R13,10720,separation angle,34.9273,34.1,"degrees, DSMC",58.7,1.2e-12
+subsonic cylinder Kn 0.05 Re 18,R13,10720,drag coefficient,2.13948,,,58.7,1.2e-12
+subsonic cylinder Kn 0.05 Re 16,R13,10720,wake length,0.386372,0.453,"D, DSMC",72.5,1.4e-12
+subsonic cylinder Kn 0.05 Re 16,R13,10720,separation angle,32.8634,31.7,"degrees, DSMC",72.5,1.4e-12
+subsonic cylinder Kn 0.05 Re 16,R13,10720,drag coefficient,2.21006,,,72.5,1.4e-12
+subsonic cylinder Kn 0.05 Re 14,R13,10720,wake length,0.293873,0.337,"D, DSMC",45.0,1.5e-12
+subsonic cylinder Kn 0.05 Re 14,R13,10720,separation angle,30.0004,30.9,"degrees, DSMC",45.0,1.5e-12
+subsonic cylinder Kn 0.05 Re 14,R13,10720,drag coefficient,2.31276,,,45.0,1.5e-12
+subsonic cylinder Kn 0.05 Re 12,R13,10720,wake length,0.197331,,"D, DSMC",29.6,1.2e-12
+subsonic cylinder Kn 0.05 Re 12,R13,10720,separation angle,25.9547,,"degrees, DSMC",29.6,1.2e-12
+subsonic cylinder Kn 0.05 Re 12,R13,10720,drag coefficient,2.45684,,,29.6,1.2e-12
+subsonic cylinder Kn 0.05 Re 10,R13,10720,wake length,0.098738,,"D, DSMC",29.1,1.5e-12
+subsonic cylinder Kn 0.05 Re 10,R13,10720,separation angle,19.4233,,"degrees, DSMC",29.1,1.5e-12
+subsonic cylinder Kn 0.05 Re 10,R13,10720,drag coefficient,2.65965,,,29.1,1.5e-12
+subsonic cylinder Kn 0.05 Re 20,R26,10720,wake length,0.561072,0.584,"D, DSMC",15.9,1.3e-12
+subsonic cylinder Kn 0.05 Re 20,R26,10720,separation angle,35.3473,35.4,"degrees, DSMC",15.9,1.3e-12
+subsonic cylinder Kn 0.05 Re 20,R26,10720,drag coefficient,2.09237,,,15.9,1.3e-12
+subsonic cylinder Kn 0.05 Re 22,R26,10720,wake length,0.615884,0.68,"D, DSMC",15.1,1.1e-12
+subsonic cylinder Kn 0.05 Re 22,R26,10720,separation angle,36.0522,36.8,"degrees, DSMC",15.1,1.1e-12
+subsonic cylinder Kn 0.05 Re 22,R26,10720,drag coefficient,2.07719,,,15.1,1.1e-12
+subsonic cylinder Kn 0.05 Re 24,R26,10720,wake length,0.617565,0.627,"D, DSMC",20.2,1.4e-12
+subsonic cylinder Kn 0.05 Re 24,R26,10720,separation angle,35.6574,34.2,"degrees, DSMC",20.2,1.4e-12
+subsonic cylinder Kn 0.05 Re 24,R26,10720,drag coefficient,2.09013,,,20.2,1.4e-12
+subsonic cylinder Kn 0.05 Re 23,R26,10720,wake length,0.626247,,"D, DSMC",15.3,4.8e-12
+subsonic cylinder Kn 0.05 Re 23,R26,10720,separation angle,36.0337,,"degrees, DSMC",15.3,4.8e-12
+subsonic cylinder Kn 0.05 Re 23,R26,10720,drag coefficient,2.07991,,,15.3,4.8e-12
+subsonic cylinder Kn 0.05 Re 26,R26,10720,wake length,0.504977,0.476,"D, DSMC",21.8,1.2e-12
+subsonic cylinder Kn 0.05 Re 26,R26,10720,separation angle,33.1421,31.7,"degrees, DSMC",21.8,1.2e-12
+subsonic cylinder Kn 0.05 Re 26,R26,10720,drag coefficient,2.13732,,,21.8,1.2e-12
+subsonic cylinder Kn 0.05 Re 27,R26,10720,wake length,0.384518,,"D, DSMC",16.5,3.0e-12
+subsonic cylinder Kn 0.05 Re 27,R26,10720,separation angle,30.3458,,"degrees, DSMC",16.5,3.0e-12
+subsonic cylinder Kn 0.05 Re 27,R26,10720,drag coefficient,2.179,,,16.5,3.0e-12
+subsonic cylinder Kn 0.05 Re 28,R26,10720,wake length,0.226582,0.198,"D, DSMC",145.0,5.5e-11
+subsonic cylinder Kn 0.05 Re 28,R26,10720,separation angle,25.0284,23.9,"degrees, DSMC",145.0,5.5e-11
+subsonic cylinder Kn 0.05 Re 28,R26,10720,drag coefficient,2.24062,,,145.0,5.5e-11
+subsonic cylinder Kn 0.05 Re 28.5,R26,10720,wake length,0.135027,,"D, DSMC",16.3,1.5e-12
+subsonic cylinder Kn 0.05 Re 28.5,R26,10720,separation angle,20.1567,,"degrees, DSMC",16.3,1.5e-12
+subsonic cylinder Kn 0.05 Re 28.5,R26,10720,drag coefficient,2.28233,,,16.3,1.5e-12
+subsonic cylinder Kn 0.05 Re 18,R26,10720,wake length,0.482392,0.485,"D, DSMC",17.1,3.6e-12
+subsonic cylinder Kn 0.05 Re 18,R26,10720,separation angle,33.8598,34.1,"degrees, DSMC",17.1,3.6e-12
+subsonic cylinder Kn 0.05 Re 18,R26,10720,drag coefficient,2.13408,,,17.1,3.6e-12
+subsonic cylinder Kn 0.05 Re 16,R26,10720,wake length,0.392617,0.453,"D, DSMC",15.2,1.3e-12
+subsonic cylinder Kn 0.05 Re 16,R26,10720,separation angle,31.7092,31.7,"degrees, DSMC",15.2,1.3e-12
+subsonic cylinder Kn 0.05 Re 16,R26,10720,drag coefficient,2.2037,,,15.2,1.3e-12
+subsonic cylinder Kn 0.05 Re 14,R26,10720,wake length,0.297676,0.337,"D, DSMC",14.3,1.3e-12
+subsonic cylinder Kn 0.05 Re 14,R26,10720,separation angle,28.7372,30.9,"degrees, DSMC",14.3,1.3e-12
+subsonic cylinder Kn 0.05 Re 14,R26,10720,drag coefficient,2.30575,,,14.3,1.3e-12
+subsonic cylinder Kn 0.05 Re 12,R26,10720,wake length,0.199908,,"D, DSMC",14.0,1.2e-12
+subsonic cylinder Kn 0.05 Re 12,R26,10720,separation angle,24.4447,,"degrees, DSMC",14.0,1.2e-12
+subsonic cylinder Kn 0.05 Re 12,R26,10720,drag coefficient,2.44939,,,14.0,1.2e-12
+subsonic cylinder Kn 0.05 Re 10,R26,10720,wake length,0.0992423,,"D, DSMC",13.9,1.3e-12
+subsonic cylinder Kn 0.05 Re 10,R26,10720,separation angle,17.4185,,"degrees, DSMC",13.9,1.3e-12
+subsonic cylinder Kn 0.05 Re 10,R26,10720,drag coefficient,2.65187,,,13.9,1.3e-12
+subsonic cylinder Kn 0.07 Re 14,R13,10720,wake length,0.192643,0.254,"D, DSMC",36.2,7.8e-12
+subsonic cylinder Kn 0.07 Re 14,R13,10720,separation angle,26.7669,27.2,"degrees, DSMC",36.2,7.8e-12
+subsonic cylinder Kn 0.07 Re 14,R13,10720,drag coefficient,2.36152,,,36.2,7.8e-12
+subsonic cylinder Kn 0.07 Re 16,R13,10720,wake length,0.214833,0.266,"D, DSMC",35.1,2.1e-12
+subsonic cylinder Kn 0.07 Re 16,R13,10720,separation angle,27.8024,27.8,"degrees, DSMC",35.1,2.1e-12
+subsonic cylinder Kn 0.07 Re 16,R13,10720,drag coefficient,2.30885,,,35.1,2.1e-12
+subsonic cylinder Kn 0.07 Re 17,R13,10720,wake length,0.199746,,"D, DSMC",73.7,1.7e-12
+subsonic cylinder Kn 0.07 Re 17,R13,10720,separation angle,26.8258,,"degrees, DSMC",73.7,1.7e-12
+subsonic cylinder Kn 0.07 Re 17,R13,10720,drag coefficient,2.30257,,,73.7,1.7e-12
+subsonic cylinder Kn 0.07 Re 18,R13,10720,wake length,0.156906,0.144,"D, DSMC",75.7,1.6e-12
+subsonic cylinder Kn 0.07 Re 18,R13,10720,separation angle,24.1364,22.2,"degrees, DSMC",75.7,1.6e-12
+subsonic cylinder Kn 0.07 Re 18,R13,10720,drag coefficient,2.3107,,,75.7,1.6e-12
+subsonic cylinder Kn 0.07 Re 19,R13,10720,wake length,0.0807465,,"D, DSMC",33.5,1.9e-12
+subsonic cylinder Kn 0.07 Re 19,R13,10720,separation angle,17.6009,,"degrees, DSMC",33.5,1.9e-12
+subsonic cylinder Kn 0.07 Re 19,R13,10720,drag coefficient,2.33564,,,33.5,1.9e-12
+subsonic cylinder Kn 0.07 Re 19.5,R13,10720,wake length,0.0296238,,"D, DSMC",34.1,1.7e-12
+subsonic cylinder Kn 0.07 Re 19.5,R13,10720,separation angle,10.0902,,"degrees, DSMC",34.1,1.7e-12
+subsonic cylinder Kn 0.07 Re 19.5,R13,10720,drag coefficient,2.35594,,,34.1,1.7e-12
+subsonic cylinder Kn 0.07 Re 12,R13,10720,wake length,0.133834,,"D, DSMC",40.9,1.4e-12
+subsonic cylinder Kn 0.07 Re 12,R13,10720,separation angle,23.1279,,"degrees, DSMC",40.9,1.4e-12
+subsonic cylinder Kn 0.07 Re 12,R13,10720,drag coefficient,2.46962,,,40.9,1.4e-12
+subsonic cylinder Kn 0.07 Re 10,R13,10720,wake length,0.0584527,,"D, DSMC",58.2,2.2e-12
+subsonic cylinder Kn 0.07 Re 10,R13,10720,separation angle,15.9138,,"degrees, DSMC",58.2,2.2e-12
+subsonic cylinder Kn 0.07 Re 10,R13,10720,drag coefficient,2.64555,,,58.2,2.2e-12
+subsonic cylinder Kn 0.07 Re 14,R26,10720,wake length,0.215845,0.254,"D, DSMC",14.8,1.6e-12
+subsonic cylinder Kn 0.07 Re 14,R26,10720,separation angle,26.0266,27.2,"degrees, DSMC",14.8,1.6e-12
+subsonic cylinder Kn 0.07 Re 14,R26,10720,drag coefficient,2.3621,,,14.8,1.6e-12
+subsonic cylinder Kn 0.07 Re 16,R26,10720,wake length,0.251468,0.266,"D, DSMC",14.3,2.0e-12
+subsonic cylinder Kn 0.07 Re 16,R26,10720,separation angle,27.6569,27.8,"degrees, DSMC",14.3,2.0e-12
+subsonic cylinder Kn 0.07 Re 16,R26,10720,drag coefficient,2.31488,,,14.3,2.0e-12
+subsonic cylinder Kn 0.07 Re 17,R26,10720,wake length,0.243904,,"D, DSMC",14.3,1.9e-12
+subsonic cylinder Kn 0.07 Re 17,R26,10720,separation angle,27.2675,,"degrees, DSMC",14.3,1.9e-12
+subsonic cylinder Kn 0.07 Re 17,R26,10720,drag coefficient,2.31243,,,14.3,1.9e-12
+subsonic cylinder Kn 0.07 Re 18,R26,10720,wake length,0.206914,0.144,"D, DSMC",14.4,1.9e-12
+subsonic cylinder Kn 0.07 Re 18,R26,10720,separation angle,25.5516,22.2,"degrees, DSMC",14.4,1.9e-12
+subsonic cylinder Kn 0.07 Re 18,R26,10720,drag coefficient,2.32535,,,14.4,1.9e-12
+subsonic cylinder Kn 0.07 Re 19,R26,10720,wake length,0.131695,,"D, DSMC",15.3,1.6e-12
+subsonic cylinder Kn 0.07 Re 19,R26,10720,separation angle,21.1303,,"degrees, DSMC",15.3,1.6e-12
+subsonic cylinder Kn 0.07 Re 19,R26,10720,drag coefficient,2.35626,,,15.3,1.6e-12
+subsonic cylinder Kn 0.07 Re 19.5,R26,10720,wake length,0.0774658,,"D, DSMC",14.5,2.4e-12
+subsonic cylinder Kn 0.07 Re 19.5,R26,10720,separation angle,16.58,,"degrees, DSMC",14.5,2.4e-12
+subsonic cylinder Kn 0.07 Re 19.5,R26,10720,drag coefficient,2.38011,,,14.5,2.4e-12
+subsonic cylinder Kn 0.07 Re 12,R26,10720,wake length,0.147131,,"D, DSMC",13.6,1.6e-12
+subsonic cylinder Kn 0.07 Re 12,R26,10720,separation angle,21.8789,,"degrees, DSMC",13.6,1.6e-12
+subsonic cylinder Kn 0.07 Re 12,R26,10720,drag coefficient,2.46686,,,13.6,1.6e-12
+subsonic cylinder Kn 0.07 Re 10,R26,10720,wake length,0.061002,,"D, DSMC",13.8,2.0e-12
+subsonic cylinder Kn 0.07 Re 10,R26,10720,separation angle,13.8312,,"degrees, DSMC",13.8,2.0e-12
+subsonic cylinder Kn 0.07 Re 10,R26,10720,drag coefficient,2.64075,,,13.8,2.0e-12
+cylinder Re 0.5 Kn 0.1,R13,4176,drag coefficient,15.7606,,DSMC,8.1,6.5e-13
+cylinder Re 0.5 Kn 0.2,R13,4176,drag coefficient,14.7204,14.79,DSMC,9.3,1.8e-12
+cylinder Re 0.5 Kn 0.3,R13,4176,drag coefficient,13.5676,,DSMC,11.9,3.3e-12
+cylinder Re 0.5 Kn 0.4,R13,4176,drag coefficient,12.3524,13.57,DSMC,65.7,5.1e-12
+cylinder Re 0.5 Kn 0.6,R13,4176,drag coefficient,9.97811,11.73,DSMC,57.9,4.2e-12
+cylinder Re 0.5 Kn 0.8,R13,4176,drag coefficient,7.935,10.47,DSMC,6.6,8.2e-12
+cylinder Re 0.5 Kn 1,R13,4176,drag coefficient,6.31555,9.33,DSMC,77.3,9.0e-12
+cylinder Re 0.5 Kn 0.1,R26,4176,drag coefficient,15.757,,DSMC,4.9,8.7e-13
+cylinder Re 0.5 Kn 0.2,R26,4176,drag coefficient,14.8699,14.79,DSMC,5.0,1.3e-12
+cylinder Re 0.5 Kn 0.3,R26,4176,drag coefficient,14.0228,,DSMC,6.1,2.1e-12
+cylinder Re 0.5 Kn 0.4,R26,4176,drag coefficient,13.2348,13.57,DSMC,5.0,3.2e-12
+cylinder Re 0.5 Kn 0.6,R26,4176,drag coefficient,11.8701,11.73,DSMC,5.2,5.0e-12
+cylinder Re 0.5 Kn 0.8,R26,4176,drag coefficient,10.7655,10.47,DSMC,5.5,6.3e-12
+cylinder Re 0.5 Kn 1,R26,4176,drag coefficient,9.86772,9.33,DSMC,6.6,8.7e-12
+grain_slow,R13,24744,drag,0.367388,0.371571,"p L^2, DSMC",36.6,7.7e-13
+grain_slow,R13,24744,heat,0.0378457,0.0344702,"p sqrt(RT) L^2, DSMC",36.6,7.7e-13
+grain_slow,R13,24744,ux,1.56169,,"% of range in the plane y = 0, DSMC (scatter 1.2 %)",36.6,7.7e-13
+grain_slow,R13,24744,uz,1.74651,,"% of range in the plane y = 0, DSMC (scatter 1.6 %)",36.6,7.7e-13
+grain_slow,R13,24744,rho,2.65161,,"% of range in the plane y = 0, DSMC (scatter 2.5 %)",36.6,7.7e-13
+grain_slow,R13,24744,T,9.76325,,"% of range in the plane y = 0, DSMC (scatter 9 %)",36.6,7.7e-13
+grain_slow,R13,24744,p,2.10192,,"% of range in the plane y = 0, DSMC (scatter 1.9 %)",36.6,7.7e-13
+grain_slow,R26,24744,drag,0.373256,0.371571,"p L^2, DSMC",183.5,4.3e-13
+grain_slow,R26,24744,heat,0.0376713,0.0344702,"p sqrt(RT) L^2, DSMC",183.5,4.3e-13
+grain_slow,R26,24744,ux,1.32704,,"% of range in the plane y = 0, DSMC (scatter 1.2 %)",183.5,4.3e-13
+grain_slow,R26,24744,uz,1.69152,,"% of range in the plane y = 0, DSMC (scatter 1.6 %)",183.5,4.3e-13
+grain_slow,R26,24744,rho,2.67067,,"% of range in the plane y = 0, DSMC (scatter 2.5 %)",183.5,4.3e-13
+grain_slow,R26,24744,T,9.82836,,"% of range in the plane y = 0, DSMC (scatter 9 %)",183.5,4.3e-13
+grain_slow,R26,24744,p,2.05947,,"% of range in the plane y = 0, DSMC (scatter 1.9 %)",183.5,4.3e-13

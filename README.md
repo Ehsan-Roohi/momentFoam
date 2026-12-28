@@ -9,7 +9,8 @@ flow, flow driven by pressure or by moving walls, bodies in subsonic and superso
 
 Results, an interactive view of the shocks and first steps are on the [web page of momentFoam](https://ehsan-roohi.github.io/Boltzmann-SI/momentFoam/).
 
-Version 0.2.2, December 2026: planar flow at larger Knudsen numbers is solved faster with the default settings, a cavity at Kn 0.7 with R13 in 4 s and not 95 s. The change to a direct factorisation comes early enough now, and an error in it is corrected.
+Version 0.2.3, December 2026: the direct factorisation for planar flow works by blocks. A cavity of 4 096 cells takes R26 6 s and not 26 s, with half of the memory, and it holds for larger domains: the cylinder of Gu, Barber, John and Emerson (2019) with its outer boundary at 240 diameters.
+Version 0.2.2: planar flow at larger Knudsen numbers goes over to that factorisation in time, a cavity at Kn 0.7 with R13 in 3 s and not 95 s.
 Version 0.2.1: bodies in streams near the speed of sound, by a free stream that lets waves out (`farField`). Version 0.2 brought the R26 equations. Developed by Ehsan Roohi, University of Massachusetts Amherst, with the AI assistant Claude.
 "What it does not do" below names the limits that were found. Beyond the reach of both sets of equations, at larger Knudsen numbers,
 [boltzmannFoam](https://github.com/Ehsan-Roohi/boltzmannFoam) solves the Boltzmann equation itself on the same kind of mesh.
@@ -26,12 +27,12 @@ and 28 % at Mach 4. R26 costs two to ten times the time and three to four times 
     applications/Allwmake                 # both programs, two to three minutes; one: applications/Allwmake momentFoamR26
 
 The headers of Eigen 3 are needed (package `libeigen3-dev`, or `EIGEN_INC=<folder>`). Intel's MKL (`MKL_DIR` or `MKLROOT`) is used if it is found, for the direct factorisation
-in wedges and in one dimension; without it Eigen does this more slowly, with the same results. The programs go to `$FOAM_USER_APPBIN`,
+of planar flow, wedges and flow in one dimension; without it Eigen does this, more slowly and on smaller meshes, with the same results. The programs go to `$FOAM_USER_APPBIN`,
 or to `bin` in this folder if that cannot be written to.
 
-    tests/Alltest                         # twelve cases with R13 and eleven with R26 against reference loads, five to eight minutes on two cores
+    tests/Alltest                         # twelve cases with R13 and eleven with R26 against reference loads, three to six minutes on two cores
     python3 tests/equations/equations.py  # the R26 equations against integration over the molecular velocity (g++, numpy)
-    python3 validation/run.py             # both programs in cavities, channels, over a step and around a grain, against DSMC and other solutions, about half an hour (numpy)
+    python3 validation/run.py             # both programs in cavities, channels, over a step, around cylinders and a grain, against DSMC and other solutions, about an hour (numpy, scipy)
 
 On a cluster build and test in a job. On Unity (UMass), with v2512:
 
@@ -48,25 +49,25 @@ In a batch job there (version 0.2, December 2026, four cores of a Xeon Gold 6148
 
 | tutorial | flow | cells | R13 | R26 |
 |---|---|---|---|---|
-| `particle` | a grain given as STL surface, snappyHexMesh, slow stream, Kn 0.1 | 9 988 | 14 s | 52 s |
-| `sphereMach2` | sphere at Mach 2, Kn 0.1, snappyHexMesh, compared with DSMC | 10 464 | 44 s | 4 to 7 min |
-| `cylinderMach0.8` | cylinder at Mach 0.8, Kn 0.1, compared with DSMC | 3 072 | 5 s | 27 s |
-| `cylinderMach1.8` | cylinder at Mach 1.8, Kn 0.1, compared with DSMC | 3 072 | 4 s | 17 s |
-| `cylinderMach2` | cylinder at Mach 2, Kn 0.1, compared with DSMC | 2 048 | 3 s | ends at Mach 1.8 |
-| `cylinderMach5` | cylinder at Mach 5, Kn 0.1, compared with DSMC | 3 072 | 13 s | - |
-| `sphereSlow` | sphere in a slow stream, Kn 0.4, a wedge, compared with experiments | 1 280 | 3 s | 18 s |
-| `normalShock` | shock at Mach 4, compared with DSMC | 260 | 0.3 s | 0.8 s |
-| `normalShockPrecursor` | shock at Mach 8 with the kinetic-precursor closure, compared with DSMC | 560 | 2 s | - |
-| `ring` | gas between two rotating cylinders of different temperature, compared with the exact solution of the linear R13 equations | 2 048 | 2 s | 6 s |
-| `channel` | channel driven by a body force, cyclic patches, compared with a published R13 code | 64 | 0.05 s | 0.1 s |
-| `channelShakhov` | the same with the relaxation model, Kn 0.4, compared with the kinetic equation | 160 | 0.1 s | 0.7 s |
-| `couette` | Couette flow of Gu and Emerson (2009), Kn 0.1 | 160 | 0.05 s | 0.2 s |
-| `cavity3D` | lid-driven flow in a cube, Kn 0.1 | 4 000 | 8 s | 29 s |
-| `backwardStep` | step between two pressures | 4 352 | 6 s | 13 s |
-| `ductSI` | argon through a square duct, SI units | 1 536 | 2 s | 8 s |
+| `particle` | a grain given as STL surface, snappyHexMesh, slow stream, Kn 0.1 | 9 988 | 10 s | 42 s |
+| `sphereMach2` | sphere at Mach 2, Kn 0.1, snappyHexMesh, compared with DSMC | 10 464 | 36 s | 5 to 6 min |
+| `cylinderMach0.8` | cylinder at Mach 0.8, Kn 0.1, compared with DSMC | 3 072 | 5 s | 21 s |
+| `cylinderMach1.8` | cylinder at Mach 1.8, Kn 0.1, compared with DSMC | 3 072 | 3 s | 17 s |
+| `cylinderMach2` | cylinder at Mach 2, Kn 0.1, compared with DSMC | 2 048 | 2 s | ends at Mach 1.8 |
+| `cylinderMach5` | cylinder at Mach 5, Kn 0.1, compared with DSMC | 3 072 | 6 s | - |
+| `sphereSlow` | sphere in a slow stream, Kn 0.4, a wedge, compared with experiments | 1 280 | 1 s | 5 s |
+| `normalShock` | shock at Mach 4, compared with DSMC | 260 | 0.1 s | 0.2 s |
+| `normalShockPrecursor` | shock at Mach 8 with the kinetic-precursor closure, compared with DSMC | 560 | 0.7 s | - |
+| `ring` | gas between two rotating cylinders of different temperature, compared with the exact solution of the linear R13 equations | 2 048 | 1 s | 3 s |
+| `channel` | channel driven by a body force, cyclic patches, compared with a published R13 code | 64 | 0.01 s | 0.04 s |
+| `channelShakhov` | the same with the relaxation model, Kn 0.4, compared with the kinetic equation | 160 | 0.1 s | 0.4 s |
+| `couette` | Couette flow of Gu and Emerson (2009), Kn 0.1 | 160 | 0.03 s | 0.1 s |
+| `cavity3D` | lid-driven flow in a cube, Kn 0.1 | 4 000 | 6 s | 25 s |
+| `backwardStep` | step between two pressures | 4 352 | 3 s | 8 s |
+| `ductSI` | argon through a square duct, SI units | 1 536 | 1 s | 6 s |
 
-Solver times on two cores of a cloud machine with MKL, all in one afternoon; at other hours the same machine was twice as fast. Start from the tutorial that is closest to your flow. A sphere in 78 214 cells
-(a million unknowns) takes R13 95 s and 3.4 GB of memory at the faster speed.
+Solver times on two cores of a cloud machine with MKL, all in one morning; at other hours the same machine was up to twice as slow. Start from the tutorial that is closest to your flow. A sphere in 78 214 cells
+(a million unknowns) took R13 95 s and 3.4 GB of memory.
 
 **Your own geometry.** Make the mesh, look at the names of its patches in `constant/polyMesh/boundary`, and give each of them a
 condition in `constant/momentProperties`:
@@ -102,6 +103,8 @@ pressure of the stream. How far away the boundary has to be, for a cylinder at K
 | 40 diameters | +0.5 | -0.1 | -0.7 | -1.2 | +0.1 | +0.1 | +0.2 | 0.0 | 0.0 |
 
 From Mach 1.5 on 4 diameters are enough. Below Mach 0.5 and between Mach 0.7 and 1.1 take 40; with cells that grow outwards by 8 % from one to the next that is 79 layers of cells in place of 61 for 10 diameters.
+The wake needs more than the drag: at Mach 0.87 and Kn 0.05 the vortices behind the cylinder are 0.31 diameters long with the boundary at 30 diameters, 0.23 at 60, 0.20 at 120 and 0.17 at 240. The drag of very slow flow does too: at Reynolds number 0.5
+it is 9 % too large with the boundary at 30 diameters, 2 % at 100 and 0.7 % at 200, against 400.
 With `farField fixed`, the condition of version 0.2 (velocity and temperature of the stream where it enters, its pressure where it leaves), and the boundary at 4 diameters the same cylinder has 66 % too much drag at Mach 0.45 and
 did not converge within a minute from Mach 0.6 to 1.5. At 20 diameters a stream of Mach 0.8 could choke: the run converged, but to a gas that in front has 1.76 times the density of the stream. Use `fixed` where a patch `freeStream` stands for an
 inlet with a given velocity.
@@ -153,7 +156,7 @@ If the folder of the start time holds the fields `rho U T q sigma`, the run star
 `tolerance 1e-9` (largest residual), `courant0` (first pseudo-time step; without it 1e4, nearly Newton's method, and if that fails 2 and 0.05), `maxIter 400`,
 `krylovTolerance 1e-3`, `krylovSteps`, `verbose`, `preconditioner auto|lu|ilu` (auto: incomplete factorisation with `fill 2` levels; above 15 000 cells with a correction over groups of
 `coarseCells 50` cells, and in three dimensions `fill 1`; direct factorisation for wedges and one dimension, and for planar flow from where 100 iterations have been too few three times in a row, as they are at
-Kn above 0.2. That change is made up to 40 000 cells and boundary faces with R13 and 11 000 with R26, without MKL up to 6 000 and 1 700. If a planar case does not converge on a finer mesh, set `lu`).
+Kn above 0.2. That change is made up to 80 000 cells and boundary faces with R13 and 22 000 with R26, without MKL up to 6 000 and 1 700. If a planar case does not converge on a finer mesh, set `lu`. In a large domain or at Kn above 0.2 `lu` from the start saves time).
 
 For streams faster than sound the program goes to the solution by stages, and the log names them. You can change: `dissipation 1` (third order, in place of the
 kinetic part of the flux of Rhie and Chow), `dissipationStages (1 0.3 0.1 0)` (first-order dissipation on the way), `startMach` (2.5 for bodies, 4 for a normal
@@ -393,6 +396,39 @@ steps (0.6, 0.8, 1). The error follows the Knudsen number more than the speed of
 R26 reaches Kn 0.4 in steps from the solution at Kn 0.25 (`startMach 100; dissipationStages (0);` and the fields of that solution in the folder 0); at 0.45 none was found. The script takes `preconditioner lu` for all of these cases. The outer
 boundary is at five diameters, at Kn 1 and at Mach 5 at ten: at Kn 0.5 R13 does not converge with it at four diameters, at Kn 1 not at five. At Mach 10 with Kn 0.25 the run got to Mach 8, at Mach 5 with Kn 0.5 to Mach 4.
 
+**Cylinder in a subsonic stream, Gu, Barber, John and Emerson (2019)**, with the wall at the temperature of the stream. At one Kn the Mach number rises with the Reynolds number (it is 0.62 Re Kn), and the vortices behind the cylinder grow first
+and then shrink again. At Kn 0.05 and 0.07 their length from `momentFoamR26` is within 0.025 diameters of the R26 solution in that article (0.012 in the mean), from `momentFoamR13` within 0.029 of its R13 solution; from the DSMC of the article
+they differ by 0.034 and 0.042 in the mean. The angle where the flow separates is within a degree of theirs for R26, but for 2.5 and 3.2 degrees where the vortices are about to vanish; R13 is 3 to 6 degrees above theirs there. Drag at Reynolds number 0.5:
+
+| Kn | 0.2 | 0.4 | 0.6 | 0.8 | 1 |
+|---|---|---|---|---|---|
+| DSMC of the article | 14.79 | 13.57 | 11.73 | 10.47 | 9.33 |
+| `momentFoamR26` | 14.87 (+0.5 %) | 13.23 (-2.5 %) | 11.87 (+1.2 %) | 10.77 (+2.8 %) | 9.87 (+5.8 %) |
+| `momentFoamR13` | 14.72 (-0.5 %) | 12.35 (-9 %) | 9.98 (-15 %) | 7.94 (-24 %) | 6.32 (-32 %) |
+
+Up to Kn 0.4 the drag is within 2 % of the R26 and R13 solutions of the article; at Kn 0.8 theirs are 7 and 11 % lower. For R13 the conditions at the wall make differences of this size: with `wallConditions Onsager` its drag at Kn 0.8 is 7.04, theirs 7.05,
+though at Kn 0.3 to 0.6 it is then 3 to 4 % below theirs. For R26 no choice of the wall conditions or closures that has a solution changes the drag by more than 0.3 %. With the sign that Gu and Emerson (2009)
+published for the term 2 theta d_k m_ijk (`closureCoefficients { divm -2; }`, see Couette flow above) the drag is that of the article at Kn 0.3 and 0.4, 13.88 and 13.03 against 13.90 and 13.02, but still 4 % higher at Kn 0.8, and in five of
+six flows at Kn 0.05 and 0.07 the angle of separation is then 1 to 2 degrees above that of the article, from which it differs by less than 0.5 with the right sign. So the cause of the 7 % is not known; around a sphere the program agrees with the closed solution of the linear R26 equations (above). Half of the flow is solved, viscosity ~ T^0.83, on 80 x 134 cells with the outer boundary at 240 diameters, for the drag on 48 x 87 with
+400 diameters (`validation/run.py subsonic0.05 subsonic0.07 slow`). The values of the article were read off its figures 9 and 4b.
+
+![Cylinder in a subsonic stream: length of the wake, angle of separation, drag at Reynolds number 0.5, and the speed around the cylinder at Reynolds numbers 14, 22 and 28](validation/gu2019.png)
+
+**The grain of `tutorials/particle` in a stream**, Kn 0.1 with its length, its wall at the temperature of the stream, against DSMC. In a slow stream, Mach 0.31, the outer boundary of momentFoam is 32 lengths away (24 744 cells of snappyHexMesh, R13 37 s, R26
+3 min). The box of DSMC ends 2 to 3 lengths from the grain. That is too near for the molecules of the undisturbed stream to come in there: the drag is then 9 % larger. They come in with the density, velocity and temperature that the R26 solution has at the same place
+(`validation/dsmc/inflow.py`), so that both flows are those of an unbounded stream. Fields: velocity along and across the stream, density and pressure in the plane through the grain, root of the mean square difference in % of the range, of means over squares of 0.2 lengths:
+
+| Mach | quantity | DSMC | R13 | R26 |
+|---|---|---|---|---|
+| 0.31 | drag, p L^2 | 0.3716 +- 0.0011 | 0.3674 (-1.1 %) | 0.3733 (+0.5 %) |
+| | fields | scatter 1.2, 1.6, 2.5, 1.9 | 1.6, 1.7, 2.7, 2.1 | 1.3, 1.7, 2.7, 2.1 |
+
+![The grain in the slow stream, momentFoam with R26 above and DSMC below: speed and streamlines in the plane through the grain, pressure on the grain](validation/grain_slow.jpg)
+
+The differences in the fields of the slow stream are hardly larger than the scatter of DSMC. The heat that the slow stream brings to the grain is small: 0.0377 p sqrt(RT) L^2 with R26, 0.0345 +- 0.0013 in DSMC.
+
+![Velocity and pressure on lines through the grain at Mach 0.31](validation/grain_line.png)
+
 **The channel and the cavity of Yang, Tang and Yang (2019)**, who solved R13, R26 and the BGK model with discrete velocities (DVM). In the channel momentFoam has the velocity of their R13 within 0.2 and 0.4 % at Kn 0.1 and 0.5, that of
 their R26 within 0.1 %; at Kn 1 their curves are 9.4 and 3.5 % away from momentFoam, which is within 0.3 % of the exact solution of the linear equations there. In the cavity with a lid at 10 m/s the velocity of R26 is within 0.7 % of
 the range of their DVM at Kn 0.1 and 0.9 % at Kn 0.01, that of R13 within 2.1 and 0.9 %. The heat flux of R26 is within 3.4 % of that of their R26 where the walls are more than a tenth of the width away. Next to the walls it is not:
@@ -547,3 +583,4 @@ endorsed by OpenCFD Limited.
 16. M. D. Allen, O. G. Raabe, Slip correction measurements of spherical solid aerosol particles in an improved Millikan apparatus, Aerosol Sci. Technol. 4 (1985) 269.
 17. E. Roohi, Regularised moment equations in strong shock waves: a kinetic-precursor closure and the origin of kinks, arXiv:2612.01790 (2026).
 18. F. J. Alexander, A. L. Garcia, B. J. Alder, Cell size dependence of transport coefficients in stochastic particle algorithms, Phys. Fluids 10 (1998) 1540.
+19. X. J. Gu, R. W. Barber, B. John, D. R. Emerson, Non-equilibrium effects on flow past a circular cylinder in the slip and early transition regime, J. Fluid Mech. 860 (2019) 654.

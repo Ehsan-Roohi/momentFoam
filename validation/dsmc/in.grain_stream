@@ -1,0 +1,65 @@
+# The grain of tutorials/particle in a stream of argon at 300 K with lambda/L = 0.1, diffuse wall at 300 K. Maxwell molecules (ar.vss): viscosity ~ T.
+#   python3 stl_to_surf.py ../../tutorials/particle/constant/triSurface/particle.stl grain.surf
+#   mpirun -np 2 spa_mpi -in in.grain_stream -var Ma 0.309838668 -var name grain_slow -var settle 3000 -var blocks 3 -var sides file
+#   mpirun -np 2 spa_mpi -in in.grain_stream -var Ma 2 -var name grain_Ma2 -var settle 1000 -var blocks 2 -var fnum 6.0e14
+#   python3 stream.py grain_slow 0.309838668 grain.surf ../reference/grain_slow.npz; python3 stream.py grain_Ma2 2 grain.surf ../reference/grain_Ma2.npz
+# lambda = mu sqrt(pi R T/2)/p of the stream. Time in units of L/sqrt(R T): 4.0019e-3 s. First "settle" steps of twice the length with a quarter of the molecules, then means over "blocks" times "length" steps.
+# The length of the grain is 1 m in a thin gas, not 1e-6 m in a dense one, which is the same flow: SPARTA allows a hit an absolute error of 1e-16 m^2 (geometry.cpp), and on triangles of a grain of 1e-6 m the hits then go to the wrong triangles.
+# At Mach 2 the molecules of the stream come in through all sides. In the slow stream the sides are too near for that (the drag would be 10 % larger): there the molecules come in as in an unbounded stream (sides file: grain_slow.inflow, made by inflow.py).
+variable Ma index 2
+variable name index grain_Ma2
+variable sides index stream
+variable dt index 4.0e-5
+variable settle index 1000
+variable mix index 200
+variable every index 2
+variable length index 1200
+variable blocks index 2
+variable fnum index 3.0e14
+variable u equal 322.5932697*v_Ma
+variable coarse equal 4*v_fnum
+variable twice equal 2*v_dt
+seed 90211
+units si
+dimension 3
+global gridcut 0.0 comm/sort yes surfmax 800
+boundary o o o
+create_box -2.0 3.0 -2.4 2.4 -2.4 2.4
+create_grid 100 96 96
+balance_grid rcb cell
+species ar.species Ar
+mixture gas Ar nrho 1.726920512219e+19 temp 300.0 vstream ${u} 0 0
+global nrho 1.726920512219e+19 fnum ${coarse}
+read_surf grain.surf
+surf_collide grain diffuse 300.0 1.0
+surf_modify all collide grain
+collide vss gas ar.vss
+collide_modify nearcp yes 32
+create_particles gas n 0
+balance_grid rcb part
+if "${sides} == stream" then "fix in emit/face gas all" else &
+  "fix x0 emit/face/file gas xlo ${name}.inflow xlo" "fix x1 emit/face/file gas xhi ${name}.inflow xhi" "fix y0 emit/face/file gas ylo ${name}.inflow ylo" &
+  "fix y1 emit/face/file gas yhi ${name}.inflow yhi" "fix z0 emit/face/file gas zlo ${name}.inflow zlo" "fix z1 emit/face/file gas zhi ${name}.inflow zhi"
+timestep ${twice}
+stats 200
+stats_style step cpu np ncoll nscoll
+run ${settle}
+scale_particles all 4
+global fnum ${fnum}
+timestep ${dt}
+balance_grid rcb part
+run ${mix}
+reset_timestep 0
+compute f grid all gas n nrho u v w
+compute t thermal/grid all gas temp press
+compute s surf all all press px py pz etot
+compute l surf all all fx fy fz etot norm flow
+compute r reduce sum c_l[1] c_l[2] c_l[3] c_l[4]
+fix r ave/time 1 100 100 c_r[*] file ${name}.loads
+variable n equal v_length/v_every
+fix g ave/grid all ${every} ${n} ${length} c_f[*] c_t[*]
+fix s ave/surf all 1 ${length} ${length} c_s[*]
+dump g grid all ${length} ${name}.grid.* id xlo ylo zlo xhi yhi zhi f_g[*]
+dump s surf all ${length} ${name}.surf.* id f_s[*]
+variable steps equal v_length*v_blocks
+run ${steps}

@@ -5,7 +5,7 @@ with a discrete-velocity solution (channel) and with exact solutions of the line
     . <OpenFOAM>/etc/bashrc
     python3 validation/run.py [flow ...] [--models R13 R26 R26g] [--cells n] [--threads 2] [--keep folder [--reuse]] [--csv file]
 
-flows: cavity0.05 cavity0.1 cavity0.2 cavity0.4 cavity0.7 cavity1 cavity2 cavity5 cavity0.1_Ma1 cavity0.4_Ma1 cavity1_Ma1 cylinder0.25 cylinder0.4 cylinder0.5 cylinder1 cylinder0.25_Ma5 heated cube duct step grain yang0.01 yang0.1 channel couette heatedLinear stepLinear  (all: about half an hour on two cores)
+flows: cavity0.05 cavity0.1 cavity0.2 cavity0.4 cavity0.7 cavity1 cavity2 cavity5 cavity0.1_Ma1 cavity0.4_Ma1 cavity1_Ma1 cylinder0.25 cylinder0.4 cylinder0.5 cylinder1 cylinder0.25_Ma5 subsonic0.05 subsonic0.07 slow heated cube duct step grain grain_slow yang0.01 yang0.1 channel couette heatedLinear stepLinear  (all: about half an hour on two cores)
 
 Units of all results: length L, density rho0, temperature T0, velocity sqrt(R T0), pressure and stress p0, heat flux p0 sqrt(R T0).
 Kn = lambda/L with lambda = mu sqrt(pi R T/2)/p, so that the entry `viscosity` is Kn sqrt(2/pi).
@@ -27,10 +27,10 @@ from foamio import read, last
 
 # ---- cases -------------------------------------------------------------------------------------------------------------------------------
 def box(nx, ny, nz, lx, ly, lz, patches, o=0.0, grading='1 1 1'):
-    """block mesh of a box with one corner at (o o o); patches: name -> (type and entries, sides), sides out of x0 x1 y0 y1 z0 z1"""
+    """block mesh of a box with one corner at (o o o) or at o; patches: name -> (type and entries, sides), sides out of x0 x1 y0 y1 z0 z1"""
     F = dict(x0='(0 4 7 3)', x1='(2 6 5 1)', y0='(1 5 4 0)', y1='(3 7 6 2)', z0='(0 3 2 1)', z1='(4 5 6 7)')
     b = ' '.join('%s { type %s; faces ( %s ); }' % (n, t, ' '.join(F[s] for s in sides.split())) for n, (t, sides) in patches.items())
-    v = ' '.join('(%g %g %g)' % (o + x*lx, o + y*ly, o + z*lz) for z in (0, 1) for x, y in ((0, 0), (1, 0), (1, 1), (0, 1)))
+    o = o if isinstance(o, tuple) else (o, o, o); v = ' '.join('(%g %g %g)' % (o[0] + x*lx, o[1] + y*ly, o[2] + z*lz) for z in (0, 1) for x, y in ((0, 0), (1, 0), (1, 1), (0, 1)))
     return ('scale 1; vertices ( %s );\n' % v
             + 'blocks ( hex (0 1 2 3 4 5 6 7) (%d %d %d) simpleGrading (%s) );\nboundary ( %s );\n' % (nx, ny, nz, grading, b))
 
@@ -60,9 +60,9 @@ mergeTolerance 1e-6;
 
 
 SOLVED = {}
-def solve(name, model, mesh, properties, stl=None, inside=None, solution='', start=None):
+def solve(name, model, mesh, properties, stl=None, inside=None, solution='', start=None, snappy=None):
     """makes the case, the mesh, runs the program; returns the fields and the loads of the patches, None if it does not converge. stl: a body that snappyHexMesh cuts out of the
-    block mesh, with cells of half the size at its surface; inside: a point in the gas; solution: entries of system/momentSolution;
+    block mesh, with cells of half the size at its surface (or as snappy says); inside: a point in the gas; solution: entries of system/momentSolution;
     start: a solution on the same mesh to begin with"""
     exe = 'momentFoam' + model.rstrip('g'); case = os.path.join(OPT.keep, name + '_' + model); done = r'%s converged: ([\d.eE+-]+) s, max\|r\| ([\d.eE+-]+)' % exe
     if case in SOLVED: return SOLVED[case]
@@ -72,13 +72,15 @@ def solve(name, model, mesh, properties, stl=None, inside=None, solution='', sta
     shutil.rmtree(case, ignore_errors=True)
     os.makedirs(case + '/system'); os.makedirs(case + '/constant')
     for f, t in SYSTEM.items(): open(case + '/system/' + f, 'w').write(HEAD % f + t)
-    open(case + '/system/blockMeshDict', 'w').write(HEAD % 'blockMeshDict' + mesh); open(case + '/constant/momentProperties', 'w').write(HEAD % 'momentProperties' + properties)
+    if not callable(mesh): open(case + '/system/blockMeshDict', 'w').write(HEAD % 'blockMeshDict' + mesh)
+    open(case + '/constant/momentProperties', 'w').write(HEAD % 'momentProperties' + properties)
     if solution: open(case + '/system/momentSolution', 'w').write(HEAD % 'momentSolution' + solution)
     if stl:
-        os.makedirs(case + '/constant/triSurface'); shutil.copy(stl, case + '/constant/triSurface/body.stl'); open(case + '/system/snappyHexMeshDict', 'w').write(HEAD % 'snappyHexMeshDict' + SNAPPY % inside)
-    for c in ['blockMesh'] + ['snappyHexMesh -overwrite']*bool(stl) + ['%s -threads %d' % (exe, OPT.threads)]:
+        os.makedirs(case + '/constant/triSurface'); shutil.copy(stl, case + '/constant/triSurface/body.stl'); open(case + '/system/snappyHexMeshDict', 'w').write(HEAD % 'snappyHexMeshDict' + (snappy or SNAPPY) % inside)
+    if callable(mesh): mesh(case)
+    for c in ['blockMesh']*(not callable(mesh)) + ['snappyHexMesh -overwrite']*bool(stl) + ['%s -threads %d' % (exe, OPT.threads)]:
         with open(case + '/log.' + c.split()[0], 'w') as f: subprocess.run(c.split(), cwd=case, stdout=f, stderr=subprocess.STDOUT)
-        if c == 'blockMesh' and start: shutil.copytree(os.path.join(start['case'], last(start['case'])), case + '/0')
+        if start and not os.path.isdir(case + '/0'): shutil.copytree(os.path.join(start['case'], last(start['case'])), case + '/0')
     m = re.search(done, open(case + '/log.' + exe).read())
     if not m: print('   %s: %s did not converge, see %s' % (name, exe, case)); return None
     SOLVED[case] = dict(read_case(case, exe), seconds=float(m.group(1)) + (start['seconds'] if start else 0), residual=float(m.group(2))); return SOLVED[case]
@@ -236,6 +238,61 @@ def cylinder(model, Kn, Ma):
     line('cylinder%g' % Kn + ('' if Ma == 2 else '_Ma%g' % Ma), model, 4*n*(n//3), r, ', '.join(o))
 
 
+def half_ring(n, m, R, ratio):
+    """block mesh around the upper half of a cylinder of diameter 1, plane of symmetry at y = 0: two blocks of m x n/2 cells, from the rear to the top and on to the front, out to the radius R"""
+    s = np.sqrt(.5); P = [(r, 0) for r in (.5, R)] + [(0, r) for r in (.5, R)] + [(-r, 0) for r in (.5, R)]; f = lambda j: ' '.join('(%d %d %d %d)' % (a + j, a + 6 + j, a + 8 + j, a + 2 + j) for a in (0, 2))
+    v = ' '.join('(%.12g %.12g %g)' % (*p, z) for z in (0, .1) for p in P); b = ' '.join('hex (%d %d %d %d %d %d %d %d) (%d %d 1) simpleGrading (%.12g 1 1)' % (a, a+1, a+3, a+2, a+6, a+7, a+9, a+8, m, n//2, ratio) for a in (0, 2))
+    e = ' '.join('arc %d %d (%.12g %.12g %g)' % (a + j + 6*l, a + 2 + j + 6*l, q*r*s, r*s, .1*l) for l in (0, 1) for a, q in ((0, 1), (2, -1)) for j, r in ((0, .5), (1, R))); c = ' '.join('(%d %d %d %d)' % tuple(k + 6*l for k in (a, a+1, a+3, a+2)) for l in (0, 1) for a in (0, 2))
+    return 'scale 1; vertices ( %s );\nblocks ( %s );\nedges ( %s );\nboundary ( cylinder { type wall; faces ( %s ); } stream { type patch; faces ( %s ); } axis { type symmetryPlane; faces ( (0 1 7 6) (4 10 11 5) ); } frontAndBack { type empty; faces ( %s ); } );\n' % (v, b, e, f(0), f(1), c)
+
+
+NUMBER = re.compile(r'-?\d+(?:\.\d*)?(?:[eE][-+]?\d+)?')
+def on_the_line(a, b, s):
+    """start fields a + s (b - a) from two solutions on the same mesh, number by number; a if the files do not match"""
+    to = os.path.join(OPT.keep, 'start'); shutil.rmtree(to, ignore_errors=True); os.makedirs(to + '/1'); A, B = (os.path.join(r['case'], last(r['case'])) for r in (a, b))
+    for f in os.listdir(A):
+        x, y = open(os.path.join(A, f)).read(), open(os.path.join(B, f)).read(); u, v = NUMBER.findall(x), NUMBER.findall(y)
+        if len(u) != len(v): return dict(a, seconds=0)
+        it = iter([p if p == q else '%.13g' % (float(p) + s*(float(q) - float(p))) for p, q in zip(u, v)]); open(to + '/1/' + f, 'w').write(NUMBER.sub(lambda _: next(it), x))
+    return dict(case=to, seconds=0)
+
+
+SUBSONIC = {0.05: (20, 22, 24, 23, 26, 27, 28, 28.5, 18, 16, 14, 12, 10), 0.07: (14, 16, 17, 18, 19, 19.5, 12, 10)}                     # Kn: Reynolds numbers, in the order of the runs
+SLOW = 0.1, 0.2, 0.3, 0.4, 0.6, 0.8, 1
+def rings(n, R=240.):
+    """growth and edges of the layers of cells around the cylinder, n cells over half of it: 7 % and 0.012 diameters at the wall for n = 64, finer with n"""
+    g, d = 1.07**(64/n), 0.012*64/n; m = int(np.ceil(np.log(1 + (g - 1)*(R - .5)/d)/np.log(g))); e = np.r_[0, np.cumsum(g**np.arange(m))]; return g, .5 + (R - .5)*e/e[-1]
+def wake(r, n):
+    """length of the wake in diameters and angle of separation in degrees from the rear: where the velocity on the axis and along the wall changes its sign"""
+    e = rings(n)[1]; m = len(e) - 1; th = (np.arange(n) + .5)*np.pi/n; zero = lambda x, y: next((x[k] - y[k]*(x[k+1] - x[k])/(y[k+1] - y[k]) for k in np.flatnonzero((y[:-1] < 0) & (y[1:] >= 0))), 0)
+    u = cells(r, 'ux', (n, m)); u = (9*u[0] - u[1])/8; w = np.sin(th)*wall(r, 'ux', 'cylinder') - np.cos(th)*wall(r, 'uy', 'cylinder'); return max(zero((e[1:] + e[:-1])/2, u) - .5, 0), np.degrees(zero(th, w))
+def subsonic(model, Kn):
+    """cylinder in a subsonic stream, wall at its temperature: wake length and angle of separation against DSMC, R13 and R26 of Gu, Barber, John & Emerson 2019, fig. 9.
+    Half of the flow, 80 cells over the half circle, outer boundary at 240 diameters from the axis: near Mach 0.9 the wake feels it at 60. Viscosity ~ T^0.83, close to Sutherland's law for argon at 300 K"""
+    n = OPT.cells or 80; g, e = rings(n); m = len(e) - 1; S = {}; D = {(l['method'], float(l['Re'])): l for l in csv.DictReader(l for l in open(REF + '/gu2019_cylinder.csv') if l[0] != '#') if float(l['Kn']) == Kn}
+    for Re in SUBSONIC[Kn]:
+        U = Re*mu(Kn); name = lambda K, Re: 'subsonic_Kn%g_Re%g' % (K, Re); a, b = (sorted(S, key=lambda x: abs(x - Re)) + [None, None])[:2]; other = os.path.join(OPT.keep, name(Kn, Re) + '_R13')
+        start = on_the_line(S[a], S[b], (Re - a)/(b - a)) if b else dict(case=other, seconds=0) if model == 'R26' and other in SOLVED else dict(S[a], seconds=0) if a else None
+        if not start and Kn != 0.05: start = SOLVED.get(os.path.join(OPT.keep, name(0.05, Re) + '_' + model))
+        r = solve(name(Kn, Re), model, half_ring(n, m, e[-1], g**(m - 1)), 'gas { viscosity %.12g; viscosityExponent 0.83; }\nboundary { cylinder { type wall; T 1; } stream { type freeStream; p 1; T 1; U (%.12g 0 0); } }\n' % (mu(Kn), U), start=start, solution='preconditioner lu;')
+        if not r: continue
+        S[Re] = r; q = r['patches']['cylinder']; v = zip(('wake length', 'separation angle', 'drag coefficient'), (*wake(r, n), 2*q['Fx']*np.pi/2/q['area']/(U*U/2)), ('wakeLength', 'separationAngle', None), ('D, DSMC', 'degrees, DSMC', '')); o = []
+        for k, x, c, unit in v:
+            ref = {M: float(D[M, Re][c]) for M in ('DSMC', model) if c and (M, Re) in D}; result('subsonic cylinder Kn %g Re %g' % (Kn, Re), model, n*m, r, k, x, ref.get('DSMC', np.nan), unit)
+            o.append('%s %.3f' % (k, x) + ''.join(' (DSMC %.3f)' % y if M == 'DSMC' else ' (their %s %.3f)' % (M, y) for M, y in ref.items()))
+        line('subsonic', model, n*m, r, 'Kn %g Re %g Mach %.2f: %s' % (Kn, Re, U/np.sqrt(5/3), ', '.join(o)))
+
+
+def slow(model):
+    """the same cylinder at Reynolds number 0.5: drag against DSMC, R13 and R26 of the same paper, fig. 4b. Outer boundary at 400 diameters: at 30 it makes the drag 9 % higher"""
+    n = OPT.cells or 48; g, e = rings(n, 400.); m = len(e) - 1; D = {(l['method'], float(l['Kn'])): float(l['CD']) for l in csv.DictReader(l for l in open(REF + '/gu2019_cylinder.csv') if l[0] != '#') if l['CD']}
+    for Kn in SLOW:
+        U = 0.5*mu(Kn); r = solve('slow_Kn%g' % Kn, model, half_ring(n, m, e[-1], g**(m - 1)), 'gas { viscosity %.12g; viscosityExponent 0.83; }\nboundary { cylinder { type wall; T 1; } stream { type freeStream; p 1; T 1; U (%.12g 0 0); } }\n' % (mu(Kn), U), solution='preconditioner lu;')
+        if not r: continue
+        q = r['patches']['cylinder']; c = 2*q['Fx']*np.pi/2/q['area']/(U*U/2); ref = {M: D[M, Kn] for M in ('DSMC', model) if (M, Kn) in D}; result('cylinder Re 0.5 Kn %g' % Kn, model, n*m, r, 'drag coefficient', c, ref.get('DSMC', np.nan), 'DSMC')
+        line('slow', model, n*m, r, 'Kn %g Re 0.5: drag coefficient %.2f%s' % (Kn, c, ''.join(' (%s %.2f)' % ('DSMC' if M == 'DSMC' else 'their ' + M, y) for M, y in ref.items())))
+
+
 def fields(flow, model, N, r, axes, G, R, points, names):
     o = []
     for c in names: o.append((c, difference(linear(axes, G(c), points), R[c]))); result(flow, model, N, r, c, o[-1][1], unit='% of range, DSMC')
@@ -339,6 +396,32 @@ def grain(model):
     line('grain', model, N, r, 'DSMC in brackets: %s; fields, %%: %s' % (', '.join(l), ' '.join('%s %.2f' % a for a in o)))
 
 
+def around(text, spheres):
+    """SNAPPY for a body in a stream: cells are halved once in every sphere (x of the centre, radius; from the smallest on), and at the body as often as in the smallest"""
+    S = [('s%d' % k, x, r, len(spheres) - k) for k, (x, r) in enumerate(spheres)]
+    for a, b in (('name body; }', 'name body; } ' + ' '.join('%s { type searchableSphere; centre (%g 0 0); radius %g; }' % s[:3] for s in S)), ('level (1 1)', 'level (%d %d)' % (2*(len(spheres),))),
+                 ('refinementRegions { }', 'refinementRegions { ' + ' '.join('%s { mode inside; levels ((1e15 %d)); }' % (s[0], s[3]) for s in S) + ' }')):
+        if text.count(a) != 1: sys.exit('no single "%s" in SNAPPY' % a)
+        text = text.replace(a, b)
+    return text
+def in_a_stream(name, model, U, mesh, over=1, **o):
+    """the grain of tutorials/particle in a stream of speed U, Kn 0.1 with its length, wall at the temperature of the stream: force, heat and the plane y = 0 against DSMC, there as means over squares of over x over cells"""
+    R = reference(name); r = solve(name, model, mesh, 'gas { viscosity %.12g; }\nboundary { body { type wall; T 1; } stream { type freeStream; p 1; T 1; U (%.12g 0 0); } }\n' % (mu(0.1), U), **o)
+    if not r: return
+    g = r['patches']['body']; l, o = [], []; C = cell_centres(r['case']); n = len(C)
+    for q, v, ref, e in (('drag', g['Fx'], R['force'][0], R['forceError'][0]), ('heat', g['heat'], R['heat'], R['heatError'])):
+        result(name, model, n, r, q, v, float(ref), 'p L^2, DSMC' if q == 'drag' else 'p sqrt(RT) L^2, DSMC'); l.append('%s %.4f (DSMC %.4f +- %.4f, %+.1f %%)' % (q, v, ref, e, 100*(v/ref - 1)))
+    names = ('ux', 'uz', 'rho', 'T', 'p'); r['f']['p'] = {'': r['f']['rho']['']*r['f']['T']['']}; V = np.stack([r['f'][f][''][:, i] for f, i in (COMP.get(c, (c, 0)) for c in names)], 1); X, Z = np.meshgrid(R['x'], R['z'], indexing='ij'); s = R['compare'] > 0; k = (abs(C - [.5, 0, 0]) < (4, .8, 4)).all(1)
+    v = np.full((*X.shape, len(names)), np.nan); v[s] = scattered(C[k], V[k], np.stack([X[s], 0*X[s], Z[s]], 1)); squares = lambda a: a.reshape(a.shape[0]//over, over, a.shape[1]//over, over).mean((1, 3))
+    for i, c in enumerate(names):
+        a, b = squares(v[..., i]), squares(np.where(s, R[c], np.nan)); q = np.isfinite(b); e = 100*R['%sError%d' % (c, over)]/np.ptp(b[q]); o.append((c, difference(a[q], b[q]), e)); result(name, model, n, r, c, o[-1][1], unit='% of range in the plane y = 0, DSMC (scatter {:.2g} %)'.format(e))
+    line(name, model, n, r, '%s; fields in the plane, %% (scatter of DSMC): %s' % (', '.join(l), ' '.join('%s %.2f (%.2f)' % a for a in o)))
+GRAIN = os.path.join(HERE, '..', 'tutorials', 'particle', 'constant', 'triSurface', 'particle.stl')
+def grain_slow(model):
+    """speed 0.4 sqrt(RT), Mach 0.31. The outer boundary is at 32 lengths; the box of the DSMC run ends at 2 to 3, and molecules come in through its sides with the density, velocity and temperature of the R26 solution there (dsmc/inflow.py)"""
+    n = OPT.cells or 16; in_a_stream('grain_slow', model, 0.4, box(n, n, n, 64, 64, 64, dict(stream=('patch', 'x0 x1 y0 y1 z0 z1')), -32), stl=GRAIN, inside='9.63 9.13 9.17', over=4, snappy=around(SNAPPY, ((0, .85), (.1, 1.3), (.3, 2.1), (.6, 4), (1, 9), (2, 18))))
+
+
 def share(v, r, s): return 100*np.sqrt(np.mean((v - r)[s]**2)/np.mean(r[s]**2))
 LINEAR = 'closure R13-linear; wallConditions Onsager;'; CHI = 'accommodation 1.11241847424669;'; EPS = 1e-4                     # chi~ = 1 of the papers on fenicsR13
 
@@ -377,7 +460,7 @@ def step_linear(model):
     line('step lin', model, N, r, 'against fenicsR13: slope of the pressure over the flow, inlet channel %.4f (%.4f), outlet channel %.4f (%.4f); fields, %%: %s' % (g[0], g[2], g[1], g[3], ' '.join('%s %.2f' % a for a in o)))
 
 
-FLOWS = {**{'cavity%g' % k: (lambda m, k=k: cavity(m, k)) for k in CAVITY}, **{'cavity%g_Ma%g' % k: (lambda m, k=k: cavity(m, *k)) for k in FAST}, **{'cylinder%g' % k + ('' if M == 2 else '_Ma%g' % M): (lambda m, k=k, M=M: cylinder(m, k, M)) for k, M in CYLINDER}, 'heated': heated, 'cube': cube, 'duct': duct, 'step': step, 'grain': grain, 'yang0.01': lambda m: yang(m, 0.01), 'yang0.1': lambda m: yang(m, 0.1), 'channel': channel, 'couette': couette, 'heatedLinear': heated_linear, 'stepLinear': step_linear}
+FLOWS = {**{'cavity%g' % k: (lambda m, k=k: cavity(m, k)) for k in CAVITY}, **{'cavity%g_Ma%g' % k: (lambda m, k=k: cavity(m, *k)) for k in FAST}, **{'cylinder%g' % k + ('' if M == 2 else '_Ma%g' % M): (lambda m, k=k, M=M: cylinder(m, k, M)) for k, M in CYLINDER}, **{'subsonic%g' % k: (lambda m, k=k: subsonic(m, k)) for k in SUBSONIC}, 'slow': slow, 'heated': heated, 'cube': cube, 'duct': duct, 'step': step, 'grain': grain, 'grain_slow': grain_slow, 'yang0.01': lambda m: yang(m, 0.01), 'yang0.1': lambda m: yang(m, 0.1), 'channel': channel, 'couette': couette, 'heatedLinear': heated_linear, 'stepLinear': step_linear}
 if __name__ == '__main__':
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter); p.add_argument('flows', nargs='*')
     p.add_argument('--models', nargs='+', default=['R13', 'R26', 'R26g']); p.add_argument('--cells', type=int); p.add_argument('--threads', type=int, default=2); p.add_argument('--keep', help='folder for the cases; without it they go to a temporary one')

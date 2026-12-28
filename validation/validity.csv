@@ -1,4 +1,4 @@
-# Differences of R13 and R26 from experiments, kinetic solutions and DSMC in %, for the map validity.png; Kn = mean free path over the diameter or width (shock: over its thickness). The square cavity and the cylinder at Kn 0.25 and more are added from the cases of run.py
+# Differences of R13 and R26 from experiments, kinetic solutions and DSMC in %, for the map validity.png; Kn = mean free path over the diameter or width (shock: over its thickness). The square cavity, the cylinder in a slow stream (Reynolds number 0.5, DSMC of Gu et al. 2019) and the cylinder at Kn 0.25 and more are added from the cases of run.py
 flow,Kn,Mach,model,difference,quantity,source
 sphere,0.05,0,R13,0.5,drag against Allen and Raabe (1985),"results/sphere.py, README"
 sphere,0.1,0,R13,0.3,drag against Allen and Raabe (1985),"results/sphere.py, README"

@@ -5,12 +5,12 @@
     dtau: a Courant number, raised by (|r_old|/|r_new|)^1.5 and at least by 1.2 after a full step; a step is accepted if |r|
     grows by less than half, else shortened, else dtau is divided by 4.
 
-  The linear systems are solved by GMRES with matrix-free products. The preconditioner comes from the Jacobian, which
-  is found by finite differences over a colouring of the unknowns, eight columns at a time (pack.H), and kept as long
-  as GMRES converges with it:
+  The linear systems are solved by GMRES. The preconditioner comes from the Jacobian, which is found by finite differences
+  over a colouring of the unknowns, eight columns at a time (pack.H), and kept as long as GMRES converges with it. The
+  products are matrix-free, but for those with a new direct factorisation:
 
-    lu    sparse direct factorisation (MKL PARDISO, or Eigen's SparseLU) of the whole Jacobian; for wedges and flow in one
-          dimension, and for planar flow where ilu fails
+    lu    sparse direct factorisation of the whole Jacobian, by blocks of the unknowns of a cell or face with MKL PARDISO, else
+          with Eigen's SparseLU; for wedges and flow in one dimension, and for planar flow where ilu fails
     ilu   incomplete factorisation by blocks with one or two levels of fill, one part of the mesh per thread, of the
           Jacobian of a simpler operator that couples a cell to its neighbours only (Residual::lowOrder). Above 15000 cells
           with a coarse correction: the same Jacobian summed over groups of 50 cells, solved directly, takes out the errors
@@ -31,6 +31,7 @@
 #include <Eigen/Sparse>
 #ifdef MF_USE_PARDISO
 #include <Eigen/PardisoSupport>
+#include <xmmintrin.h>
 #else
 #include <Eigen/SparseLU>
 #endif
@@ -62,14 +63,13 @@ public:
     typedef typename M::Problem Problem;
     template<class T> using Res = typename M::template Residual<DIM, T>;
     enum { NV = Var::NV, NB2 = NV*NV };
-    // cells and boundary faces up to which the direct factorisation is taken. Its memory goes with NV^2: wedges and flow in one
-    // dimension, for which it is needed, as long as it stays below about 6 GB; planar flow where it does not take too long
+    // cells and boundary faces up to which the direct factorisation is taken: about 5 GB at the most. The memory goes with NV^2
 #ifdef MF_USE_PARDISO
-    enum { MOST = 40000 };
+    enum { MOST = 80000 };
 #else
     enum { MOST = 6000 };
 #endif
-    int directLimit() const { return m.thin ? std::min(int(MOST), 3000000/NB2) : MOST*81/NB2; }
+    int directLimit() const { return m.thin ? std::min(int(MOST), 6000000/NB2) : MOST*81/NB2; }
     typedef float real;                                 // of the preconditioner
     const Mesh& m;
     Problem P;
@@ -102,7 +102,12 @@ public:
         fill = ctl.fill >= 0 ? ctl.fill : DIM == 3 && m.N > 15000 ? 1 : 2;
         krylov = ctl.krylov > 0 ? ctl.krylov : direct ? 30 : 100;
         haveFactor = false;
-        fp.clear(); group.clear(); clu.reset(); lu.reset(); Sval.clear();
+        fp.clear(); group.clear(); clu.reset();
+#ifdef MF_USE_PARDISO
+        lu4.reset(); lu8.reset(); twice = false;
+#else
+        lu.reset(); Sval.clear();
+#endif
         buildPattern();
         colour();
         resD.reset(new Res<double>(m, P));
@@ -174,8 +179,17 @@ public:
             }
             double rel = 1;
             int its = 0;
-            const bool lin = gmres(X, r, dtau, dx, its, rel);
+            const bool lin = gmres(X, r, dtau, dx, its, rel, fresh && direct && !low);
             nLin += its;
+#ifdef MF_USE_PARDISO
+            if (fresh && direct && !twice && (!lin || rel > ctl.krylovTol))
+            {
+                twice = true;
+                haveFactor = false;
+                log("   single precision is not enough for the factors: double precision from here on");
+                continue;
+            }
+#endif
             const double limit = 10.0*ctl.krylovTol;
             // planar flow: where all iterations are used up with three new factorisations in a row, a direct one goes on from here
             if (fresh) weak = !lin || its >= krylov ? weak + 1 : 0;
@@ -964,6 +978,114 @@ private:
     }
 
     // ---- direct factorisation
+#ifdef MF_USE_PARDISO
+    // By blocks. Every row of blocks is multiplied by the inverse of its diagonal block first: then no row needs a search for its
+    // large entries, and the order of elimination is found on the cells and faces instead of the unknowns. The factors are in
+    // single precision, with half the memory and half the time; in double precision if GMRES does not converge with them.
+    template<class F> struct BlockLU
+    {
+        void* pt[64];
+        MKL_INT ip[64], N, err = 0;
+        std::vector<MKL_INT> ia, ja;
+        std::vector<int> from, diag;                    // where a block is in A; where the one on the diagonal of a row is
+        std::vector<F> a;
+        std::vector<double> inv;                        // inverse of the blocks on the diagonal
+        bool analysed = false;
+
+        BlockLU(const std::vector<int>& rp, const std::vector<int>& ci)
+        :
+            N(MKL_INT(rp.size()) - 1), ia(rp.begin(), rp.end()), ja(ci.size()), from(ci.size()), diag(rp.size() - 1), a(ci.size()*NB2), inv(diag.size()*NB2)
+        {
+            for (size_t i = 0; i + 1 < rp.size(); ++i)
+            {
+                std::vector<std::pair<int, int>> c;
+                for (int k = rp[i]; k < rp[i + 1]; ++k) { c.emplace_back(ci[k], k); if (ci[k] == int(i)) diag[i] = k; }
+                std::sort(c.begin(), c.end());
+                for (size_t k = 0; k < c.size(); ++k) { ja[rp[i] + k] = c[k].first; from[rp[i] + k] = c[k].second; }
+            }
+            std::fill(pt, pt + 64, nullptr);
+            std::fill(ip, ip + 64, MKL_INT(0));
+            ip[0] = 1;                                  // own parameters:
+            ip[1] = 2;                                  // nested dissection
+            ip[9] = 13;                                 // pivots below 1e-13 are raised
+            ip[27] = sizeof(F) == 4;                    // precision
+            ip[34] = 1;                                 // numbers from 0
+            ip[36] = NV;                                // size of a block
+        }
+        BlockLU(const BlockLU&) = delete;
+        BlockLU& operator=(const BlockLU&) = delete;
+        ~BlockLU() { call(-1, nullptr, nullptr); }
+        bool call(MKL_INT phase, F* b, F* x)
+        {
+            const MKL_INT one = 1, type = 11, quiet = 0;
+            MKL_INT none = 0;
+            // with short pseudo-time steps the factors have many entries below the smallest normal number, which are slow: zero for them
+            const unsigned mode = _mm_getcsr();
+            arithmetic(mode | 0x9FC0);
+            pardiso(pt, &one, &one, &type, &phase, &N, a.data(), ia.data(), ja.data(), &none, &one, ip, &quiet, b, x, &err);
+            arithmetic(mode);
+            return err == 0;
+        }
+        static void arithmetic(unsigned mode)
+        {
+#pragma omp parallel
+            _mm_setcsr(mode);
+        }
+        double megabytes() const { return std::max(double(ip[14]), double(ip[15]) + double(ip[16]))/1024.0; }
+    };
+    std::unique_ptr<BlockLU<float>> lu4;
+    std::unique_ptr<BlockLU<double>> lu8;
+    bool twice = false;                                 // factors in double precision
+
+    template<class F> bool factoriseBlocks(std::unique_ptr<BlockLU<F>>& p, double dtau)
+    {
+        if (!p) p.reset(new BlockLU<F>(rp, ci));
+        BlockLU<F>& L = *p;
+        int bad = 0;
+#pragma omp parallel for num_threads(ctl.threads) schedule(static) reduction(+:bad)
+        for (int i = 0; i < NE; ++i)
+        {
+            double* D = &L.inv[size_t(i)*NB2];
+            for (int q = 0; q < NB2; ++q) D[q] = A[size_t(L.diag[i])*NB2 + q];
+            if (ent[i] < m.N) addTime(ent[i], Xf, 1.0/dtau, D);
+            if (!invert(D)) { ++bad; continue; }
+            for (int k = rp[i]; k < rp[i + 1]; ++k)
+            {
+                F* o = &L.a[size_t(k)*NB2];
+                if (L.from[k] == L.diag[i]) { for (int q = 0; q < NB2; ++q) o[q] = q % (NV + 1) == 0; continue; }
+                const real* B = &A[size_t(L.from[k])*NB2];
+                for (int v = 0; v < NV; ++v)
+                {
+                    double s[NV];
+                    for (int u = 0; u < NV; ++u) s[u] = 0;
+                    for (int w = 0; w < NV; ++w) for (int u = 0; u < NV; ++u) s[u] += D[v*NV + w]*B[w*NV + u];
+                    for (int u = 0; u < NV; ++u) o[v*NV + u] = F(s[u]);
+                }
+            }
+        }
+        if (bad > 0) return false;
+        const bool first = !L.analysed;
+        if (first && !(L.analysed = L.call(11, nullptr, nullptr))) return false;
+        const bool ok = L.call(22, nullptr, nullptr);
+        if (first) { char s[80]; std::snprintf(s, sizeof s, "   factors: %.0f MB", L.megabytes()); log(s); }
+        return ok;
+    }
+    bool factoriseLU(double dtau) { return twice ? factoriseBlocks(lu8, dtau) : factoriseBlocks(lu4, dtau); }
+
+    template<class F> void solveBlocks(BlockLU<F>& L, const std::vector<double>& b, std::vector<double>& x) const
+    {
+        std::vector<F> c(n), y(n);
+#pragma omp parallel for num_threads(ctl.threads) schedule(static)
+        for (int i = 0; i < NE; ++i)
+        {
+            const double *D = &L.inv[size_t(i)*NB2], *u = &b[size_t(ent[i])*NV];
+            for (int v = 0; v < NV; ++v) { double s = 0; for (int w = 0; w < NV; ++w) s += D[v*NV + w]*u[w]; c[size_t(i)*NV + v] = F(s); }
+        }
+        L.call(33, c.data(), y.data());
+        for (int i = 0; i < NE; ++i) for (int v = 0; v < NV; ++v) x[size_t(ent[i])*NV + v] = y[size_t(i)*NV + v];
+    }
+    void solveLU(const std::vector<double>& b, std::vector<double>& x) const { if (twice) solveBlocks(*lu8, b, x); else solveBlocks(*lu4, b, x); }
+#else
     CSR S;
     std::vector<size_t> Sval;
     std::unique_ptr<LU> lu;
@@ -1022,14 +1144,18 @@ private:
             const bool analyse = pass == 1 || !lu;
             if (analyse) { lu.reset(new LU); lu->analyzePattern(S); }
             lu->factorize(S);
-#ifdef MF_USE_PARDISO
-            if (lu->info() == Eigen::Success && (analyse || lu->pardisoParameterArray()[13] == 0)) return true;
-#else
             if (lu->info() == Eigen::Success) return true;
-#endif
         }
-        return lu->info() == Eigen::Success;
+        return false;
     }
+    void solveLU(const std::vector<double>& b, std::vector<double>& x) const
+    {
+        Eigen::VectorXd y(static_cast<Eigen::Index>(n));
+        for (int i = 0; i < NE; ++i) for (int a = 0; a < NV; ++a) y[size_t(i)*NV + a] = b[size_t(ent[i])*NV + a];
+        const Eigen::VectorXd z = lu->solve(y);
+        for (int i = 0; i < NE; ++i) for (int a = 0; a < NV; ++a) x[size_t(ent[i])*NV + a] = z[size_t(i)*NV + a];
+    }
+#endif
 
     void precondition(const std::vector<double>& b, std::vector<double>& x)
     {
@@ -1045,24 +1171,43 @@ private:
         }
         else
         {
-            Eigen::VectorXd y(static_cast<Eigen::Index>(n));
-            for (int i = 0; i < NE; ++i) for (int a = 0; a < NV; ++a) y[size_t(i)*NV + a] = b[size_t(ent[i])*NV + a];
-            const Eigen::VectorXd z = lu->solve(y);
-            for (int i = 0; i < NE; ++i) for (int a = 0; a < NV; ++a) x[size_t(ent[i])*NV + a] = z[size_t(i)*NV + a];
+            solveLU(b, x);
         }
         tPre += wallTime() - t;
     }
 
+    // o <- (A + D id) v with the assembled Jacobian at the state X
+    void product(const std::vector<double>& v, const std::vector<double>& X, double id, std::vector<double>& o) const
+    {
+#pragma omp parallel for num_threads(ctl.threads) schedule(static)
+        for (int i = 0; i < NE; ++i)
+        {
+            double s[NV];
+            for (int a = 0; a < NV; ++a) s[a] = 0;
+            for (int k = rp[i]; k < rp[i + 1]; ++k)
+            {
+                const real* B = &A[size_t(k)*NB2];
+                const double* u = &v[size_t(ent[ci[k]])*NV];
+                for (int a = 0; a < NV; ++a) for (int c = 0; c < NV; ++c) s[a] += B[a*NV + c]*u[c];
+            }
+            const int e = ent[i];
+            if (e < m.N) timeProduct(e, X, id, &v[size_t(e)*NV], s);
+            for (int a = 0; a < NV; ++a) o[size_t(e)*NV + a] = s[a];
+        }
+    }
+
     // ---- GMRES, right preconditioned, on (dr/dX + D/dtau) x = -r
     std::vector<std::vector<double>> V;
-    bool gmres(const std::vector<double>& X, const std::vector<double>& r, double dtau, std::vector<double>& x, int& its, double& rel, double frozen = 0)
+    bool gmres(const std::vector<double>& X, const std::vector<double>& r, double dtau, std::vector<double>& x, int& its, double& rel, bool assembled = false)
     {
         const int mm = krylov;
+        const double goal = assembled ? 1e-8 : ctl.krylovTol;
         double xm = 1.0;
         for (double y : X) xm = std::max(xm, std::fabs(y));
         std::vector<double> Y(n), rp1, z(n), w(n);
         auto apply = [&](const std::vector<double>& v, std::vector<double>& o) -> bool
         {
+            if (assembled) { product(v, X, 1.0/dtau, o); return true; }
             double vm = 0;
             for (double y : v) vm = std::max(vm, std::fabs(y));
             if (!(vm > 0)) { std::fill(o.begin(), o.end(), 0.0); return true; }
@@ -1079,7 +1224,6 @@ private:
             }
             return true;
         };
-        (void)frozen;
         const double beta = norm(r);
         std::fill(x.begin(), x.end(), 0.0);
         its = 0; rel = 0;
@@ -1112,7 +1256,7 @@ private:
             g[j] = cs[j]*g[j];
             k = j + 1;
             rel = std::fabs(g[j + 1])/beta;
-            if (rel <= ctl.krylovTol || !(hn > 0)) break;
+            if (rel <= goal || !(hn > 0)) break;
             if (int(V.size()) < j + 2) V.emplace_back(n);
 #pragma omp parallel for num_threads(ctl.threads) schedule(static)
             for (size_t q = 0; q < n; ++q) V[j + 1][q] = w[q]/hn;
@@ -1132,6 +1276,7 @@ private:
         return ok;
     }
 
+    std::vector<double> faceInv;                        // inverse of the blocks of the boundary faces, for this
     // The rows of the boundary faces have no pseudo-time term: bring the face values into line with a new start state or
     // new boundary data first, the cells held still.
     void projectFaces(std::vector<double>& X, std::vector<double>& r, double tol)
@@ -1140,7 +1285,19 @@ private:
         const double p0 = facePeak(r);
         if (p0 < tol) return;
         std::vector<double> X0(X), rr0(r), dx(n), b(n), rt;
-        if (!jacobian(X) || !factorise(X, 1e-9)) return;
+        if (!jacobian(X)) return;
+        if (!direct) { if (!factorise(X, 1e-9)) return; }
+        else                                            // the blocks of the faces alone: a factorisation of everything takes long
+        {
+            faceInv.resize(size_t(m.NB)*NB2);
+            for (int i = 0; i < NE; ++i)
+            {
+                if (ent[i] < m.N) continue;
+                double* D = &faceInv[size_t(ent[i] - m.N)*NB2];
+                for (int k = rp[i]; k < rp[i + 1]; ++k) if (ci[k] == i) for (int q = 0; q < NB2; ++q) D[q] = A[size_t(k)*NB2 + q];
+                if (!invert(D)) return;
+            }
+        }
         double pk = p0;
         for (int k = 0; k < 12 && pk > 0.01*p0*1e-3 && pk > 0.1*tol; ++k)
         {
@@ -1174,7 +1331,14 @@ private:
         its = 0; rel = 1;
         for (; its < 60; ++its)
         {
-            precondition(e, z);
+            if (!direct) precondition(e, z);
+            else for (int f = 0; f < m.NB; ++f) for (int v = 0; v < NV; ++v)
+            {
+                const double *D = &faceInv[size_t(f)*NB2 + size_t(v)*NV], *u = &e[nc + size_t(f)*NV];
+                double s = 0;
+                for (int w = 0; w < NV; ++w) s += D[w]*u[w];
+                z[nc + size_t(f)*NV + v] = s;
+            }
             for (size_t k = nc; k < n; ++k) dx[k] -= z[k];
             e = rf;
 #pragma omp parallel for num_threads(ctl.threads) schedule(static)
