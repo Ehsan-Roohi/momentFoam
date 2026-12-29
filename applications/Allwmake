@@ -2,7 +2,9 @@
 # Build momentFoamR13 and momentFoamR26 into $FOAM_USER_APPBIN:   ./Allwmake   (one of them: ./Allwmake momentFoamR26)
 #
 # Needs OpenFOAM of openfoam.com (tried with v1912, v2412 and v2512) and the headers of Eigen 3. With Intel's MKL the direct
-# factorisation is that of PARDISO, otherwise Eigen's SparseLU. If something is not found, say where it is:
+# factorisation is that of PARDISO, otherwise Eigen's SparseLU, which takes about 20 times as long. The MKL of pip will do:
+#   pip install mkl mkl-include
+# If something is not found, say where it is:
 #   EIGEN_INC=<folder that holds Eigen/Sparse>   MKL_DIR=<folder that holds include and lib>   MF_LU=eigen (no MKL)
 #   MF_ARCH="<compiler options>"  vector units: the Jacobian evaluates eight states at a time (src/pack.H); empty: any processor
 if [ -z "$WM_PROJECT_DIR" ] && [ -z "$MF_LOGIN" ]; then MF_LOGIN=1 exec bash -l "$0" "$@"; fi
@@ -19,17 +21,24 @@ done
 
 export MF_LU_FLAGS="" MF_LU_LIBS=""
 if [ "${MF_LU:-pardiso}" = pardiso ]; then
-    for d in "$MKL_DIR" "$MKLROOT" $SP/intel-oneapi-mkl-2024.2.2-*/mkl/latest /opt/intel/oneapi/mkl/latest; do
-        [ -f "$d/include/mkl_pardiso.h" ] || continue
-        for l in "$d/lib/intel64" "$d/lib"; do
-            [ -f "$l/libmkl_gnu_thread.so" ] || continue
-            export MF_LU_FLAGS="-DMF_USE_PARDISO -isystem $d/include"
-            export MF_LU_LIBS="-L$l -Wl,-rpath,$l -Wl,--no-as-needed -lmkl_gf_lp64 -lmkl_gnu_thread -lmkl_core -lgomp -lpthread -lm -ldl"
+    PIP=$(python3 -c 'import sys, site; print(sys.prefix, site.USER_BASE)' 2>/dev/null)                          # where pip puts it
+    for d in "$MKL_DIR" "$MKLROOT" $SP/intel-oneapi-mkl-2024.2.2-*/mkl/latest /opt/intel/oneapi/mkl/latest "$CONDA_PREFIX" $PIP /usr/local /usr; do
+        h=$d/include; [ -f "$h/mkl_pardiso.h" ] || h=$d/include/mkl                                              # there in Debian and Ubuntu
+        [ -n "$d" ] && [ -f "$h/mkl_pardiso.h" ] || continue
+        for l in "$d/lib/intel64" "$d/lib" "$d/lib/x86_64-linux-gnu"; do
+            q=""
+            for n in gf_lp64 gnu_thread core; do
+                f=$(ls "$l/libmkl_$n.so" "$l/libmkl_$n.so".[0-9]* 2>/dev/null | head -n 1); [ -n "$f" ] || { q=""; break; }
+                q="$q $f"
+            done
+            [ -n "$q" ] || continue
+            export MF_LU_FLAGS="-DMF_USE_PARDISO"; [ "$h" = /usr/include ] || MF_LU_FLAGS="$MF_LU_FLAGS -isystem $h"
+            export MF_LU_LIBS="-Wl,-rpath,$l -Wl,--no-as-needed$q -lgomp -lpthread -lm -ldl"
             echo "momentFoam: direct factorisation by MKL PARDISO ($l)"; break 2
         done
     done
 fi
-[ -n "$MF_LU_FLAGS" ] || echo "momentFoam: direct factorisation by Eigen's SparseLU"
+[ -n "$MF_LU_FLAGS" ] || echo "momentFoam: direct factorisation by Eigen's SparseLU; with Intel's MKL it is about 20 times as fast (pip install mkl mkl-include)"
 
 if [ -z "${MF_ARCH+x}" ]; then
     MF_ARCH=""

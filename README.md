@@ -9,7 +9,7 @@ flow, flow driven by pressure or by moving walls, bodies in subsonic and superso
 
 Results, an interactive view of the shocks and first steps are on the [web page of momentFoam](https://ehsan-roohi.github.io/Boltzmann-SI/momentFoam/).
 
-Version 0.2.3, December 2026: the direct factorisation for planar flow works by blocks. A cavity of 4 096 cells takes R26 6 s and not 26 s, with half of the memory, and it holds for larger domains: the cylinder of Gu, Barber, John and Emerson (2019) with its outer boundary at 240 diameters. The R26 equations start from fitted wall values. New are Sutherland's law, the BGK model, walls with a temperature gradient, openings for single molecules (`kineticInlet`, `vacuum`), and a comparison with the flows of Yang, Gu and coworkers.
+Version 0.2.3, December 2026: the direct factorisation for planar flow works by blocks. With it (`preconditioner lu`) and Intel's MKL a cavity of 4 096 cells takes R26 4 s and not 21 s, with half of the memory, and it holds for larger domains: the cylinder of Gu, Barber, John and Emerson (2019) with its outer boundary at 240 diameters. The R26 equations start from fitted wall values. New are Sutherland's law, the BGK model, walls with a temperature gradient, openings for single molecules (`kineticInlet`, `vacuum`), and a comparison with the flows of Yang, Gu and coworkers.
 Version 0.2.2: planar flow at larger Knudsen numbers goes over to that factorisation in time, a cavity at Kn 0.7 with R13 in 3 s and not 95 s.
 Version 0.2.1: bodies in streams near the speed of sound, by a free stream that lets waves out (`farField`). Version 0.2 brought the R26 equations. Developed by Ehsan Roohi, University of Massachusetts Amherst, with the AI assistant Claude.
 "What it does not do" below names the limits that were found. Beyond the reach of both sets of equations, at larger Knudsen numbers,
@@ -26,8 +26,9 @@ and 28 % at Mach 4. R26 costs two to ten times the time and three to four times 
     source <OpenFOAM>/etc/bashrc          # openfoam.com; tried with v1912 and v2412, version 0.2 with v2512 too
     applications/Allwmake                 # both programs, two to three minutes; one: applications/Allwmake momentFoamR26
 
-The headers of Eigen 3 are needed (package `libeigen3-dev`, or `EIGEN_INC=<folder>`). Intel's MKL (`MKL_DIR` or `MKLROOT`) is used if it is found, for the direct factorisation
-of planar flow, wedges and flow in one dimension; without it Eigen does this, more slowly and on smaller meshes, with the same results. The programs go to `$FOAM_USER_APPBIN`,
+The headers of Eigen 3 are needed (package `libeigen3-dev`, or `EIGEN_INC=<folder>`). Install Intel's MKL as well, before `Allwmake`: `pip install mkl mkl-include`. The build looks for it where pip, conda, oneAPI and Ubuntu put it,
+and in `MKL_DIR` and `MKLROOT`. It does the direct factorisation of planar flow, wedges and flow in one dimension. Without it Eigen does this with the same results, but it takes about 20 times as long, and the default settings use it on small meshes only.
+On two cores `sphereSlow` with R26 takes 3 s with MKL and 42 s without, `rampMach3.2` 6 s and 2 minutes; the other tutorials take up to twice as long without. The programs go to `$FOAM_USER_APPBIN`,
 or to `bin` in this folder if that cannot be written to.
 
     tests/Alltest                         # thirteen cases with R13 and twelve with R26 against reference loads, two to seven minutes on two cores
