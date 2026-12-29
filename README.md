@@ -9,7 +9,7 @@ flow, flow driven by pressure or by moving walls, bodies in subsonic and superso
 
 Results, an interactive view of the shocks and first steps are on the [web page of momentFoam](https://ehsan-roohi.github.io/Boltzmann-SI/momentFoam/).
 
-Version 0.2.3, December 2026: the direct factorisation for planar flow works by blocks. A cavity of 4 096 cells takes R26 6 s and not 26 s, with half of the memory, and it holds for larger domains: the cylinder of Gu, Barber, John and Emerson (2019) with its outer boundary at 240 diameters. The R26 equations start from fitted wall values. New are Sutherland's law, the BGK model, walls with a temperature gradient, and a comparison with the flows of Yang, Gu and coworkers.
+Version 0.2.3, December 2026: the direct factorisation for planar flow works by blocks. A cavity of 4 096 cells takes R26 6 s and not 26 s, with half of the memory, and it holds for larger domains: the cylinder of Gu, Barber, John and Emerson (2019) with its outer boundary at 240 diameters. The R26 equations start from fitted wall values. New are Sutherland's law, the BGK model, walls with a temperature gradient, openings for single molecules (`kineticInlet`, `vacuum`), and a comparison with the flows of Yang, Gu and coworkers.
 Version 0.2.2: planar flow at larger Knudsen numbers goes over to that factorisation in time, a cavity at Kn 0.7 with R13 in 3 s and not 95 s.
 Version 0.2.1: bodies in streams near the speed of sound, by a free stream that lets waves out (`farField`). Version 0.2 brought the R26 equations. Developed by Ehsan Roohi, University of Massachusetts Amherst, with the AI assistant Claude.
 "What it does not do" below names the limits that were found. Beyond the reach of both sets of equations, at larger Knudsen numbers,
