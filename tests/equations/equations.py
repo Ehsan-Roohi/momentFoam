@@ -5,7 +5,8 @@ and for their gradients. Density, velocity and temperature change in time as the
 1. Balances: the moments of df/dt + c.grad f against the transport parts of the balances of q, sigma, m, R and Delta.
 2. Closure of the relaxation model (mu = 1): phi, psi and Omega are -mu/p times the moments of df/dt + c.grad f with phi = psi = Omega = 0 in f.
 3. Walls: a state that satisfies the seventeen conditions satisfies Maxwell's boundary condition, integrated over the molecules that leave the wall,
-   for the seventeen weights that belong to the odd moments."""
+   for the seventeen weights that belong to the odd moments.
+4. Outlet to a vacuum: density, velocity, temperature, sigma, q, m, R, Delta, phi, psi and Omega of the half of a Maxwellian that runs outwards."""
 import itertools, os, subprocess, sys, tempfile, numpy as np
 here = os.path.dirname(os.path.abspath(__file__)); tmp = tempfile.mkdtemp(); exe = tmp + '/kernels'
 subprocess.check_call([os.environ.get('CXX', 'g++'), '-std=c++11', '-O1', '-o', exe, here + '/kernels.C'])
@@ -81,4 +82,16 @@ for _ in range(20):
     W = [n, n*a, n*b, n*v2, n**3 - .6*n*v2, n*a*a - .2*n*v2, n*a*b, n*a*v2, n*b*v2, n**3*a - 3/7*n*a*v2, n**3*b - 3/7*n*b*v2, n*a**3 - 3/7*n*a*v2, n*a*a*b - 1/7*n*b*v2, v2*(n**3 - .6*n*v2), v2*(n*a*a - .2*n*v2), v2*n*a*b, n*v2*v2]
     D = np.maximum(D, [abs((w*q*(out - came - chi*(rw*fw - came))).sum()) for q in W])     # odd part of f against what the wall makes of it
 report('walls: Maxwell\'s condition, seventeen weights', D, 1e-10)
+# ---- 4: f = Maxwellian for c.n > 0, else 0; the moments about its own mean velocity, with its own temperature
+hx, hw = np.polynomial.hermite_e.hermegauss(12); D = np.zeros(9)
+for k in range(20):
+    r, th = rng.uniform(.5, 2, 2); n, a = rng.normal(size=(2, 3)); n /= np.linalg.norm(n); a -= (a@n)*n; a /= np.linalg.norm(a); b = np.cross(n, a); st = np.sqrt(th)
+    u = rng.uniform(-.8, 3.5)*st*n + rng.uniform(-1, 1)*st*a + rng.uniform(-1, 1)*st*b; hi = max(u@n, 0) + 12*st; cn = .5*hi*(gl + 1)
+    A, B, C = np.meshgrid(u@a + hx*st, u@b + hx*st, cn, indexing='ij'); c = a[:, None]*A.ravel() + b[:, None]*B.ravel() + n[:, None]*C.ravel()
+    w = r/(2*np.pi)**1.5/st*np.einsum('i,j,k->ijk', hw, hw, .5*hi*wl*np.exp(-.5*(cn - u@n)**2/th)).ravel()
+    R = w.sum(); U = (w*c).sum(1)/R; v = c - U[:, None]; v2 = (v*v).sum(0); t = (w*v2).sum()/(3*R); mom = lambda g, e: np.einsum('a,%s->%s' % (','.join(i + 'a' for i in e), e), w*g, *([v]*len(e)))
+    T2 = trace_free(mom(1, 'ij')); T3 = trace_free(mom(v2 - 9*t, 'ijk')); T4 = trace_free(mom(1, 'ijkl')); m3 = trace_free(mom(1, 'ijk')); R2 = trace_free(mom(v2, 'ij')) - 7*t*T2
+    x = [[R], U, [t], (w*v2*v).sum(1)/2, [T2[i] for i in S2[:5]], [R2[i] for i in S2[:5]], [m3[i] for i in M7], [(w*v2*v2).sum() - 15*R*t*t], np.r_[[T4[i] for i in S4], [T3[i] for i in S3], (w*(v2*v2 - 14*t*v2 + 35*t*t)*v).sum(1)]]
+    k = np.split(kernels(['vacuum'], np.r_[r, u, th, n]), [1, 4, 5, 8, 13, 18, 25, 26]); D = np.maximum(D, [np.abs(np.array(p) - q).max() for p, q in zip(x, k)])
+report('outlet to a vacuum: half of a Maxwellian', D, 1e-10)
 sys.exit(bad)

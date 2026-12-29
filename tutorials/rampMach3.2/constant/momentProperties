@@ -1,0 +1,20 @@
+FoamFile { version 2.0; format ascii; class dictionary; object momentProperties; }
+// Channel with a ramp in argon at Mach 3.2, SI units: 0.5 Pa, 150 K, 736.5 m/s, mean free path of the stream 4.3 mm, all walls at 150 K.
+// The channel narrows by a factor of 1.7, too much for the stream. The shock has run up to the inlet and stands there. The gas behind it is slower than
+// sound (Mach 0.36), with 3.7 times the density and 4.4 times the temperature of the stream, and one molecule in seven leaves through the inlet.
+gas
+{
+    gasConstant          208.2427;   // J/(kg K)
+    viscosity            2.2107e-5;  // Pa s at the reference temperature: variable hard spheres, 4.17e-10 m
+    referenceTemperature 298.15;
+    viscosityExponent    0.81;
+}
+reference { length 1; pressure 0.5; temperature 150; }      // scales of the equations
+
+// No start state is given: the program takes the gas behind a normal shock of the stream, slowed down.
+boundary
+{
+    inlet  { type kineticInlet; p 0.5; T 150; U (736.5 0 0); }      // molecules of the stream come in, those of the gas leave
+    outlet { type vacuum; }                                         // molecules leave, none come back
+    walls  { type wall; T 150; }
+}

@@ -10,6 +10,7 @@
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include <memory>
 #include <stdexcept>
 #include <string>
 #include <vector>
@@ -31,7 +32,7 @@ inline double dot(const Vec& a, const Vec& b) { return a[0]*b[0] + a[1]*b[1] + a
 inline double mag(const Vec& a) { return std::sqrt(dot(a, a)); }
 inline Vec cross(const Vec& a, const Vec& b) { return {{a[1]*b[2] - a[2]*b[1], a[2]*b[0] - a[0]*b[2], a[0]*b[1] - a[1]*b[0]}}; }
 
-enum PatchType { WALL = 0, PRESSURE_INLET, PRESSURE_OUTLET, FREE_STREAM };
+enum PatchType { WALL = 0, PRESSURE_INLET, PRESSURE_OUTLET, FREE_STREAM, KINETIC_INLET, VACUUM };
 
 struct Mesh
 {
@@ -158,6 +159,8 @@ struct Mesh
     }
 };
 
+class InletLayer;                                       // layer.H
+
 struct PatchData
 {
     int type = WALL;
@@ -167,6 +170,8 @@ struct PatchData
     double gradT[3] = {0, 0, 0};                        // wall temperature T + gradT.(x - origin)
     double wallT(const Vec& x) const { return T + gradT[0]*(x[0] - origin[0]) + gradT[1]*(x[1] - origin[1]) + gradT[2]*(x[2] - origin[2]); }
     bool relaxed = false;                               // pressure outlet: u_t free as well
+    bool fast() const { return U[0]*U[0] + U[1]*U[1] + U[2]*U[2] > 5.0/3.0*T; }      // a stream faster than sound
+    std::shared_ptr<const InletLayer> layer;            // kinetic inlet: the gas behind it from the kinetic equation; none: closed relations
 };
 
 } // namespace r13

@@ -19,6 +19,7 @@
 #define R26_KERNELS_H
 
 #include "kernels.H"
+#include "ports.H"
 
 namespace r26
 {
@@ -549,6 +550,33 @@ inline int wallRows(const State<T>& s, const Closure<T>& c, const double* n, con
     }
     res[k++] = dot(c.o, n)*i3 - X*(Pe*On_ - 3.0*p + 0.5*snn - (25.0/28.0)*Rnn - (157.0/120.0)*D + 0.125*f4 + eo);
     return k;
+}
+
+// The half of a Maxwellian that leaves through a patch "vacuum" (ports.H) has moments beyond stress and heat flux. For the state g
+// of the gas in front of the patch, n: outward normal; added to those of the gas: m, R and Delta to the state s on the patch,
+// phi, psi and Omega to the closure c of the fluxes through it
+template<class T> inline void addOutflow(const State<T>& g, const double* n, State<T>* s, Closure<T>* c)
+{
+    using std::sqrt;
+    const T a = sqrt(g.th), p = g.r*g.th, p4 = p*g.th, p3 = p*a, p5 = p4*a;
+    T h[6];
+    r13::Outflow::higher(T(dot(g.u, n)/a), h);
+    double n3[10], n4[15];                                              // trace-free parts of n n n (2/5 along n) and n n n n (8/35)
+    for (int k = 0; k < 10; ++k) n3[k] = n[S3I[k]]*n[S3J[k]]*n[S3K[k]];
+    for (int k = 0; k < 15; ++k) n4[k] = n[S4[k][0]]*n[S4[k][1]]*n[S4[k][2]]*n[S4[k][3]];
+    traceFree3(n3); traceFree4(n4);
+    if (s)
+    {
+        for (int k = 0; k < 10; ++k) s->m[k] += p3*h[0]*(2.5*n3[k]);
+        for (int i = 0; i < 3; ++i) for (int j = i; j < 3; ++j) s->R[SY[i][j]] += p4*h[1]*(1.5*n[i]*n[j] - (i == j ? 0.5 : 0.0));
+        s->D += p4*h[2];
+    }
+    if (c)
+    {
+        for (int k = 0; k < 15; ++k) c->f[k] += p4*h[3]*(4.375*n4[k]);
+        for (int k = 0; k < 10; ++k) c->y[k] += p5*h[4]*(2.5*n3[k]);
+        for (int i = 0; i < 3; ++i) c->o[i] += p5*h[5]*n[i];
+    }
 }
 
 template<class T> inline void mirrorPhi(T* a, const double* n)

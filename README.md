@@ -30,7 +30,7 @@ The headers of Eigen 3 are needed (package `libeigen3-dev`, or `EIGEN_INC=<folde
 of planar flow, wedges and flow in one dimension; without it Eigen does this, more slowly and on smaller meshes, with the same results. The programs go to `$FOAM_USER_APPBIN`,
 or to `bin` in this folder if that cannot be written to.
 
-    tests/Alltest                         # twelve cases with R13 and eleven with R26 against reference loads, three to six minutes on two cores
+    tests/Alltest                         # thirteen cases with R13 and twelve with R26 against reference loads, three to six minutes on two cores
     python3 tests/equations/equations.py  # the R26 equations against integration over the molecular velocity (g++, numpy)
     python3 validation/run.py             # both programs in cavities, channels, over a step, around cylinders and a grain, against DSMC and other solutions, about two hours (numpy, scipy)
 
@@ -65,6 +65,7 @@ In a batch job there (version 0.2, December 2026, four cores of a Xeon Gold 6148
 | `cavity3D` | lid-driven flow in a cube, Kn 0.1 | 4 000 | 6 s | 25 s |
 | `backwardStep` | step between two pressures | 4 352 | 3 s | 8 s |
 | `ductSI` | argon through a square duct, SI units | 1 536 | 1 s | 6 s |
+| `rampMach3.2` | channel with a ramp that chokes a stream at Mach 3.2, molecules leave through the inlet too, SI units, compared with the Boltzmann equation and DSMC | 4 320 | 8 s | 25 s |
 
 Solver times on two cores of a cloud machine with MKL, all in one morning; at other hours the same machine was up to twice as slow. Start from the tutorial that is closest to your flow. A sphere in 78 214 cells
 (a million unknowns) took R13 95 s and 3.4 GB of memory.
@@ -109,6 +110,18 @@ With `farField fixed`, the condition of version 0.2 (velocity and temperature of
 did not converge within a minute from Mach 0.6 to 1.5. At 20 diameters a stream of Mach 0.8 could choke: the run converged, but to a gas that in front has 1.76 times the density of the stream. Use `fixed` where a patch `freeStream` stands for an
 inlet with a given velocity.
 
+**Openings for single molecules.** `kineticInlet` and `vacuum` are the inlet and the outlet of DSMC and of boltzmannFoam. At a `kineticInlet` the molecules of a stream (p, T, U) come in and those of the gas leave;
+through `vacuum` they leave and none come back. Take them in place of `freeStream` where
+
+- a channel or a body so blunt that it fills the domain chokes a stream faster than sound. The shock then runs up to the inlet and stays there, the gas behind the inlet is slower than sound, and a part of the molecules leaves against
+  the stream (14 % in `rampMach3.2`). `freeStream` would hold the whole state of the stream at the inlet, and a shock in the domain has no place where it could stand;
+- gas flows out into a vacuum, slower or faster than sound, with boundary layers that are slower. `pressureOutlet` asks for a pressure that nobody knows there.
+
+`freeStream` stays right for a body in an open stream, and for a channel that the stream passes faster than sound. The log tells how many molecules leave through a `kineticInlet`. The condition stands for gas that is uniform behind the inlet, over some mean free paths, and slower than behind a normal shock. The program looks at both after a run. If the gas takes more molecules than the stream brings,
+or if more than 5 % of the energy that comes in goes on as heat behind the inlet, it does not call the run converged and says why. In the first case no shock stays at the inlet: use `freeStream`.
+Between the inlet and the gas lies a layer of some mean free paths in which the molecules of the stream collide. The moment equations do not see it, and the mesh need not resolve it: the condition holds at its inner edge. Pressure and temperature there depend on the velocity of the gas and on the Mach number of the stream alone;
+the program computes them at the start, in about a second, from the kinetic equation with the model of Shakhov (`src/layer.H`). `layer Ytrehus` takes closed relations in its place (`src/ports.H`), see "A choked channel with a ramp" under "Checks".
+
 ## constant/momentProperties
 
 | entry | meaning | default |
@@ -117,13 +130,13 @@ inlet with a given velocity.
 | `gas { Sutherland; }` | Sutherland's constant S, a temperature (argon: 144 K). Then mu = viscosity (T/Tr)^1.5 (Tr + S)/(T + S) with Tr = referenceTemperature, and the exponent is not used | not used |
 | `gas { collisions; }` | `Maxwell` molecules, or `Shakhov` or `BGK` for these relaxation models. R13: the coefficients in the closures of m, R and Delta are then 3/2, 7/6 and 2/3 times those of Maxwell molecules. R26: all moments but the heat flux decay at the rate p/mu. With `BGK` the heat flux decays at this rate too, so that the Prandtl number is 1 | `Maxwell` |
 | `reference { length; pressure; temperature; }` | scales of the equations | 1 |
-| `initial { p; T; U; startLayer; }` | uniform start state; startLayer: thickness of the layer of slow gas at walls at the start | those of the free stream |
+| `initial { p; T; U; startLayer; }` | uniform start state; startLayer: thickness of the layer of slow gas at walls at the start | those of the free stream; with a `kineticInlet` the gas behind a normal shock of the stream, slowed down without losses to half of its velocity there, and a layer of a tenth of the largest distance from a wall. A start state faster than sound is taken through a normal shock in the same way |
 | `initial { shock { position; thickness; } }` | start from a normal shock in the stream | |
 | `fixedMass on` | keep the mass of the start state: holds a normal shock in its place | off |
 | `precursor { velocities; from; to; width; allTerms; }` | normal shock on one row of cells: molecules that come back through the shock from the kinetic equation, see "Kinetic precursor" | not used; 16; 0.1; 0.3; 0.5; on for Maxwell molecules, off for `Shakhov` |
 | `meanDensity` | of a closed domain | p/(RT) of the start |
 | `acceleration (x y z)` | body force per mass | 0 |
-| `closure` | of the R13 equations, see below | `R13-2013`; `R13-2003` if a stream is faster than sound |
+| `closure` | of the R13 equations, see below | `R13-2013`; `R13-2003` if a stream is faster than sound; `R13-linear` for the start of `momentFoamR26` behind a `kineticInlet` |
 | `wallClosure`, `wallClosureRange` | closure next to walls, and over how many mean free paths it passes into the other | `R13-linear` if the closure of the gas has Navier-Stokes products, else the same; 3 |
 | `wallConditions` | `Maxwell` or `Onsager`, see "Equations" | `Maxwell` |
 | `wallPressure` | `normal`: the effective pressure of Maxwell's conditions, p + sigma_nn/2 - Delta/(120 RT) - R_nn/(28 RT); `tangential`: with sigma_tt, planar only | `normal` |
@@ -138,7 +151,7 @@ For `momentFoamR26` besides:
 | entry | meaning | default |
 |---|---|---|
 | `closureProducts` | weight of the products of moments and gradients in the closures of phi, psi and Omega; 0: only the gradients of m, R and Delta | 1 |
-| `wallClosureProducts` | the same next to walls (passes into the other over `wallClosureRange`), and weight of the terms of second and higher order in slip and temperature jump in the conditions for these moments | 0 if a stream is faster than sound, else as `closureProducts` |
+| `wallClosureProducts` | the same next to walls (passes into the other over `wallClosureRange`), and weight of the terms of second and higher order in slip and temperature jump in the conditions for these moments | 0 if a stream is faster than sound, also where its shock stands at a `kineticInlet`; else as `closureProducts` |
 | `closureCoefficients { C1; C2; Y1; Y2; Y3; }` | of the closures | 2.097; 0.291; 1.698; 1.203; 0.854 (Maxwell molecules) |
 | `wallExtrapolation` | `waves`, or `moments`: p and the moments that are odd in the normal velocity | `waves` |
 | `publishedWallWeights` | planar flow: two of the wall conditions, those for psi_nnn and psi_ntt, with the weights c_n^5 and c_n c_t^4 of Gu and Emerson; the program takes c^2 c_n^3 and c^2 c_n c_t^2, which exist in three dimensions too | off |
@@ -150,20 +163,23 @@ Conditions in `boundary`, one per patch:
     { type freeStream; p; T; U; }                         // everywhere on the outer boundary: it finds by itself where the stream enters and lets waves out
     { type pressureInlet; p; T; }
     { type pressureOutlet; p; velocity relaxed; }         // or fixed
+    { type kineticInlet; p; T; U; layer Shakhov; }        // molecules of the stream come in, those of the gas leave: where a shock has run up to the inlet; layer: or Ytrehus
+    { type vacuum; }                                      // molecules leave, none come back
 
 If the folder of the start time holds the fields `rho U T q sigma`, the run starts from them (restart).
 
 ## system/momentSolution (optional)
 
-`tolerance 1e-9` (largest residual), `courant0` (first pseudo-time step; without it 1e4, nearly Newton's method, and if that fails 2 and 0.05), `maxIter 400`,
+`tolerance 1e-9` (largest residual), `courant0` (first pseudo-time step; without it 1e4, nearly Newton's method, and if that fails 2 and 0.05; with a `kineticInlet` 2, 0.2 and 0.02), `maxIter 400`,
 `krylovTolerance 1e-3`, `krylovSteps`, `verbose`, `preconditioner auto|lu|ilu` (auto: incomplete factorisation with `fill 2` levels; above 15 000 cells with a correction over groups of
-`coarseCells 50` cells, and in three dimensions `fill 1`; direct factorisation for wedges and one dimension, and for planar flow from where 100 iterations have been too few three times in a row, as they are at
+`coarseCells 50` cells, and in three dimensions `fill 1`; direct factorisation for wedges and one dimension, for planar flow with a `kineticInlet` or `vacuum`, and for other planar flow from where 100 iterations have been too few three times in a row, as they are at
 Kn above 0.2. That change is made up to 80 000 cells and boundary faces with R13 and 22 000 with R26, without MKL up to 6 000 and 1 700. If a planar case does not converge on a finer mesh, set `lu`. In a large domain or at Kn above 0.2 `lu` from the start saves time).
 
 For streams faster than sound the program goes to the solution by stages, and the log names them. You can change: `dissipation 1` (third order, in place of the
 kinetic part of the flux of Rhie and Chow), `dissipationStages (1 0.3 0.1 0)` (first-order dissipation on the way; a last entry of 0.05 leaves 5 % of it in the solution, which R26 needed for the grain at Mach 2), `startMach` (2.5 for bodies, 4 for a normal
 shock: faster streams are reached from there by steps, halved where one fails), `stageTolerance`. `viscosityFactors (3 1)` starts from a larger
 viscosity. If a stage fails, the results are those of the stage before it, and the log says which one that was.
+With a `kineticInlet` there are no stages. If no solution is found from the start state of the entry `initial`, the program begins once more from the one that it takes without this entry.
 
 `momentFoamR26` solves the R13 equations first and starts from their solution. For a body in a stream faster than sound it leaves R13 after the first stage and goes through
 the others itself, and where they do not lead to the speed asked for it begins again at Mach 2, 1.8, 1.5 and 2.5; what came nearest to
@@ -204,7 +220,8 @@ dimensions, are those of Gu and Emerson in planar flow but for two weights (`pub
 coefficients of phi, psi and Omega of that paper that keep Onsager's reciprocity.
 
 In streams faster than sound the products in the closures of phi, psi and Omega are left out within three mean free paths of walls. This is a choice made here: with them the equations soon
-have no solution next to a wall.
+have no solution next to a wall. In the hot gas behind a shock that stands at a `kineticInlet` they are left out there too: the solution with them exists, but on fine cells at the edge of a cold wall it is not found
+from that of R13. In the channel of `rampMach3.2` they change the loads of the walls by 0.1 % or less.
 
 ### Method
 
@@ -507,6 +524,56 @@ below: heat from the hot wall +0.10, +0.06 %; temperature 0.2, 0.1 %, heat flux 
 within 0.1 %; around the step velocity 1.2, 0.9 %, pressure 2.3, 1.9 %, stress 6.1, 4.8 %. The edge of the step is a singular point, and the difference there falls only like the cell size to the power 0.4: make the
 mesh fine at sharp edges.
 
+### A choked channel with a ramp against the Boltzmann equation and DSMC
+
+`tutorials/rampMach3.2`: argon at 0.5 Pa and 150 K runs at Mach 3.228 into a channel that a ramp narrows from 1 m to 0.59 m. The mean free path of the stream is 4.3 mm, all walls are diffuse at 150 K. The stream cannot pass: the shock
+has run up to the inlet and stands there, the gas behind it is at Mach 0.36, reaches Mach 1 near x = 3.1 m and leaves at x = 3.5 m into a vacuum. The inlet is a `kineticInlet`, the outlet `vacuum`. R13 on 49 410 cells
+against [boltzmannFoam](https://github.com/Ehsan-Roohi/boltzmannFoam) with the full collision integral and a DSMC with resolved cells, both with variable hard spheres:
+
+| per metre of depth | R13 | boltzmannFoam | DSMC |
+|---|---|---|---|
+| lower walls: drag, N | 3.406 | 3.408 (-0.1 %) | 3.381 (+0.7 %) |
+| lower walls: normal force, N | 21.21 | 21.22 (0.0 %) | 21.07 (+0.6 %) |
+| lower walls: heat, W | 363.8 | 366.0 (-0.6 %) | 364.8 (-0.3 %) |
+| upper wall: drag, N | 0.384 | 0.385 (-0.4 %) | 0.378 (+1.5 %) |
+| upper wall: normal force, N | 21.28 | 21.28 (0.0 %) | 21.14 (+0.6 %) |
+| upper wall: heat, W | 356.9 | 359.0 (-0.6 %) | 359.0 (-0.6 %) |
+
+In brackets: how far R13 is from it. Mean differences of the fields from boltzmannFoam: Mach number 0.3 %, density 0.6 %, temperature 0.6 %, pressure 0.2 %; from DSMC 0.9, 0.8, 0.7 and 0.5 %. boltzmannFoam and DSMC themselves differ by up to 2 % in the loads and 0.7 % in the Mach number.
+
+| mesh along x, across | cells | first cell at the walls (x = 0.2 m) | processor time | drag, normal force and heat of the lower walls | Mach number, density, temperature: mean difference from boltzmannFoam |
+|---|---|---|---|---|---|
+| 108, 40 | 4 320 | 3.8 mm | 8 s | 3.410 N, 21.27 N, 362.3 W | 0.8, 0.9, 0.6 % |
+| 162, 60 | 9 720 | 2.6 mm | 22 s | 3.407 N, 21.22 N, 363.2 W | 0.4, 0.7, 0.6 % |
+| 242, 90 | 21 780 | 1.7 mm | 58 s | 3.406 N, 21.21 N, 363.6 W | 0.3, 0.7, 0.6 % |
+| 366, 135 | 49 410 | 1.2 mm | 124 s | 3.406 N, 21.21 N, 363.8 W | 0.3, 0.6, 0.6 % |
+
+The last one starts from the solution on the third. One thread, on a machine where other programs ran too.
+
+**R26** gives the same flow: on 21 944 cells 3.405 N, 21.21 N and 363.2 W for the lower walls and 0.383 N, 21.28 N and 356.4 W for the upper one, with mean differences from boltzmannFoam of 0.3 % in the Mach number, 0.6 % in density,
+0.6 % in temperature and 0.2 % in pressure, in 236 s on one thread and with `preconditioner lu`. Between x = 0.1 and 3.4 m it is within 0.1 % of R13 on the same mesh: the mean free path at the walls is only 0.3 to 0.5 mm there, and the closure matters little. In the last 0.1 m, where the gas runs out into the vacuum, R26 is nearer to
+boltzmannFoam (Mach number 0.3 and temperature 0.5 % off in the mean, R13 0.7 and 1.0 %).
+
+The coarse mesh is that of the tutorial. With the cells at the walls 2.9 times thinner on the second mesh drag, normal force and heat of the lower walls change by -0.01, +0.03 and -0.05 %. The closures `R13-2003` and `R13-linear` in the place of `R13-2013`
+change the heat by +0.2 and +0.2 % and the two forces by less than 0.02 % (coarse mesh). `wallConditions Onsager` with `R13-linear` changes the heat by -0.1 %; with `R13-2013` no solution was found.
+
+**The inlet** sets what is left. Between the stream and the gas lies a layer of some mean free paths, and `kineticInlet` gives the state behind it. Here it is against a DSMC of this layer alone, in one dimension (`validation/dsmc/inlet_layer.C`, variable hard spheres with the exponent 0.81);
+pressure, density and temperature over those of the stream, for gas at Mach 0.36:
+
+| stream at Mach | DSMC of the layer | closed relations, `layer Ytrehus` | kinetic equation, `layer Shakhov` (default) |
+|---|---|---|---|
+| 2 | 7.03, 2.97, 2.36 | -0.4, -1.5, +1.1 % | -0.2, +0.4, -0.5 % |
+| 3.228 | 16.32, 3.68, 4.44 | -0.4, -1.9, +1.6 % | -0.1, +0.5, -0.6 % |
+| 5 | 37.65, 4.10, 9.17 | -0.3, -2.2, +1.9 % | -0.2, -0.1, -0.2 % |
+
+In the channel, between x = 0.1 and 0.2 m, density and temperature of R13 are +0.7 and -0.7 % off those of boltzmannFoam, with the closed relations -1.9 and +1.4 %; 13.9 % of the molecules that enter leave again. With the closed relations the heat of the lower walls is +2.4 % off and not -0.8 % (second mesh).
+In a straight duct with a given pressure at the outlet the gas has to be uniform: 36 runs at Mach 1.5, 3.228 and 6, with both programs, from gas at rest, gave the temperature of the relation to 13 digits.
+The heat follows the temperature of the gas. The model of Shakhov is a model too: with the ellipsoidal model in its place the temperature behind the layer would be 0.2 to 0.6 % above that of DSMC, not 0.2 to 0.6 % below.
+
+**The outlet.** In the last 0.1 m the Mach number of R13 is -0.1 % and the pressure +0.2 % off boltzmannFoam, on the coarse mesh the Mach number is -2.2 % off between x = 3.4 and 3.47 m and +3.6 % behind. The gas is faster than sound there but for the layers at the walls. On the coarse mesh the Mach number on the middle line is more than 0.5 % off from 1.0 m in front of the outlet on, on the finest one from 0.03 m on.
+
+**Start.** Without an entry `initial` the coarse mesh takes 8 s. From gas at rest at 16 times the pressure and 4.4 times the temperature of the stream, from half and twice this pressure with a velocity of 171 m/s, and from the stream itself (which it takes through a normal shock first) the program comes to the same solution, in 10, 10, 13 and 8 s.
+
 ### R13 against published solutions of the R13 equations
 
 These show whether the program solves the R13 equations, apart from how good these equations are. The first five flows are linear: the program is
@@ -615,6 +682,7 @@ of the author to 14 digits. A cube turned in space gives the same fields to 15 d
   square cavity with a moving lid (Mach 0.31) solutions end at Kn 0.5. With `closureProducts 0` they go further, but these are other equations.
 - R26: heat flux along walls is poor. In the cavity of Yang et al. (2019) at Kn 0.1 the heat flux along the middle of the lid is less than a tenth of that of the kinetic equation, and on the other three walls it has the wrong
   sign. The heat that goes into the walls is right to 3 to 13 % between Kn 0.1 and 0.4.
+- `kineticInlet` is for a shock that stands at the inlet, or a stream slower than sound: the gas behind it is slower than sound. A stream that passes needs `freeStream`.
 - Hot convex edges: next to them R26 makes peaks of the stress, and from Kn 0.5 on the forces on such bodies are wrong with both models. For a square cylinder R26 was not found above the speed of sound.
 - Steady flow only; one monatomic gas.
 - Threads on one machine, no MPI. Memory: about 45 kB per cell in three dimensions, so that a million cells need 45 GB; with R26 120 kB. Wedges need more: R26 on 1 280 cells 1.3 to 1.5 GB.

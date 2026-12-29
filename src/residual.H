@@ -22,7 +22,10 @@
     and q_n are extrapolated (stream normal to the face faster than sound: all given); where it leaves, p is given and
     the rest is extrapolated (faster than sound: all extrapolated);
   * pressure inlet and outlet: p, at the inlet also theta; no velocity along the patch (from the gas at an outlet with
-    relaxed velocity); the rest is extrapolated.
+    relaxed velocity); the rest is extrapolated;
+  * kinetic inlet (ports.H, layer.H): p and theta that belong to the velocity of the gas, the velocity of the stream along
+    the patch, sigma_nn, sigma_ab and the heat flux zero; p and sigma_na are extrapolated;
+  * vacuum (ports.H): all is extrapolated, and of the molecules those that run outwards are left.
 
   lowOrder(): a simpler operator that couples a cell to its neighbours only; its Jacobian is the preconditioner in three
   dimensions (solver.H), the solution does not depend on it.
@@ -32,6 +35,7 @@
 
 #include "kernels.H"
 #include "mesh.H"
+#include "ports.H"
 #include "precursor.H"
 
 namespace r13
@@ -171,7 +175,7 @@ public:
     // where gas is let out or in by pressure alone, R, m and Delta come from the cells like the other fields
     static bool extrapolatesClosure(const PatchData& pd, const Vec& n)
     {
-        return pd.type == PRESSURE_INLET || pd.type == PRESSURE_OUTLET || (pd.type == FREE_STREAM && !FarField(pd, n, false).enters());
+        return pd.type == PRESSURE_INLET || pd.type == PRESSURE_OUTLET || pd.type == VACUUM || (pd.type == FREE_STREAM && !FarField(pd, n, false).enters());
     }
 
     // the returning molecules of a normal shock; the Jacobian (Pack) takes them as they were
@@ -182,7 +186,7 @@ public:
     }
     void precursor(const Pack*) const {}
 
-    // false: a density or temperature is not positive
+    // false: a density or temperature is not positive, in a cell, on a boundary face, or where the cells are extended to a face
     bool operator()(const T* X, T* Rout)
     {
         const int N = m.N, NF = m.NF, NS = m.NS, NB = m.NB;
@@ -192,6 +196,7 @@ public:
         if (P.kp) precursor(X);
         G.resize(size_t(N)*DIM*NV); Gb.resize(size_t(NB)*DIM*NV); Ub.resize(size_t(NB)*2*NV);
         fl.resize(size_t(NF + NS + NB)*NV); rem.resize(N); cc.resize(N); cb.resize(NB); muc.resize(N); bMass.resize(NB);
+        int bad = 0;                                    // faces to which the cells give such a state
 
 #pragma omp parallel num_threads(threads) if(threads > 1)
         {
@@ -238,14 +243,14 @@ public:
             for (int i = 0; i < 6; ++i) a.s[i] = rs[i];
             Var::put(a, Rout + size_t(c)*NV);
         }
-#pragma omp for schedule(static)
+#pragma omp for schedule(static) reduction(+:bad)
         for (int f = 0; f < NF; ++f)
         {
             const int o = m.own[f], nb = m.nei[f];
-            faceFlux(X + size_t(o)*NV, X + size_t(nb)*NV, &G[size_t(o)*DIM*NV], &G[size_t(nb)*DIM*NV], rem[o], rem[nb], muc[o], muc[nb],
+            bad += !faceFlux(X + size_t(o)*NV, X + size_t(nb)*NV, &G[size_t(o)*DIM*NV], &G[size_t(nb)*DIM*NV], rem[o], rem[nb], muc[o], muc[nb],
                      m.hc2[o], m.hc2[nb], m.w[f], m.delta[f], m.n[f], m.d[f], m.off[f], &fl[size_t(f)*NV]);
         }
-#pragma omp for schedule(static)
+#pragma omp for schedule(static) reduction(+:bad)
         for (int f = 0; f < NS; ++f)
         {
             const int o = m.sown[f];
@@ -253,10 +258,10 @@ public:
             T Y[NV], g[DIM*NV];
             Var::put(mirror(Var::state(X + size_t(o)*NV), n.data()), Y);
             mirrorGrad(&G[size_t(o)*DIM*NV], n, g);
-            faceFlux(X + size_t(o)*NV, Y, &G[size_t(o)*DIM*NV], g, rem[o], mirror(rem[o], n.data()), muc[o], muc[o],
+            bad += !faceFlux(X + size_t(o)*NV, Y, &G[size_t(o)*DIM*NV], g, rem[o], mirror(rem[o], n.data()), muc[o], muc[o],
                      m.hc2[o], m.hc2[o], 0.5, 2.0*m.ss1[f], n, 2.0*m.ss1[f]*n, m.soff[f], &fl[size_t(NF + f)*NV]);
         }
-#pragma omp for schedule(static)
+#pragma omp for schedule(static) reduction(+:bad)
         for (int b = 0; b < NB; ++b)
         {
             const int o = m.bown[b], k2 = m.bback[b];
@@ -302,7 +307,7 @@ public:
             const T vn = dot(s.u, n.data());
             Var::put(flux(s, sp, vn, n.data()), &fl[size_t(NF + NS + b)*NV]);
             bMass[b] = s.r*vn*m.bA[b];
-            boundaryRows(b, s, sp.c, Fb, V1, V2, s1, s2, Rout + size_t(N + b)*NV);
+            bad += !boundaryRows(b, s, sp.c, Fb, V1, V2, s1, s2, Rout + size_t(N + b)*NV);
         }
 #pragma omp for schedule(static)
         for (int c = 0; c < N; ++c)
@@ -330,7 +335,7 @@ public:
                 R = a/v - P.meanRho;
             }
         }
-        return true;
+        return bad == 0;
     }
 
     // The operator behind the incomplete factorisation: the same equations with nothing but the two cells at a face. The
@@ -406,7 +411,8 @@ public:
             twoCellFlux(X + size_t(o)*NV, Y, m.thin ? &G[size_t(o)*DIM*NV] : nullptr, m.thin ? g : nullptr, 2.0*m.ss1[f]*m.sn[f], rem[o], mirror(rem[o], m.sn[f].data()), muc[o], muc[o], m.hc2[o], m.hc2[o], 0.5, 2.0*m.ss1[f], m.sn[f],
                         m.sThin[f] ? 0.0 : phi, phiRC, &fl[size_t(NF + f)*NV]);     // across one cell the mean gradient is the compact one
         }
-        for (int b = 0; b < NB; ++b)
+        bool ok = true;
+        for (int b = 0; b < NB && ok; ++b)
         {
             const double s1 = m.bs1[b], s2 = m.bs2[b];
             const double a0 = -(1.0/s1 + 1.0/s2), a1 = s2/(s1*(s2 - s1)), a2 = -s1/(s2*(s2 - s1));
@@ -427,8 +433,9 @@ public:
             for (int i = 0; i < 6; ++i) sp.s[i] = s.s[i];
             for (int i = 0; i < 3; ++i) sp.q[i] = s.q[i];
             Var::put(flux(s, sp, dot(s.u, n.data()), n.data()), &fl[size_t(NF + NS + b)*NV]);
-            boundaryRows(b, s, sp.c, Fb, U1, U2, s1, s2, Rout + size_t(N + b)*NV);
+            ok = boundaryRows(b, s, sp.c, Fb, U1, U2, s1, s2, Rout + size_t(N + b)*NV);
         }
+        if (!ok) return false;
         for (int c = 0; c < N; ++c)
         {
             T* R = Rout + size_t(c)*NV;
@@ -476,7 +483,8 @@ private:
         }
     }
 
-    void faceFlux(const T* Uo, const T* Un, const T* Go, const T* Gn, const Split<T>& ro, const Split<T>& rn, const T& muo, const T& mun,
+    // false, and no flux: the values reconstructed at the face are not a state of a gas
+    bool faceFlux(const T* Uo, const T* Un, const T* Go, const T* Gn, const Split<T>& ro, const Split<T>& rn, const T& muo, const T& mun,
                   double ho, double hn, double w, double delta, const Vec& n, const Vec& d, const Vec& off, T* out) const
     {
         const double w1 = 1.0 - w;
@@ -498,6 +506,7 @@ private:
             for (int i = 0; i < DIM; ++i) g[i*NV + v] = a[i] + cn*n[i];
         }
         const State<T> s = Var::state(u);
+        if (skew && !(allPositive(s.r) && allPositive(s.th))) { for (int v = 0; v < NV; ++v) out[v] = T(0); return false; }
         Split<T> sp;
         gradientParts(s, grad<DIM>(g), P.viscosity(s.th), sp);
         for (int i = 0; i < 6; ++i) { sp.s[i] += w*ro.s[i] + w1*rn.s[i]; sp.c.R[i] += w*ro.c.R[i] + w1*rn.c.R[i]; }
@@ -532,6 +541,7 @@ private:
             for (int v = 0; v < NV; ++v) jump[v] = e2*(Un[v] - Uo[v]) + P.eps4*jump[v];
             dissipate(s, dot(s.u, n.data()), jump, out);
         }
+        return true;
     }
 
     // -1/2 (|u_n| + c) dW, W: the densities of the balance laws, c = 2.13 sqrt(theta) the fastest signal of Grad's equations
@@ -593,7 +603,8 @@ private:
         }
     }
 
-    void boundaryRows(int b, const State<T>& s, const Closure<T>& c, const T* Fb, const T* U1, const T* U2, double s1, double s2, T* R) const
+    // false: the gas extended to the face has no positive temperature or density
+    bool boundaryRows(int b, const State<T>& s, const Closure<T>& c, const T* Fb, const T* U1, const T* U2, double s1, double s2, T* R) const
     {
         double L1, L2, Z1, Z2;
         extrapolation(s1, s2, L1, L2, Z1, Z2);
@@ -640,6 +651,7 @@ private:
             {
                 // the waves that run to the wall: sigma_na - rho sqrt(theta) u_a and q_n - sqrt(15/4) rho theta^(1/2) theta
                 using std::sqrt;
+                if (!allPositive(a1.th)) return false;
                 const T z = a1.r*sqrt(a1.th);
                 R[k] = lin(pb, p1, p2);
                 for (int a = 0; a < DIM - 1; ++a)
@@ -653,7 +665,36 @@ private:
                 for (int a = 0; a < DIM - 1; ++a) R[k + 1 + a] = lin(dot(s.u, tg[a]), dot(a1.u, tg[a]), dot(a2.u, tg[a]));
                 R[k + DIM] = lin(s.th, a1.th, a2.th);
             }
-            return;
+            return true;
+        }
+        // the odd moments along the patch and the anisotropy of gas that comes in
+        auto entering = [&]()
+        {
+            int k = DIM + 1;
+            R[k++] = proj2(s.s, n, n);
+            for (int i = 0; i < DIM - 1; ++i) R[k++] = dot(s.q, tg[i]);
+            if (DIM == 2) R[k++] = proj2(s.s, tg[0], tg[0]);
+            else { R[k++] = proj2(s.s, tg[0], tg[0]) - proj2(s.s, tg[1], tg[1]); R[k++] = proj2(s.s, tg[0], tg[1]); }
+            stressFree(k);
+        };
+        if (pd.type == KINETIC_INLET)
+        {
+            // The gas behind the layer is uniform: neither stress nor heat flux normal to the patch. The heat flux of the layer is in the relations.
+            // Were q_n extrapolated, energy could leave through the patch that they do not count, and there are solutions that do so
+            KineticInlet(pd, no).template rows<DIM>(pd, pb, s.u, s.th, no, tg, R);
+            entering();
+            R[NV - 1] = dot(s.q, n);
+            return true;
+        }
+        if (pd.type == VACUUM)
+        {
+            T Y[NV];
+            for (int v = 0; v < NV; ++v) Y[v] = Z1*U1[v] + Z2*U2[v];
+            const State<T> g = Var::state(Y);
+            if (!allPositive(g.r) || !allPositive(g.th)) return false;
+            Var::put(Outflow::state<T>(g, no.data()), Y);
+            for (int v = 0; v < NV; ++v) R[v] = Fb[v] - Y[v];
+            return true;
         }
         if (pd.type == FREE_STREAM)
         {
@@ -666,22 +707,17 @@ private:
                     r.r = s.r - pd.p/pd.T; r.th = s.th - pd.T;
                     for (int i = 0; i < 3; ++i) r.u[i] = s.u[i] - pd.U[i];
                     Var::put(r, R);
-                    return;
+                    return true;
                 }
                 far.template inflow<DIM>(pd, pb, s.u, s.th, no, tg, R);
-                int k = DIM + 1;
-                R[k++] = proj2(s.s, n, n);
-                for (int i = 0; i < DIM - 1; ++i) R[k++] = dot(s.q, tg[i]);
-                if (DIM == 2) R[k++] = proj2(s.s, tg[0], tg[0]);
-                else { R[k++] = proj2(s.s, tg[0], tg[0]) - proj2(s.s, tg[1], tg[1]); R[k++] = proj2(s.s, tg[0], tg[1]); }
-                stressFree(k);
-                return;
+                entering();
+                return true;
             }
             for (int v = 0; v < NV; ++v) R[v] = even(Fb[v], U1[v], U2[v]);
             // pressure without a gradient where the stream leaves faster than sound: the core of a wake may still be slower there
             for (int i = 0; i < DIM; ++i) R[1 + i] = lin(Fb[1 + i], U1[1 + i], U2[1 + i]);
             R[0] = far.subsonic() ? far.outflow(pd, pb, s.u) : even(pb, p1, p2);
-            return;
+            return true;
         }
         // pressure inlet and outlet
         for (int v = 0; v < NV; ++v) R[v] = even(Fb[v], U1[v], U2[v]);
@@ -690,6 +726,7 @@ private:
         R[1] = rel ? even(dot(s.u, n), dot(a1.u, n), dot(a2.u, n)) : lin(dot(s.u, n), dot(a1.u, n), dot(a2.u, n));
         for (int a = 0; a < DIM - 1; ++a) R[2 + a] = rel ? even(dot(s.u, tg[a]), dot(a1.u, tg[a]), dot(a2.u, tg[a])) : dot(s.u, tg[a]);
         if (pd.type == PRESSURE_INLET) R[iT] = s.th - pd.T;
+        return true;
     }
 };
 

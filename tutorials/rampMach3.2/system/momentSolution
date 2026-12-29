@@ -1,0 +1,2 @@
+FoamFile { version 2.0; format ascii; class dictionary; object momentSolution; }
+tolerance 1e-7;                                         // the walls are 2 000 mean free paths long: round-off stops the residual near 1e-10

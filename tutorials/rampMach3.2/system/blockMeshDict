@@ -1,0 +1,27 @@
+FoamFile { version 2.0; format ascii; class dictionary; object blockMeshDict; }
+// channel of 3.5 m x 1 m, from x = 0.2 m on with a wall below that rises by 0.41 m until x = 2.5 m; planes of symmetry in front of the walls
+scale 1;
+vertices
+(
+    (0 0 0) (0.2 0 0) (1.2 0.18 0) (2.5 0.41 0) (3.5 0.41 0)
+    (0 1 0) (0.2 1 0) (1.2 1 0) (2.5 1 0) (3.5 1 0)
+    (0 0 0.01) (0.2 0 0.01) (1.2 0.18 0.01) (2.5 0.41 0.01) (3.5 0.41 0.01)
+    (0 1 0.01) (0.2 1 0.01) (1.2 1 0.01) (2.5 1 0.01) (3.5 1 0.01)
+);
+across ((0.5 0.5 20) (0.5 0.5 0.05));                   // thin cells at both walls
+blocks
+(
+    hex (0 1 6 5 10 11 16 15) (10 40 1) simpleGrading (0.3 $across 1)
+    hex (1 2 7 6 11 12 17 16) (36 40 1) simpleGrading (6 $across 1)
+    hex (2 3 8 7 12 13 18 17) (36 40 1) simpleGrading (1 $across 1)
+    hex (3 4 9 8 13 14 19 18) (26 40 1) simpleGrading (0.3 $across 1)
+);
+boundary
+(
+    inlet  { type patch; faces ((0 10 15 5)); }
+    outlet { type patch; faces ((4 9 19 14)); }
+    walls  { type wall; faces ((1 2 12 11) (2 3 13 12) (3 4 14 13) (6 16 17 7) (7 17 18 8) (8 18 19 9)); }
+    below  { type symmetryPlane; faces ((0 1 11 10)); }
+    above  { type symmetryPlane; faces ((5 15 16 6)); }
+    frontAndBack { type empty; faces ((0 5 6 1) (1 6 7 2) (2 7 8 3) (3 8 9 4) (10 11 16 15) (11 12 17 16) (12 13 18 17) (13 14 19 18)); }
+);

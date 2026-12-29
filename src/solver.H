@@ -10,7 +10,8 @@
   products are matrix-free, but for those with a new direct factorisation:
 
     lu    sparse direct factorisation of the whole Jacobian, by blocks of the unknowns of a cell or face with MKL PARDISO, else
-          with Eigen's SparseLU; for wedges and flow in one dimension, and for planar flow where ilu fails
+          with Eigen's SparseLU; for wedges and flow in one dimension, for planar flow with a kineticInlet or vacuum
+          and where ilu fails
     ilu   incomplete factorisation by blocks with one or two levels of fill, one part of the mesh per thread, of the
           Jacobian of a simpler operator that couples a cell to its neighbours only (Residual::lowOrder). Above 15000 cells
           with a coarse correction: the same Jacobian summed over groups of 50 cells, solved directly, takes out the errors
@@ -20,6 +21,7 @@
 #ifndef R13_SOLVER_H
 #define R13_SOLVER_H
 
+#include <cfenv>
 #include <chrono>
 #include <cstdio>
 #include <functional>
@@ -41,6 +43,35 @@ namespace r13
 {
 
 inline double wallTime() { return std::chrono::duration<double>(std::chrono::steady_clock::now().time_since_epoch()).count(); }
+
+// OpenFOAM ends a program at the first invalid operation, overflow or division by zero (FOAM_SIGFPE, on by default). The solver
+// tries steps that may be too long and looks itself at what comes out of them: a temperature that is not positive somewhere
+// (Residual), a residual or factors that are no numbers. It then gives the step up. On all threads the trap is off while it works.
+class NoTrap
+{
+    std::vector<std::fenv_t> before;
+    static int thread()
+    {
+#ifdef _OPENMP
+        return omp_get_thread_num();
+#else
+        return 0;
+#endif
+    }
+public:
+    explicit NoTrap(int threads) : before(threads)
+    {
+#pragma omp parallel num_threads(threads)
+        std::feholdexcept(&before[thread()]);
+    }
+    ~NoTrap()
+    {
+#pragma omp parallel num_threads(int(before.size()))
+        std::fesetenv(&before[thread()]);
+    }
+    NoTrap(const NoTrap&) = delete;
+    NoTrap& operator=(const NoTrap&) = delete;
+};
 
 struct Controls
 {
@@ -86,7 +117,10 @@ public:
 #ifdef _OPENMP
         omp_set_num_threads(ctl.threads);
 #endif
-        setup(ctl.linear == "lu" || ctl.linear == "clu" || (ctl.linear == "auto" && m.thin && NE < directLimit()));
+        // planar flow through openings for single molecules: long domains at small Knudsen numbers, for which the incomplete factorisation is too weak
+        bool open = false;
+        for (const PatchData& p : P.patch) if (DIM == 2 && (p.type == KINETIC_INLET || p.type == VACUUM)) open = true;
+        setup(ctl.linear == "lu" || ctl.linear == "clu" || (ctl.linear == "auto" && (m.thin || open) && NE < directLimit()));
         if (m.thin && !direct && ctl.linear == "auto")
             log("more than " + std::to_string(directLimit()) + " cells and faces: no direct factorisation. If this does not converge: \"preconditioner lu;\" and much memory");
     }
@@ -141,9 +175,10 @@ public:
 
     bool solve(std::vector<double>& X, double tol, double dtau0)
     {
+        const NoTrap quiet(ctl.threads);
         char s[256];
         std::vector<double> r, rt, Y(n), dx(n);
-        if (!residual(X, r)) { log("start state: density or temperature not positive"); return false; }
+        if (!residual(X, r)) { log("start state: density or temperature not positive in a cell or at a face"); return false; }
         timeScales(X);
         projectFaces(X, r, tol);
         const double r0 = norm(r);
@@ -544,6 +579,7 @@ private:
                 {
 #pragma omp atomic write
                     failed = true;
+                    continue;
                 }
                 for (int l = 0; l < nl; ++l)
                 {

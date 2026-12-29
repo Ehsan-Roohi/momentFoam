@@ -6,7 +6,8 @@ Description
     Steady rarefied gas flow by the nonlinear regularized 13-moment (R13)
     equations on any OpenFOAM mesh in two or three dimensions: walls of any
     shape with slip and temperature jump, free stream, pressure inlets and
-    outlets, planes of symmetry, wedges and cyclic patches.
+    outlets, openings for single molecules, planes of symmetry, wedges and
+    cyclic patches.
 
     Input:  constant/momentProperties, system/momentSolution (optional),
             fields rho U T q sigma of the start time (optional).

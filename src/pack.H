@@ -51,12 +51,12 @@ inline Pack sqrt(const Pack& a) { Pack r; for (int i = 0; i < Pack::W; ++i) r.x[
 inline Pack exp(const Pack& a) { Pack r; for (int i = 0; i < Pack::W; ++i) r.x[i] = std::exp(a.x[i]); return r; }
 inline Pack pow(const Pack& a, double e) { Pack r; for (int i = 0; i < Pack::W; ++i) r.x[i] = std::pow(a.x[i], e); return r; }
 
-// density and temperature: every lane positive and finite
-inline bool allPositive(double a) { return a > 0.0 && std::isfinite(a); }
+// density and temperature: every lane positive and finite. Finite first: the comparison of something that is no number is an invalid operation
+inline bool allPositive(double a) { return std::isfinite(a) && a > 0.0; }
 inline bool allPositive(const Pack& a)
 {
     bool ok = true;
-    for (int i = 0; i < Pack::W; ++i) ok = ok && a.x[i] > 0.0 && std::isfinite(a.x[i]);
+    for (int i = 0; i < Pack::W; ++i) ok = ok && std::isfinite(a.x[i]) && a.x[i] > 0.0;
     return ok;
 }
 

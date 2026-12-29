@@ -3,6 +3,7 @@
 //   kernels closure Maxwell|Shakhov: state and its gradients (4 x 26)          -> phi, psi, Omega for mu = 1
 //   kernels walls: state, phi, psi, Omega (54), wall temperature, accommodation, wall velocity (3)
 //                  -> the odd moments in the frame n = z, a = x, b = y that satisfy the seventeen conditions with these even ones
+//   kernels vacuum: rho, u, theta of a Maxwellian, unit vector n (8) -> 26 moments, phi, psi and Omega of its half with c.n > 0 (54)
 #include <cstdio>
 #include <cstring>
 #include <vector>
@@ -109,11 +110,30 @@ static void walls()
     }
 }
 
+static void vacuum()
+{
+    double x[8];
+    while (read(x, 8))
+    {
+        double y[54];
+        std::memset(y, 0, sizeof y);
+        for (int i = 0; i < 5; ++i) y[i] = x[i];
+        const State<double> g = Vars<3>::state(y);
+        Closure<double> c = higher(y + 26);
+        State<double> s = r13::Outflow::state<double>(g, x + 5);
+        addOutflow<double>(g, x + 5, &s, &c);
+        Vars<3>::put(s, y);
+        write(y, 26); write(c.f, 15); write(c.y, 10); write(c.o, 3);
+        std::printf("\n");
+    }
+}
+
 int main(int argc, char** argv)
 {
     if (argc > 1 && !std::strcmp(argv[1], "balances")) balances();
     else if (argc > 1 && !std::strcmp(argv[1], "closure")) closures(argc > 2 && !std::strcmp(argv[2], "Shakhov"));
     else if (argc > 1 && !std::strcmp(argv[1], "walls")) walls();
+    else if (argc > 1 && !std::strcmp(argv[1], "vacuum")) vacuum();
     else return 1;
     return 0;
 }

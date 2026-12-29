@@ -71,7 +71,7 @@ public:
     Start st;
     const dictionary& sol;
     scalar mach, startMach;                             // of the stream; where it starts
-    bool shock;
+    bool shock, inlet;                                  // inlet: a kinetic one
     Stage now;
     double mu1;
     std::vector<r13::PatchData> patch1;
@@ -83,19 +83,21 @@ public:
 
     Way(const r13::Mesh& mesh, const typename M::Problem& P, const r13::Controls& c, const Start& start, const dictionary& d)
     :
-        md(mesh), sv(mesh, P, c), ctl(c), st(start), sol(d), mach(0), startMach(start.startMach), shock(start.shockMach > 0), mu1(P.mu0), patch1(P.patch),
+        md(mesh), sv(mesh, P, c), ctl(c), st(start), sol(d), mach(0), startMach(start.startMach), shock(start.shockMach > 0), inlet(false), mu1(P.mu0), patch1(P.patch),
         factors(d.getOrDefault<scalarList>("viscosityFactors", scalarList(1, 1.0))), eps(1, 0.0), courant(3), brief(false), slowMean(1)
     {
         sv.log = [](const std::string& t) { Info<< "   " << t.c_str() << endl; };
         if (mag(factors.last() - 1) > SMALL) factors.append(1.0);
         if (P.eps4 > 0 && !st.found) { eps.setSize(4); eps[0] = 1; eps[1] = 0.3; eps[2] = 0.1; eps[3] = 0; }
+        for (const r13::PatchData& p : P.patch) if (p.type == r13::KINETIC_INLET) inlet = true;
         sol.readIfPresent("dissipationStages", eps);
         for (const r13::PatchData& p : P.patch)
-            if (p.type == r13::FREE_STREAM) mach = max(mach, Foam::sqrt((sqr(p.U[0]) + sqr(p.U[1]) + sqr(p.U[2]))/(5.0/3.0*p.T)));
-        if (!shock) startMach = st.found || P.eps4 <= 0 ? mach : st.exactly ? st.bodyMach : sol.found("startMach") ? sol.get<scalar>("startMach") : min(mach, st.bodyMach);
+            if (p.type == r13::FREE_STREAM || p.type == r13::KINETIC_INLET) mach = max(mach, Foam::sqrt((sqr(p.U[0]) + sqr(p.U[1]) + sqr(p.U[2]))/(5.0/3.0*p.T)));
+        if (!shock) startMach = st.found || P.eps4 <= 0 || inlet ? mach : st.exactly ? st.bodyMach : sol.found("startMach") ? sol.get<scalar>("startMach") : min(mach, st.bodyMach);
         if (mag(startMach - mach) < 1e-9*mach) startMach = mach;        // equal but for rounding: then this is the last stage
         // first pseudo-time steps to try: nearly Newton's method, then shorter ones
         courant[0] = 1e4; courant[1] = 2; courant[2] = 0.05;
+        if (inlet && !st.found) { courant[0] = 2; courant[1] = 0.2; courant[2] = 0.02; }     // gas that is far from the solution at the start
         if (sol.found("courant0")) { courant[0] = sol.get<scalar>("courant0"); courant[1] = 0.1*courant[0]; courant[2] = 0.01*courant[0]; }
         now = Stage{factors[0], eps[0], startMach};
         stages = factors.size() + eps.size() > 2 || startMach != mach;
@@ -363,7 +365,29 @@ int results(Time& runTime, fvMesh& mesh, const r13::Mesh& md, const MeshMap& map
     const label N = md.N;
     std::vector<double> r;
     sv.residual(X, r);
-    Info<< nl << "momentFoam" << M::name() << (ok ? " converged: " : " NOT converged: ") << r13::wallTime() - t0 << " s, max|r| " << sv.peak(r)
+    // Does the solution belong to the condition at a kinetic inlet (ports.H)? Not if the gas takes more molecules than the stream brings, and not if the
+    // gas behind the inlet is far from uniform: then much of the energy that comes in goes on as heat, in the first cells or through the patch
+    std::vector<double> back(map.patchOf.size(), 0.0), heat(map.patchOf.size(), 0.0);
+    bool belongs = true;
+    forAll(map.patchOf, k)
+    {
+        const r13::PatchData& pd = sv.P.patch[k];
+        if (pd.type != r13::KINETIC_INLET) continue;
+        scalar in = 0, net = 0, energy = 0, q1 = 0, q2 = 0;
+        forAll(pbm[map.patchOf[k]], i)
+        {
+            const label b = map.start[k] + i;
+            const r13::KineticInlet stream(pd, md.bn[b]);
+            in += stream.J*md.bA[b]; energy += stream.E*md.bA[b]; net -= sv.last().bMass[b];
+            q1 += mag(r13::dot(Var::state(&X[size_t(N + b)*NV]).q, md.bn[b].data()))*md.bA[b];
+            q2 += mag(r13::dot(Var::state(&X[size_t(md.bown[b])*NV]).q, md.bn[b].data()))*md.bA[b];
+        }
+        back[k] = 1 - net/in; heat[k] = max(q1, q2)/energy;
+        if (back[k] < -1e-3 || heat[k] > 0.05) belongs = false;
+    }
+    const bool solved = ok;
+    ok = ok && belongs;
+    Info<< nl << "momentFoam" << M::name() << (ok ? " converged: " : solved ? " NOT converged to a flow that belongs to the inlet, see below: " : " NOT converged: ") << r13::wallTime() - t0 << " s, max|r| " << sv.peak(r)
         << ", " << sv.nJac << " Jacobians (" << sv.tJac << " s), factorisations " << sv.tFac << " s, " << sv.nLin << " linear iterations ("
         << sv.tPre << " s in the preconditioner), " << sv.nRes << " residuals (" << sv.tRes << " s)" << endl;
 
@@ -449,6 +473,16 @@ int results(Time& runTime, fvMesh& mesh, const r13::Mesh& md, const MeshMap& map
         pf << pbm[pi].name() << ',' << area << ',' << F.x() << ',' << F.y() << ',' << F.z() << ',' << heat << ',' << mass << nl;
         Info<< "    " << pbm[pi].name() << ": area " << area << ", force " << F << ", heat " << heat << ", mass flow " << mass << nl;
     }
+    forAll(map.patchOf, k)
+    {
+        if (sv.P.patch[k].type != r13::KINETIC_INLET) continue;
+        Info<< nl << "    " << pbm[map.patchOf[k]].name() << ": ";
+        if (back[k] < -1e-3) Info<< "the gas takes " << 1 - back[k] << " times the molecules that the stream brings. It is faster than behind a normal shock: no shock would stay" << nl
+            << "    at this inlet, it would run into the domain with the stream behind it. These results are wrong: use freeStream for this patch" << nl;
+        else Info<< 100*back[k] << " % of the molecules that enter leave again" << nl;
+        if (heat[k] > 0.05) Info<< "    " << 100*heat[k] << " % of the energy that the stream brings goes on as heat behind the inlet. The condition kineticInlet stands for uniform gas there:" << nl
+            << "    these results are wrong. Start from another state, or from the solution of a flow nearby" << nl;
+    }
     Info<< nl << "fields and loads written to time " << runTime.timeName() << nl << "End" << nl << endl;
     return ok ? 0 : 1;
 }
@@ -471,9 +505,29 @@ int run(Time& runTime, fvMesh& mesh, const r13::Mesh& md, const MeshMap& map, r1
     scalar p0 = s.p, T0 = s.T;
     for (const r13::PatchData& d : P.patch)
         if (d.type == r13::FREE_STREAM) { p0 = d.p*s.p; T0 = d.T*s.T; U0 = map.out(d.U)*s.a; break; }
+    // A kinetic inlet: the gas behind it is slower than sound. The start is the gas behind a normal shock of the stream, slowed down without losses to
+    // half of its velocity there. A start state of the user that is faster than sound goes through a shock too: otherwise one would have to run
+    // up to the inlet, against the stream and past the front edges of the walls, through cells much larger than its thickness
+    bool inlet = false;
+    auto behind = [&]()
+    {
+        const scalar M2 = magSqr(U0)/(5.0/3.0*s.R*T0), f = 0.5;
+        if (!inlet || M2 <= 1) return false;
+        const scalar rise = (5*M2 - 1)*(M2 + 3)/(16*M2), stop = 1 + (1 - sqr(f))*(M2 + 3)/(5*M2 - 1)/3;             // of T, by the shock and behind it
+        U0 *= f*(M2 + 3)/(4*M2);
+        T0 *= rise*stop;
+        p0 *= (5*M2 - 1)/4*Foam::pow(stop, 2.5);
+        return true;
+    };
+    for (const r13::PatchData& d : P.patch)
+        if (d.type == r13::KINETIC_INLET && !inlet) { inlet = true; p0 = d.p*s.p; T0 = d.T*s.T; U0 = map.out(d.U)*s.a; }
+    behind();
+    const scalar p1 = p0, T1 = T0;                      // the start state that is taken where nothing else is said
+    const vector U1 = U0;
     p0 = ini.getOrDefault<scalar>("p", p0);
     T0 = ini.getOrDefault<scalar>("T", T0);
     U0 = ini.getOrDefault<vector>("U", U0);
+    if (behind()) Info<< "start state faster than sound: the gas behind a normal shock of it instead" << nl;
 
     bool found = false;
     autoPtr<volScalarField> rho = field<scalar>(mesh, "rho", dimDensity, p0/(s.R*T0), types, found);
@@ -505,6 +559,7 @@ int run(Time& runTime, fvMesh& mesh, const r13::Mesh& md, const MeshMap& map, r1
     const bool foundHigher = r26 && found && Foam::isFile(runTime.timePath()/"Delta");
     const double t0 = r13::wallTime();
     Info<< (found ? "start from the fields of time " : "start from a uniform gas, time ") << runTime.timeName() << nl;
+    if (!found && inlet) Info<< "    p " << p0 << ", T " << T0 << ", U " << U0 << nl;
 
     // a normal shock as the start state: the stream in front of the plane, the Rankine-Hugoniot state behind it. Above
     // startMach the shock of this Mach number comes first (below)
@@ -534,10 +589,13 @@ int run(Time& runTime, fvMesh& mesh, const r13::Mesh& md, const MeshMap& map, r1
 
     bool closed = true;
     for (const r13::PatchData& d : P.patch) if (d.type != r13::WALL) closed = false;
-    // a stream faster than sound: gas at rest on the walls at the start, over a layer of the thickness startLayer
-    if (!found && !ini.found("shock"))
+    // a stream faster than sound, or hot gas behind an inlet: gas at rest with the temperature of the walls on them at the start, over a layer
+    // of the thickness startLayer
+    auto atWalls = [&]()
     {
-        const scalar w = ini.getOrDefault<scalar>("startLayer", mag(U0) > 0.7*Foam::sqrt(5.0/3.0*s.R*T0) ? s.L : 0)/s.L;
+        scalar w0 = mag(U0) > 0.7*Foam::sqrt(5.0/3.0*s.R*T0) ? 1 : 0;
+        if (inlet && !P.wallDistance.empty()) w0 = 0.1*(*std::max_element(P.wallDistance.begin(), P.wallDistance.end()));
+        const scalar w = ini.getOrDefault<scalar>("startLayer", w0*s.L)/s.L;
         std::vector<int> wall;
         for (label b = 0; b < NB; ++b) if (P.patch[md.bpatch[b]].type == r13::WALL) wall.push_back(b);
         if (w > 0 && !wall.empty())
@@ -559,7 +617,8 @@ int run(Time& runTime, fvMesh& mesh, const r13::Mesh& md, const MeshMap& map, r1
             for (label b = 0; b < NB; ++b) start(&X[size_t(N + b)*NV], md.bx[b]);
             Info<< "    gas at rest on the walls, layer of " << w*s.L << nl;
         }
-    }
+    };
+    if (!found && !ini.found("shock")) atWalls();
 
     const bool fixedMass = props.getOrDefault<Switch>("fixedMass", false);        // keep the mass of the start state
     if (closed || fixedMass)
@@ -584,9 +643,16 @@ int run(Time& runTime, fvMesh& mesh, const r13::Mesh& md, const MeshMap& map, r1
     if (!P.wallClosure) P13.wallDistance.clear();
     std::unique_ptr<Way13> first(new Way13(md, P13, ctl, st, sol));
     // R26 for a body in a fast stream goes through the stages itself and needs R13 for the first one only
-    const bool byStages = r26 && !found && shockMach <= 0 && (first->eps.size() > 1 || first->startMach != first->mach) && !sol.getOrDefault<Switch>("atFullSpeed", false);
+    const bool byStages = r26 && !found && shockMach <= 0 && !first->inlet && (first->eps.size() > 1 || first->startMach != first->mach) && !sol.getOrDefault<Switch>("atFullSpeed", false);
     const std::vector<double> X0(byStages ? X : std::vector<double>());
     bool ok = foundHigher || (byStages ? first->begin(X) : first->go(X));
+    if (!ok && inlet && !found && (p0 != p1 || T0 != T1 || U0 != U1))
+    {
+        Info<< nl << "no solution from this start state: once more from the gas behind a normal shock of the stream, p " << p1 << ", T " << T1 << ", U " << U1 << endl;
+        for (size_t e = 0; e < X.size(); e += NV) get(&X[e], p1/(s.R*T1), T1, U1, Zero, Zero);
+        atWalls();
+        ok = first->go(X);
+    }
     if (!r26 || (!ok && first->slow.empty())) return results<DIM, r13::Model>(runTime, mesh, md, map, first->sv, X, ok, t0, s, types) || r26;
 
     // ---- the R26 equations, from the solution of the R13 equations
@@ -599,8 +665,10 @@ int run(Time& runTime, fvMesh& mesh, const r13::Mesh& md, const MeshMap& map, r1
     cd.readIfPresent("C1", P26.coef.C1); cd.readIfPresent("C2", P26.coef.C2);
     cd.readIfPresent("Y1", P26.coef.Y1); cd.readIfPresent("Y2", P26.coef.Y2); cd.readIfPresent("Y3", P26.coef.Y3); cd.readIfPresent("divm", P26.coef.divm);
     // products in phi, psi and Omega: as Gu & Emerson have them; in streams faster than sound not next to walls, where with them
-    // the equations soon have no solution
-    const bool fast = P.eps4 > 0;
+    // the equations soon have no solution. Behind the shock of such a stream at a kineticInlet they have one, but on fine cells at the
+    // edge of a cold wall the way from the R13 solution does not lead to it
+    bool fast = P.eps4 > 0;
+    for (const r13::PatchData& d : P.patch) if (d.type == r13::KINETIC_INLET && d.fast()) fast = true;
     P26.products = props.getOrDefault<scalar>("closureProducts", 1);
     P26.wallProducts = props.getOrDefault<scalar>("wallClosureProducts", fast ? 0 : P26.products);
     if (P26.products == P26.wallProducts) P26.wallDistance.clear();
@@ -701,6 +769,30 @@ int run(Time& runTime, fvMesh& mesh, const r13::Mesh& md, const MeshMap& map, r1
     return results<DIM, r26::Model>(runTime, mesh, md, map, way->sv, Y, ok, t0, s, types);
 }
 
+// the gas behind a kinetic inlet by the kinetic equation, for the velocities of the stream normal to its faces (layer.H)
+std::shared_ptr<const r13::InletLayer> inletLayer(r13::PatchData pd, const r13::Mesh& md, label start, label size)
+{
+    pd.layer.reset();
+    const r13::NoTrap quiet(1);                         // a step of Newton's method there may be too long too
+    scalar low = GREAT, high = -GREAT;
+    for (label i = 0; i < size; ++i) { const scalar un = r13::KineticInlet(pd, md.bn[start + i]).speed; low = min(low, un); high = max(high, un); }
+    const label n = size == 0 ? 0 : high - low < 1e-6 ? 1 : 5;          // a curved inlet: five velocities and what lies between
+    auto o = std::make_shared<r13::InletLayer>();
+    const double t0 = r13::wallTime();
+    for (label k = 0; k < n; ++k)
+    {
+        r13::PatchData s;                               // the stream normal to the face, of pressure and temperature 1
+        const scalar un = n == 1 ? low : low + k*(high - low)/(n - 1);
+        s.U[0] = un;
+        const r13::KineticInlet closed(s, r13::Vec{{-1, 0, 0}});
+        if (o->add(un, [&](double m, double& p, double& th) { closed.gas(m, p, th); })) continue;
+        Info<< "    no solution of the kinetic equation for the layer behind the inlet: closed relations instead" << nl;
+        return nullptr;
+    }
+    Info<< "    layer behind the inlet from the kinetic equation, " << r13::wallTime() - t0 << " s" << nl;
+    return o;
+}
+
 template<bool r26> int momentFoamMain(int argc, char *argv[])
 {
     const word program(r26 ? "momentFoamR26" : "momentFoamR13");
@@ -752,7 +844,9 @@ template<bool r26> int momentFoamMain(int argc, char *argv[])
         else if (t == "pressureInlet") typeOf[pi] = r13::PRESSURE_INLET;
         else if (t == "pressureOutlet") typeOf[pi] = r13::PRESSURE_OUTLET;
         else if (t == "freeStream") typeOf[pi] = r13::FREE_STREAM;
-        else FatalIOErrorInFunction(*d) << "type " << t << " of patch " << pbm[pi].name() << ": wall, freeStream, pressureInlet or pressureOutlet" << exit(FatalIOError);
+        else if (t == "kineticInlet") typeOf[pi] = r13::KINETIC_INLET;
+        else if (t == "vacuum") typeOf[pi] = r13::VACUUM;
+        else FatalIOErrorInFunction(*d) << "type " << t << " of patch " << pbm[pi].name() << ": wall, freeStream, pressureInlet, pressureOutlet, kineticInlet or vacuum" << exit(FatalIOError);
         dictOf.insert(pbm[pi].name(), d);
     }
     MeshMap map;
@@ -773,8 +867,14 @@ template<bool r26> int momentFoamMain(int argc, char *argv[])
         const r13::Vec gT = map.in(d.getOrDefault<vector>("gradT", vector::zero));
         for (int i = 0; i < 3; ++i) x.gradT[i] = gT[i]*s.L/s.T;
         x.relaxed = d.getOrDefault<word>("velocity", "relaxed") == "relaxed";
-        P.patch.push_back(x);
         Info<< "patch " << pbm[pi].name() << ": " << d.get<word>("type") << ", " << pbm[pi].size() << " faces" << nl;
+        if (x.type == r13::KINETIC_INLET)
+        {
+            const word model = d.getOrDefault<word>("layer", "Shakhov");
+            if (model != "Shakhov" && model != "Ytrehus") FatalIOErrorInFunction(d) << "layer " << model << ": Shakhov or Ytrehus" << exit(FatalIOError);
+            if (model == "Shakhov") x.layer = inletLayer(x, md, map.start[k], pbm[pi].size());
+        }
+        P.patch.push_back(x);
     }
     {
         const r13::Vec g = map.in(acc);
@@ -787,8 +887,12 @@ template<bool r26> int momentFoamMain(int argc, char *argv[])
     if (wc == "Onsager") P.wall = r13::WallCoefficients::onsager();
     else if (wc != "Maxwell") FatalIOErrorInFunction(props) << "wallConditions " << wc << ": Maxwell or Onsager" << exit(FatalIOError);
     bool supersonic = false;                            // a stream faster than sound: closure, dissipation and start for shocks
+    bool shocked = false;                               // or behind its shock at a kineticInlet: gas much hotter than the walls
     for (const r13::PatchData& d : P.patch)
-        if (d.type == r13::FREE_STREAM && sqr(d.U[0]) + sqr(d.U[1]) + sqr(d.U[2]) > 5.0/3.0*d.T) supersonic = true;
+    {
+        if (d.type == r13::FREE_STREAM && d.fast()) supersonic = true;
+        if (d.type == r13::KINETIC_INLET && d.fast()) shocked = true;
+    }
     const word far = props.getOrDefault<word>("farField", "waves");
     P.farWaves = far == "waves";
     if (!P.farWaves && far != "fixed") FatalIOErrorInFunction(props) << "farField " << far << ": waves or fixed" << exit(FatalIOError);
@@ -796,7 +900,9 @@ template<bool r26> int momentFoamMain(int argc, char *argv[])
     P.eps4 = sol.getOrDefault<scalar>("dissipation", supersonic ? 1 : 0);
     P.epsS = sol.getOrDefault<scalar>("shockDissipation", 0);
     P.rcK = props.getOrDefault<scalar>("rhieChowKinetic", P.eps4 > 0 ? 0 : 16.0/15.0);
-    const word closureName = props.getOrDefault<word>("closure", supersonic ? "R13-2003" : "R13-2013");
+    // R26 takes the R13 solution as a start only; where hot gas meets the edge of a cold wall the products of the closure of 2013 keep
+    // R13 from converging on fine cells, the linear closure does not
+    const word closureName = props.getOrDefault<word>("closure", supersonic ? "R13-2003" : r26 && shocked ? "R13-linear" : "R13-2013");
     if (!r13::Variant::find(closureName, P.variant))
         FatalIOErrorInFunction(props) << "closure " << closureName << ": R13-2003, R13-2003restricted, R13-2005, R13-2008NSF, R13-2008, R13-2013 or R13-linear" << exit(FatalIOError);
     // products with derivatives of u and theta ask for more conditions at walls than there are: near walls another closure
@@ -842,7 +948,9 @@ template<bool r26> int momentFoamMain(int argc, char *argv[])
     }
 
     P.wallClosure = wallName != closureName;
-    if (r26 || P.wallClosure)
+    bool inlet = false;                                 // the start needs the distance from the walls then
+    for (const r13::PatchData& d : P.patch) if (d.type == r13::KINETIC_INLET) inlet = true;
+    if (r26 || P.wallClosure || inlet)
     {
         labelHashSet walls;
         forAll(typeOf, pi) if (typeOf[pi] == r13::WALL) walls.insert(pi);
