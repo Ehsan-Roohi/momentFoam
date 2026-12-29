@@ -687,7 +687,7 @@ of the author to 14 digits. A cube turned in space gives the same fields to 15 d
 - R26 needs a rest of the first-order dissipation (`dissipationStages`) where the gas behind a body is nearly gone: 5 to 7 % for the grain of `tutorials/particle` at Mach 2, 7 to 10 % for a cylinder at Mach 2 from Kn 0.45 on, a third for a square
   cylinder at Mach 2.2. It makes the drag and the heat too large, see the cylinder at Mach 2 above.
 - R26 can have more than one steady solution in such a wake. For the grain at Mach 2 and for a cylinder at Mach 2 and Kn 0.5 (with the whole first-order dissipation) two were found on the same mesh with the same dissipation, both converged to 1e-10 and with drag and heat that differ by less than
-  0.05 %, but with other temperatures right behind the body. Which one the program finds depends on where it starts.
+  0.12 %, but with other temperatures right behind the body. Which one the program finds depends on where it starts.
 - Bodies in fast streams have been tried with R13 at Mach 2 from Kn 0.01 to 1, at Mach 5 up to Kn 0.25 and at Mach 10 at Kn 0.1. At Mach 10 with Kn 0.25 and at Mach 5 with Kn 0.5 the run ended at Mach 8 and 4; R13 is not meant for these.
 - The kinetic precursor is for a normal shock on one row of cells, not for the bow shock of a body.
 - R26: the equations with their nonlinear closure do not have a steady solution for every flow. Heat conduction between two plates, followed in small steps on fine
