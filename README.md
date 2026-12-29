@@ -28,7 +28,7 @@ and 28 % at Mach 4. R26 costs two to ten times the time and three to four times 
 
 The headers of Eigen 3 are needed (package `libeigen3-dev`, or `EIGEN_INC=<folder>`). Install Intel's MKL as well, before `Allwmake`: `pip install mkl mkl-include`. The build looks for it where pip, conda, oneAPI and Ubuntu put it,
 and in `MKL_DIR` and `MKLROOT`. It does the direct factorisation of planar flow, wedges and flow in one dimension. Without it Eigen does this with the same results, but it takes about 20 times as long, and the default settings use it on small meshes only.
-On two cores `sphereSlow` with R26 takes 3 s with MKL and 42 s without, `rampMach3.2` 6 s and 2 minutes; the other tutorials take up to twice as long without. The programs go to `$FOAM_USER_APPBIN`,
+On two cores `sphereSlow` with R26 takes 3 s with MKL and 34 s without, `rampMach3.2` 11 s and 2 minutes; the other tutorials take at most 40 % longer without. The programs go to `$FOAM_USER_APPBIN`,
 or to `bin` in this folder if that cannot be written to.
 
     tests/Alltest                         # thirteen cases with R13 and twelve with R26 against reference loads, two to seven minutes on two cores
@@ -50,23 +50,23 @@ In a batch job there (version 0.2, December 2026, four cores of a Xeon Gold 6148
 
 | tutorial | flow | cells | R13 | R26 |
 |---|---|---|---|---|
-| `particle` | a grain given as STL surface, snappyHexMesh, slow stream, Kn 0.1 | 9 988 | 10 s | 42 s |
-| `sphereMach2` | sphere at Mach 2, Kn 0.1, snappyHexMesh, compared with DSMC | 10 464 | 36 s | 5 to 6 min |
-| `cylinderMach0.8` | cylinder at Mach 0.8, Kn 0.1, compared with DSMC | 3 072 | 5 s | 21 s |
-| `cylinderMach1.8` | cylinder at Mach 1.8, Kn 0.1, compared with DSMC | 3 072 | 3 s | 17 s |
-| `cylinderMach2` | cylinder at Mach 2, Kn 0.1, compared with DSMC | 2 048 | 2 s | ends at Mach 1.8 |
+| `particle` | a grain given as STL surface, snappyHexMesh, slow stream, Kn 0.1 | 9 988 | 8 s | 30 s |
+| `sphereMach2` | sphere at Mach 2, Kn 0.1, snappyHexMesh, compared with DSMC | 10 464 | 34 s | 3 min |
+| `cylinderMach0.8` | cylinder at Mach 0.8, Kn 0.1, compared with DSMC | 3 072 | 5 s | 17 s |
+| `cylinderMach1.8` | cylinder at Mach 1.8, Kn 0.1, compared with DSMC | 3 072 | 4 s | 13 s |
+| `cylinderMach2` | cylinder at Mach 2, Kn 0.1, compared with DSMC | 2 048 | 1 s | ends at Mach 1.8 |
 | `cylinderMach5` | cylinder at Mach 5, Kn 0.1, compared with DSMC | 3 072 | 6 s | - |
-| `sphereSlow` | sphere in a slow stream, Kn 0.4, a wedge, compared with experiments | 1 280 | 1 s | 5 s |
+| `sphereSlow` | sphere in a slow stream, Kn 0.4, a wedge, compared with experiments | 1 280 | 0.6 s | 3 s |
 | `normalShock` | shock at Mach 4, compared with DSMC | 260 | 0.1 s | 0.2 s |
-| `normalShockPrecursor` | shock at Mach 8 with the kinetic-precursor closure, compared with DSMC | 560 | 0.7 s | - |
+| `normalShockPrecursor` | shock at Mach 8 with the kinetic-precursor closure, compared with DSMC | 560 | 0.6 s | - |
 | `ring` | gas between two rotating cylinders of different temperature, compared with the exact solution of the linear R13 equations | 2 048 | 1 s | 3 s |
-| `channel` | channel driven by a body force, cyclic patches, compared with a published R13 code | 64 | 0.01 s | 0.04 s |
-| `channelShakhov` | the same with the relaxation model, Kn 0.4, compared with the kinetic equation | 160 | 0.1 s | 0.4 s |
-| `couette` | Couette flow of Gu and Emerson (2009), Kn 0.1 | 160 | 0.03 s | 0.1 s |
-| `cavity3D` | lid-driven flow in a cube, Kn 0.1 | 4 000 | 6 s | 25 s |
-| `backwardStep` | step between two pressures | 4 352 | 3 s | 8 s |
-| `ductSI` | argon through a square duct, SI units | 1 536 | 1 s | 6 s |
-| `rampMach3.2` | channel with a ramp that chokes a stream at Mach 3.2, molecules leave through the inlet too, SI units, compared with the Boltzmann equation and DSMC | 4 320 | 8 s | 25 s |
+| `channel` | channel driven by a body force, cyclic patches, compared with a published R13 code | 64 | 0.01 s | 0.02 s |
+| `channelShakhov` | the same with the relaxation model, Kn 0.4, compared with the kinetic equation | 160 | 0.1 s | 0.3 s |
+| `couette` | Couette flow of Gu and Emerson (2009), Kn 0.1 | 160 | 0.02 s | 0.1 s |
+| `cavity3D` | lid-driven flow in a cube, Kn 0.1 | 4 000 | 4 s | 16 s |
+| `backwardStep` | step between two pressures | 4 352 | 2 s | 6 s |
+| `ductSI` | argon through a square duct, SI units | 1 536 | 0.5 s | 3 s |
+| `rampMach3.2` | channel with a ramp that chokes a stream at Mach 3.2, molecules leave through the inlet too, SI units, compared with the Boltzmann equation and DSMC | 4 320 | 5 s | 11 s |
 
 Solver times on two cores of a cloud machine with MKL, all in one morning; at other hours the same machine was up to twice as slow. Start from the tutorial that is closest to your flow. A sphere in 78 214 cells
 (a million unknowns) took R13 95 s and 3.4 GB of memory.
