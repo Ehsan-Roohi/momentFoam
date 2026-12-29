@@ -38,9 +38,9 @@ sphere,0.1,2,R13,-2.4,larger of the differences of drag and heat from DSMC,READM
 sphere,0.1,2,R26,-2.3,larger of the differences of drag and heat from DSMC,README
 cylinder,0.25,10,R13,no solution,the run got to Mach 8,run.py with other numbers
 cylinder,0.5,5,R13,no solution,the run got to Mach 4,run.py with other numbers
-cylinder,0.5,2,R26,no solution,"followed in steps from Kn 0.25; found up to 0.4, not at 0.45",run.py with other numbers
-cylinder,0.1,5,R26,no solution,"followed up to Mach 3, with thin cells at the wall",README
-cylinder,0.1,10,R26,no solution,"followed up to Mach 3, with thin cells at the wall",README
+cylinder,0.5,2,R26,no solution,"without first-order dissipation: followed in steps from Kn 0.25, found up to 0.4, not at 0.45",run.py with other numbers
+cylinder,0.1,5,R26,no solution,"followed up to Mach 4.0, with thin cells at the wall",README
+cylinder,0.1,10,R26,no solution,"followed up to Mach 4.0, with thin cells at the wall",README
 normal shock,0.187,2,R13,0.9,"thickness from the steepest density gradient, DSMC; Kn = mean free path ahead of the shock over the thickness in DSMC","results/shock.py, README"
 normal shock,0.187,2,R26,-10,"thickness from the steepest density gradient, DSMC; Kn = mean free path ahead of the shock over the thickness in DSMC","results/shock.py, README"
 normal shock,0.186,4,R13,7.3,"thickness from the steepest density gradient, DSMC; Kn = mean free path ahead of the shock over the thickness in DSMC","results/shock.py, README"

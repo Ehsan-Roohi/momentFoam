@@ -186,6 +186,9 @@ public:
     }
     void precursor(const Pack*) const {}
 
+    // cells behind the boundary faces: R26 can make the rows of these faces alone (residual26.H), here all rows are made
+    const std::vector<int>* behind = nullptr;
+
     // false: a density or temperature is not positive, in a cell, on a boundary face, or where the cells are extended to a face
     bool operator()(const T* X, T* Rout)
     {

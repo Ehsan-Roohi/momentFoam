@@ -70,11 +70,15 @@ public:
 
     void precursor(const double*) const {}
 
+    // The cells behind the boundary faces: where this is set nothing but the rows of those faces is made, from these cells.
+    const std::vector<int>* behind = nullptr;
+
     // false: a density or temperature is not positive, in a cell, on a boundary face, or where the cells are extended to a face
     bool operator()(const T* X, T* Rout)
     {
         const int N = m.N, NF = m.NF, NS = m.NS, NB = m.NB;
         const T* F = X + size_t(N)*NV;
+        const int NC = behind ? int(behind->size()) : N;
         for (int e = 0; e < N + NB; ++e)
             if (!allPositive(X[size_t(e)*NV]) || !allPositive(X[size_t(e)*NV + Var::iT])) return false;
         G.resize(size_t(N)*DIM*NV); Gb.resize(size_t(NB)*DIM*NV); Ub.resize(size_t(NB)*2*NV);
@@ -84,8 +88,9 @@ public:
 #pragma omp parallel num_threads(threads) if(threads > 1)
         {
 #pragma omp for schedule(static)
-        for (int c = 0; c < N; ++c)
+        for (int j = 0; j < NC; ++j)
         {
+            const int c = behind ? (*behind)[j] : j;
             const T* U = X + size_t(c)*NV;
             T* g = &G[size_t(c)*DIM*NV];
             for (int v = 0; v < DIM*NV; ++v) g[v] = T(0);
@@ -104,8 +109,9 @@ public:
             }
         }
 #pragma omp for schedule(static)
-        for (int c = 0; c < N; ++c)
+        for (int j = 0; j < NC; ++j)
         {
+            const int c = behind ? (*behind)[j] : j;
             const State<T> s = Var::state(X + size_t(c)*NV);
             const Grad<T> g = r26::grad<DIM>(&G[size_t(c)*DIM*NV]);
             muc[c] = P.viscosity(s.th);
@@ -119,14 +125,14 @@ public:
             Var::put(a, Rout + size_t(c)*NV);
         }
 #pragma omp for schedule(static) reduction(+:bad)
-        for (int f = 0; f < NF; ++f)
+        for (int f = 0; f < (behind ? 0 : NF); ++f)
         {
             const int o = m.own[f], nb = m.nei[f];
             bad += !faceFlux(X + size_t(o)*NV, X + size_t(nb)*NV, &G[size_t(o)*DIM*NV], &G[size_t(nb)*DIM*NV], rem[o], rem[nb], muc[o], muc[nb],
                      m.hc2[o], m.hc2[nb], m.w[f], m.delta[f], m.n[f], m.d[f], m.off[f], distance(o, nb, m.w[f]), &fl[size_t(f)*NV]);
         }
 #pragma omp for schedule(static) reduction(+:bad)
-        for (int f = 0; f < NS; ++f)
+        for (int f = 0; f < (behind ? 0 : NS); ++f)
         {
             const int o = m.sown[f];
             const Vec& n = m.sn[f];
@@ -183,7 +189,7 @@ public:
             bad += !boundaryRows(b, s, cl, Fb, V1, V2, s1, s2, Rout + size_t(N + b)*NV);
         }
 #pragma omp for schedule(static)
-        for (int c = 0; c < N; ++c)
+        for (int c = 0; c < (behind ? 0 : N); ++c)
         {
             T* R = Rout + size_t(c)*NV;
             const double iv = 1.0/m.V[c];
@@ -196,7 +202,7 @@ public:
             }
         }
         }
-        if (P.pinCell >= 0)
+        if (P.pinCell >= 0 && !behind)
         {
             T& R = Rout[size_t(P.pinCell)*NV];
             if (P.pinLocal) R = X[size_t(P.pinCell)*NV] - P.meanRho;
@@ -227,7 +233,7 @@ public:
         Grad<T> none;
         for (int v = 0; v < DIM*NV; ++v) g[v] = T(0);
         none = r26::grad<DIM>(g);
-        for (int c = 0; c < N; ++c)
+        for (int c = 0; c < (behind ? 0 : N); ++c)
         {
             const T* U = X + size_t(c)*NV;
             for (int v = 0; v < DIM*NV; ++v) g[v] = T(0);
@@ -258,12 +264,12 @@ public:
             relaxation(s, gr, cl.f, muc[c], P.coef, a);
             Var::put(a, Rout + size_t(c)*NV);
         }
-        for (int f = 0; f < NF; ++f)
+        for (int f = 0; f < (behind ? 0 : NF); ++f)
         {
             const int o = m.own[f], nb = m.nei[f];
             twoCellFlux(X + size_t(o)*NV, X + size_t(nb)*NV, m.thin ? &G[size_t(o)*DIM*NV] : nullptr, m.thin ? &G[size_t(nb)*DIM*NV] : nullptr, m.d[f], rem[o], rem[nb], muc[o], muc[nb], m.hc2[o], m.hc2[nb], m.w[f], m.delta[f], m.n[f], phi, phiRC, distance(o, nb, m.w[f]), &fl[size_t(f)*NV]);
         }
-        for (int f = 0; f < NS; ++f)
+        for (int f = 0; f < (behind ? 0 : NS); ++f)
         {
             const int o = m.sown[f];
             T Y[NV];
@@ -300,7 +306,7 @@ public:
             ok = boundaryRows(b, s, cl, Fb, U1, U2, s1, s2, Rout + size_t(N + b)*NV);
         }
         if (!ok) return false;
-        for (int c = 0; c < N; ++c)
+        for (int c = 0; c < (behind ? 0 : N); ++c)
         {
             T* R = Rout + size_t(c)*NV;
             const double iv = 1.0/m.V[c];
@@ -312,7 +318,7 @@ public:
                 for (int v = 0; v < NV; ++v) R[v] += a*y[v];
             }
         }
-        if (P.pinCell >= 0) Rout[size_t(P.pinCell)*NV] = X[size_t(P.pinCell)*NV] - P.meanRho;
+        if (P.pinCell >= 0 && !behind) Rout[size_t(P.pinCell)*NV] = X[size_t(P.pinCell)*NV] - P.meanRho;
         return true;
     }
 

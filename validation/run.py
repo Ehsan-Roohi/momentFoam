@@ -7,7 +7,7 @@ are compared with solutions of kinetic models by discrete velocities.
     python3 validation/run.py [flow ...] [--models R13 R26 R26g] [--cells n] [--threads 2] [--keep folder [--reuse]] [--csv file]
 
 flows: cavity0.05 cavity0.1 cavity0.2 cavity0.4 cavity0.7 cavity1 cavity2 cavity5 cavity0.1_Ma1 cavity0.4_Ma1 cavity1_Ma1 cylinder0.25 cylinder0.4 cylinder0.5 cylinder1 cylinder0.25_Ma5 subsonic0.05 subsonic0.07 slow heated cube duct step grain grain_slow grain_Ma2 yang0.01 yang0.1 channel couette heatedLinear stepLinear
-       and in yang_flows.py pressure lid0.1 lid0.3 lid0.5 lid1 gradient0.01 gradient0.1 gradient0.5 beam0.1 beam0.5 beam1 radiometer0.1 radiometer0.5 radiometer1 square squares0.02 squares0.04 squares0.06 squares0.09  (all: about two hours on two cores, 40 minutes of them for grain_Ma2 with R26)
+       and in yang_flows.py pressure lid0.1 lid0.3 lid0.5 lid1 gradient0.01 gradient0.1 gradient0.5 beam0.1 beam0.5 beam1 radiometer0.1 radiometer0.5 radiometer1 square squares0.02 squares0.04 squares0.06 squares0.09  (all: about an hour and a half on two cores, 33 minutes of them for grain_Ma2 with R26)
 
 Units of all results: length L, density rho0, temperature T0, velocity sqrt(R T0), pressure and stress p0, heat flux p0 sqrt(R T0).
 Kn = lambda/L with lambda = mu sqrt(pi R T/2)/p, so that the entry `viscosity` is Kn sqrt(2/pi).
@@ -65,7 +65,7 @@ SOLVED = {}
 def solve(name, model, mesh, properties, stl=None, inside=None, solution='', start=None, snappy=None):
     """makes the case, the mesh, runs the program; returns the fields and the loads of the patches, None if it does not converge. stl: a body that snappyHexMesh cuts out of the
     block mesh, with cells of half the size at its surface (or as snappy says); inside: a point in the gas; solution: entries of system/momentSolution;
-    start: a solution to begin with, on the same mesh or, where mesh is a function, on another one"""
+    start: a solution on the same mesh to begin with"""
     exe = 'momentFoam' + model.rstrip('g'); case = os.path.join(OPT.keep, name + '_' + model); done = r'%s converged: ([\d.eE+-]+) s, max\|r\| ([\d.eE+-]+)' % exe
     if case in SOLVED: return SOLVED[case]
     if OPT.reuse and os.path.exists(case + '/log.' + exe):
@@ -79,9 +79,7 @@ def solve(name, model, mesh, properties, stl=None, inside=None, solution='', sta
     if solution: open(case + '/system/momentSolution', 'w').write(HEAD % 'momentSolution' + solution)
     if stl:
         os.makedirs(case + '/constant/triSurface'); shutil.copy(stl, case + '/constant/triSurface/body.stl'); open(case + '/system/snappyHexMeshDict', 'w').write(HEAD % 'snappyHexMeshDict' + (snappy or SNAPPY) % inside)
-    if callable(mesh):
-        mesh(case)
-        if start: os.makedirs(case + '/0'); subprocess.run(['mapFields', os.path.abspath(start['case']), '-consistent', '-sourceTime', last(start['case'])], cwd=case, stdout=open(case + '/log.mapFields', 'w'), stderr=subprocess.STDOUT)
+    if callable(mesh): mesh(case)
     for c in ['blockMesh']*(not callable(mesh)) + ['snappyHexMesh -overwrite']*bool(stl) + ['%s -threads %d' % (exe, OPT.threads)]:
         with open(case + '/log.' + c.split()[0], 'w') as f: subprocess.run(c.split(), cwd=case, stdout=f, stderr=subprocess.STDOUT)
         if start and not os.path.isdir(case + '/0'): shutil.copytree(os.path.join(start['case'], last(start['case'])), case + '/0')
@@ -230,15 +228,16 @@ CYLINDER = [(0.25, 2), (0.4, 2), (0.5, 2), (1, 2), (0.25, 5)]                   
 def cylinder(model, Kn, Ma):
     """cylinder across a fast stream, diffuse wall at the temperature of the stream, Kn with the diameter; outer boundary at five diameters, at Kn 1, where R13 does not converge with that, and at Mach 5 at ten.
     First cell 0.9 to 1.1 % of the diameter. Drag and heat against the DSMC made for this validation.
-    R26 at Mach 2: found up to Kn 0.4, where it is reached in steps from Kn 0.25, and not at 0.45; it was not tried at Mach 5"""
-    if model == 'R26' and (Kn > 0.4 or Ma > 2): return
-    n = OPT.cells or 48; r = None; R, G = (10, 80) if Kn == 1 or Ma > 2 else (5, 40)
+    R26 at Mach 2 is reached at Kn 0.4 in steps from Kn 0.25. From Kn 0.45 on no solution without first-order dissipation was found; at Kn 0.5 and 1 15 % of it is kept,
+    with the boundary at ten diameters. At Mach 5 and Kn 0.25 there was none with 15 or 30 %"""
+    if model == 'R26' and Ma > 2: return
+    n = OPT.cells or 48; r = None; rest = model == 'R26' and Kn > 0.4; R, G = (10, 80) if Kn == 1 or Ma > 2 or rest else (5, 40)
     for k in ((0.25, 0.3, 0.35) if model == 'R26' and Kn == 0.4 else ()) + (Kn,):
         r = solve('cylinder%g%s' % (k, '' if Ma == 2 else '_Ma%g' % Ma), model, ring(n, n//3, R, G), 'gas { viscosity %.12g; }\nboundary { cylinder { type wall; T 1; } stream { type freeStream; p 1; T 1; U (%.12g 0 0); } }\n' % (mu(k), Ma*np.sqrt(5/3)),
-                  solution='tolerance 1e-7; preconditioner lu;%s\n' % (' startMach 100; dissipationStages (0);' if r else ''), start=r)
+                  solution='tolerance 1e-7; preconditioner lu;%s\n' % (' dissipationStages (8 4 1 0.3 0.15);' if rest else ' startMach 100; dissipationStages (0);' if r else ''), start=r)
         if not r: return
     g = r['patches']['cylinder']; k = np.pi/g['area']; flow = 'cylinder Mach %g Kn %g' % (Ma, Kn); D = [d for d in csv.DictReader(l for l in open(REF + '/cylinder.csv') if l[0] != '#') if (float(d['Kn']), float(d['Mach'])) == (Kn, Ma)][0]; o = []
-    for q, v, e in (('drag', g['Fx']*k, 'p D, DSMC'), ('heat', g['heat']*k, 'p sqrt(RT) D, DSMC')): d = float(D[q]); result(flow, model, 4*n*(n//3), r, q, v, d, e); o.append('%s %.4f (DSMC %.4f, %+.1f %%)' % (q, v, d, 100*(v/d - 1)))
+    for q, v, e in (('drag', g['Fx']*k, 'p D, DSMC'), ('heat', g['heat']*k, 'p sqrt(RT) D, DSMC')): d = float(D[q]); result(flow, model, 4*n*(n//3), r, q, v, d, e + (', with 15 % of the first-order dissipation' if rest else '')); o.append('%s %.4f (DSMC %.4f, %+.1f %%)' % (q, v, d, 100*(v/d - 1)))
     line('cylinder%g' % Kn + ('' if Ma == 2 else '_Ma%g' % Ma), model, 4*n*(n//3), r, ', '.join(o))
 
 
@@ -426,13 +425,9 @@ def grain_slow(model):
     """speed 0.4 sqrt(RT), Mach 0.31. The outer boundary is at 32 lengths; the box of the DSMC run ends at 2 to 3, and molecules come in through its sides with the density, velocity and temperature of the R26 solution there (dsmc/inflow.py)"""
     n = OPT.cells or 16; in_a_stream('grain_slow', model, 0.4, box(n, n, n, 64, 64, 64, dict(stream=('patch', 'x0 x1 y0 y1 z0 z1')), -32), stl=GRAIN, inside='9.63 9.13 9.17', over=4, snappy=around(SNAPPY, ((0, .85), (.1, 1.3), (.3, 2.1), (.6, 4), (1, 9), (2, 18))))
 def grain_fast(model):
-    """Mach 2, on a mesh whose cells follow the surface (grain_mesh.py). R26 did not converge here without first-order dissipation. It keeps 5 % of it on a coarser mesh, and starts on this one from that solution with 7 %, which is as much per length"""
-    import grain_mesh; U = 2*np.sqrt(5/3); mesh = lambda n: lambda case: grain_mesh.mesh(case, n, .012*14/n, 1.16**(14/n)); n = OPT.cells or 14; o = {}
-    if model == 'R26':
-        c = solve('grain_Ma2_start', model, mesh(round(n/1.4)), stream(U), solution='dissipationStages (1 0.3 0.1 0.05);')
-        if not c: return
-        o = dict(start=c, solution='dissipationStages (0.07); fill 2; krylovSteps 200;')
-    if model in ('R13', 'R26'): in_a_stream('grain_Ma2', model, U, mesh(n), **o)
+    """Mach 2, on a mesh whose cells follow the surface (grain_mesh.py). R26 did not converge here without first-order dissipation and keeps 7 % of it; on 11 400 cells (--cells 10) it does so with 5 %, which is as much per length"""
+    import grain_mesh; n = OPT.cells or 14; e = .05*n/10
+    if model in ('R13', 'R26'): in_a_stream('grain_Ma2', model, 2*np.sqrt(5/3), lambda case: grain_mesh.mesh(case, n, .012*14/n, 1.16**(14/n)), solution='dissipationStages (2 1 0.3 0.1 %.3g); fill 2; krylovSteps 200;' % e if model == 'R26' else '')
 
 
 def share(v, r, s): return 100*np.sqrt(np.mean((v - r)[s]**2)/np.mean(r[s]**2))

@@ -131,11 +131,11 @@ def square(model):
 
 def square_series(model, Kn):
     """square cylinder at this Kn and several Reynolds numbers, the flow of chapter 10 of the book, outer boundary 60 to 90 lengths away: drag coefficient and length of the vortices behind it against a
-    solution of the Shakhov model by discrete velocities (boltzmannFoam) on the same mesh. R26 was not found above the speed of sound (tried at Mach 1.11 and 1.48, twelve minutes each)"""
+    solution of the Shakhov model by discrete velocities (boltzmannFoam) on the same mesh. At Mach 2.2 R26 has a solution only with a third of the first-order dissipation or more, and is left out"""
     mesh, xe, ye = square_mesh((run.OPT.cells or 32)/32, True); K = {c: dict(zip(*published('square_kinetic', Kn=Kn, component=c))) for c in ('drag', 'wake')}
     for Re in sorted(K['drag']):
         U = Re*run.mu(Kn); Ma = U/np.sqrt(5/3); flow = 'square cylinder Kn %g Re %g Ma %.3g' % (Kn, Re, Ma)
-        if model == 'R26' and Ma > 1: continue
+        if model == 'R26' and Ma > 2: continue
         r = run.solve('square_Kn%g_Re%g' % (Kn, Re), model, mesh, gas(Kn, 273) + 'boundary { cylinder { type wall; T 1; } stream { type freeStream; p 1; T 1; U (%.12g 0 0); } }\n' % U, solution='preconditioner lu;\n')
         if not r: continue
         cd, L = drag_and_wake(r, U, xe, ye); D, W = K['drag'][Re], K['wake'][Re]; N = len(r['f']['U']['']); run.result(flow, model, N, r, 'drag coefficient', cd, D, 'boltzmannFoam'); run.result(flow, model, N, r, 'wake length', L, W, 'sides, boltzmannFoam')

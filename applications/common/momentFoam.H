@@ -42,8 +42,9 @@ autoPtr<GeometricField<Type, fvPatchField, volMesh>> field(const fvMesh& mesh, c
 }
 
 // what the start state is. shockMach: of a normal shock, else 0; startMach, bodyMach: where the way of a shock and of a body begins
-// (bodyMach: not above the speed asked for, unless exactly is set)
-struct Start { bool found; scalar shockMach, startMach, p0, th0, bodyMach; bool exactly; };
+// (bodyMach: not above the speed asked for, unless exactly is set). stronger: the first stage has that many times the first-order
+// dissipation of the next one, if it is above 1
+struct Start { bool found; scalar shockMach, startMach, p0, th0, bodyMach; bool exactly; scalar stronger; };
 
 // moments beyond stress and heat flux, for another speed: in proportion to p theta^(1/2) (m) and p theta (R, Delta)
 inline void scaleHigher(r13::State<double>&, double, double) {}
@@ -91,6 +92,12 @@ public:
         if (P.eps4 > 0 && !st.found) { eps.setSize(4); eps[0] = 1; eps[1] = 0.3; eps[2] = 0.1; eps[3] = 0; }
         for (const r13::PatchData& p : P.patch) if (p.type == r13::KINETIC_INLET) inlet = true;
         sol.readIfPresent("dissipationStages", eps);
+        if (st.stronger > 1)
+        {
+            scalarList e(1, st.stronger*eps[0]);
+            e.append(eps);
+            eps = e;
+        }
         for (const r13::PatchData& p : P.patch)
             if (p.type == r13::FREE_STREAM || p.type == r13::KINETIC_INLET) mach = max(mach, Foam::sqrt((sqr(p.U[0]) + sqr(p.U[1]) + sqr(p.U[2]))/(5.0/3.0*p.T)));
         if (!shock) startMach = st.found || P.eps4 <= 0 || inlet ? mach : st.exactly ? st.bodyMach : sol.found("startMach") ? sol.get<scalar>("startMach") : min(mach, st.bodyMach);
@@ -173,7 +180,8 @@ public:
         {
             for (label i = 0; i < tries && !ok; ++i)
             {
-                if (i > 0) Info<< "   again from a Courant number of " << courant[i] << endl;
+                sv.fitWalls = i != 1 || sv.unfitted == 0;               // the second try without the fit, if that has left faces out
+                if (i > 0) Info<< "   again from a Courant number of " << courant[i] << (sv.fitWalls ? "" : ", boundary values as they were") << endl;
                 X = X0;
                 sv.P.meanRho = mean;
                 if (!first && g.mach != now.mach) { if (shock) rescaleShock(X, now.mach, g.mach); else rescaleBody(X, g.mach/now.mach); }
@@ -638,7 +646,7 @@ int run(Time& runTime, fvMesh& mesh, const r13::Mesh& md, const MeshMap& map, r1
     // the way to the solution
     typedef Way<DIM, r13::Model> Way13;
     typedef Way<DIM, r26::Model> Way26;
-    const Start st{found, shockMach, startMach, p0/s.p, T0/s.T, 2.5, false};
+    const Start st{found, shockMach, startMach, p0/s.p, T0/s.T, 2.5, false, 1};
     r13::Problem P13(P);
     if (!P.wallClosure) P13.wallDistance.clear();
     std::unique_ptr<Way13> first(new Way13(md, P13, ctl, st, sol));
@@ -705,38 +713,54 @@ int run(Time& runTime, fvMesh& mesh, const r13::Mesh& md, const MeshMap& map, r1
     bool begun = true;
     if (byStages)
     {
-        // where this way does not lead to the speed asked for it is tried again from slower streams, then from a faster one
+        // Where this way does not lead to the speed asked for it is tried again from slower streams, then from a faster one. A first
+        // stage that finds no solution, as on fine meshes, is tried with more first-order dissipation before that.
         scalarList speeds(1, speed);
         if (!sol.found("startMach"))
         {
             for (const scalar v : {2.0, 1.8, 1.5}) if (v < 0.95*speeds.last()) speeds.append(v);
             if (speed > 1.5 && speed < 2.4) speeds.append(2.5);
         }
-        std::vector<double> best;                       // the solution without first-order dissipation that came nearest to the speed
-        typename Way26::Stage at{1, 0, 0};
-        forAll(speeds, k)
+        std::vector<double> best, damped;               // the solution without first-order dissipation that came nearest to the speed; that
+        typename Way26::Stage at{1, 0, 0}, dampedAt{1, 0, 0};       // at the speed itself with the least dissipation, for want of the other one
+        const bool dissipative = sol.getOrDefault<scalarList>("dissipationStages", scalarList(2, 1.0)).size() > 1;
+        for (label k = 0, more = 0; k < speeds.size(); )
         {
-            if (!best.empty() && speeds[k] < at.mach) continue;         // from below the way would end where it ended before
+            if (!best.empty() && speeds[k] < at.mach) { ++k; more = 0; continue; }          // from below the way would end where it ended before
             Start from(st);
             from.bodyMach = speeds[k];
             from.exactly = true;
-            if (k > 0)
+            from.stronger = more == 0 ? 1 : more == 1 ? 2 : 4;
+            if (k > 0 || more > 0)
             {
                 way.reset();
                 X = X0;
                 first.reset(new Way13(md, P13, ctl, from, sol));
-                if (!first->begin(X)) continue;
+                if (!first->begin(X)) { ++k; more = 0; continue; }
                 slowState();
                 first.reset();
             }
             Info<< nl << "R26 equations by stages, from Mach " << speeds[k] << endl;
             begun = stages(from, speeds.size() == 1 ? 3 : 1);
             if (ok) break;
+            if (!begun && dissipative && more < 2) { ++more; continue; }
+            ++k;
+            more = 0;
             if (begun && way->now.eps == way->eps.last() && (best.empty() || mag(Foam::log(way->now.mach/way->mach)) < mag(Foam::log(at.mach/way->mach))))
             {
                 best = Y;
                 at = way->now;
             }
+            if (begun && way->now.eps > way->eps.last() && way->now.mach == way->mach && (damped.empty() || way->now.eps < dampedAt.eps))
+            {
+                damped = Y;
+                dampedAt = way->now;
+            }
+        }
+        if (!ok && best.empty() && !damped.empty())
+        {
+            best.swap(damped);
+            at = dampedAt;
         }
         if (!ok && !best.empty())
         {

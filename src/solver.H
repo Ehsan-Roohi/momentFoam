@@ -21,6 +21,7 @@
 #ifndef R13_SOLVER_H
 #define R13_SOLVER_H
 
+#include <algorithm>
 #include <cfenv>
 #include <chrono>
 #include <cstdio>
@@ -109,6 +110,8 @@ public:
     size_t n;
     int nJac = 0, nLin = 0, nRes = 0;
     double tJac = 0, tFac = 0, tRes = 0, tPre = 0;
+    bool fitWalls = true;                               // solve() begins with the fit of the boundary values
+    int unfitted = 0;                                   // boundary faces for which the last fit found no solution
     std::function<void(const std::string&)> log = [](const std::string& s) { std::printf("%s\n", s.c_str()); std::fflush(stdout); };
 
     Solver(const Mesh& mesh, const Problem& prob, const Controls& c) : m(mesh), P(prob), ctl(c), NE(mesh.N + mesh.NB), n(size_t(mesh.N + mesh.NB)*NV)
@@ -180,7 +183,7 @@ public:
         std::vector<double> r, rt, Y(n), dx(n);
         if (!residual(X, r)) { log("start state: density or temperature not positive in a cell or at a face"); return false; }
         timeScales(X);
-        projectFaces(X, r, tol);
+        if (fitWalls) projectFaces(X, r, tol);
         const double r0 = norm(r);
         double dtau = dtau0, facDtau = dtau0;
         if (peak(r) < 100.0*ctl.tol) dtau = 1e12;
@@ -526,6 +529,16 @@ private:
         return !low ? res(x.data(), R.data()) : res.lowOrder(x.data(), R.data(), ctl.phi, ctl.phiRC);
     }
 
+    std::vector<int> behind;                            // cells behind the boundary faces, without repetition
+    // the rows of the boundary faces alone, those of the cells are left as they are
+    bool wallRows(const std::vector<double>& X, std::vector<double>& R)
+    {
+        resD->behind = &behind;
+        const bool ok = residual(X, R);
+        resD->behind = nullptr;
+        return ok;
+    }
+
     // faces: only the derivatives of the rows of the boundary faces with respect to the values on boundary faces
     bool jacobian(const std::vector<double>& X, bool random = false, bool faces = false)
     {
@@ -548,6 +561,7 @@ private:
             Res<Pack>& res = *resP[tid];
             res.P = P;
             res.P.pinLocal = true;                      // the preconditioner pins the density of one cell
+            res.behind = faces ? &behind : nullptr;
             std::vector<Pack>&x = Xp[tid], &R = Rp[tid];
             x.resize(n); R.resize(n);
             for (size_t k = 0; k < n; ++k) x[k] = Pack(X[k]);
@@ -1339,41 +1353,122 @@ private:
 
     // ---- values on the boundary faces
     // Their rows have no pseudo-time term. Before the first step they are brought into line with a new start state or new boundary
-    // data, the cells held still: Newton's method with steps that are shortened where they are too long. Without it the first
-    // steps of the whole system are far too long next to walls, and R26 in a fast stream often finds no way from there.
+    // data, the cells held still, by Newton's method. Every face shortens its own step until its density and temperature are
+    // near those of its cell and its residual goes down; the residual is measured by the change of the unknowns that it asks for, since the norm
+    // of the components themselves leaves some faces of R26 where they are. A face that does not get to a solution begins again
+    // with the values of the nearest one that did, or of its cell. Without all this the first steps of the whole system are far too long next to
+    // walls, and R26 in a fast stream often finds no way from there.
     std::vector<double> faceInv;                        // inverse of the block on the diagonal of every boundary face
     void projectFaces(std::vector<double>& X, std::vector<double>& r, double tol)
     {
+        unfitted = 0;
         const size_t nc = size_t(m.N)*NV;
-        auto size = [&](const std::vector<double>& a) { double s = 0; for (size_t k = nc; k < n; ++k) s += a[k]*a[k]; return std::sqrt(s); };
-        auto largest = [&](const std::vector<double>& a) { double s = 0; for (size_t k = nc; k < n; ++k) s = std::max(s, std::fabs(a[k])); return s; };
-        const double p0 = largest(r);
-        if (p0 < tol) return;
-        std::vector<double> Y, rt, dx(n, 0.0);
-        double pk = p0, rn = size(r);
-        bool renew = true, fresh = false;
-        for (int k = 0; k < 40 && pk > 1e-5*p0 && pk > 0.1*tol; ++k)
+        auto at = [&](int f) { return nc + size_t(f)*NV; };
+        auto size = [&](const std::vector<double>& b, int f) { double s = 0; for (size_t k = at(f), e = k + NV; k < e; ++k) s += b[k]*b[k]; return std::sqrt(s); };
+        auto largest = [&](const std::vector<double>& b) { double s = 0; for (size_t k = nc; k < n; ++k) s = std::max(s, std::fabs(b[k])); return s; };
+        auto total = [&](const std::vector<double>& b) { double s = 0; for (int f = 0; f < m.NB; ++f) s += size(b, f); return s; };
+        auto change = [&](const std::vector<double>& b, int f)
         {
-            fresh = renew;
-            if (renew && !faceDerivatives(X)) break;
-            if (!faceStep(r, dx)) break;
-            double a = 1.0, q = 0;
-            bool ok = false;
-            for (int j = 0; j < 12 && !ok; ++j)
+            double s = 0;
+            for (int v = 0; v < NV; ++v)
             {
-                if (j > 0) a *= 0.5;
-                Y = X;
-                for (size_t i = nc; i < n; ++i) Y[i] += a*dx[i];
-                ok = residual(Y, rt) && (q = size(rt)) < (1.0 - 0.1*a)*rn;
+                const double *D = &faceInv[size_t(f)*NB2 + size_t(v)*NV], *u = &b[at(f)];
+                double y = 0;
+                for (int w = 0; w < NV; ++w) y += D[w]*u[w];
+                s += y*y;
             }
-            if (!ok) { if (fresh) break; renew = true; continue; }
-            X.swap(Y); r.swap(rt);
-            renew = a < 1.0 || q > 0.1*rn;
-            rn = q; pk = largest(r);
+            return std::sqrt(s);
+        };
+        const double p0 = largest(r), small = std::max(1e-6*p0, 0.01*tol);
+        if (p0 < tol) return;
+        if (behind.empty())
+        {
+            behind.assign(m.bown.begin(), m.bown.end());
+            behind.insert(behind.end(), m.bback.begin(), m.bback.end());
+            std::sort(behind.begin(), behind.end());
+            behind.erase(std::unique(behind.begin(), behind.end()), behind.end());
         }
-        char s[120];
-        std::snprintf(s, sizeof s, "boundary values fitted to the start state: %.2e -> %.2e", p0, pk);
+        const std::vector<double> X0(X), r0(r);
+        std::vector<double> Y, rt(r), dx(n, 0.0), a(m.NB), q(m.NB);
+        std::vector<char> open(m.NB);
+        double pk = p0;
+        auto step = [&](bool all) { Y = X; for (int f = 0; f < m.NB; ++f) if (all || !open[f]) for (size_t k = at(f), e = k + NV; k < e; ++k) Y[k] += a[f]*dx[k]; };
+        auto newton = [&]()
+        {
+            double sum = total(r);
+            bool renew = true;
+            for (int k = 0, idle = 0; k < 40 && idle < 4 && pk > 1e-5*p0 && pk > 0.1*tol; ++k)
+            {
+                const bool fresh = renew;
+                if (fresh && !faceDerivatives(X)) return;
+                renew = true;
+                if (!faceStep(r, dx)) { if (fresh) return; continue; }
+                for (int f = 0; f < m.NB; ++f)
+                {
+                    double l = 0, x = 1;
+                    for (size_t k = at(f), e = k + NV; k < e; ++k) { l = std::max(l, std::fabs(dx[k])); x = std::max(x, std::fabs(X[k])); }
+                    a[f] = l > 0.5*x ? 0.5*x/l : 1.0; q[f] = change(r, f); open[f] = 1;
+                    for (const int v : {0, int(Var::iT)})
+                    {
+                        const size_t k = at(f) + v;
+                        const double c = X[size_t(m.bown[f])*NV + v], lo = std::min(X[k], std::max(0.2*c, 0.5*X[k])), hi = std::max(X[k], std::min(5.0*c, 2.0*X[k]));
+                        while (a[f] > 1e-6 && (X[k] + a[f]*dx[k] < lo || X[k] + a[f]*dx[k] > hi)) a[f] *= 0.5;
+                    }
+                }
+                int left = m.NB;
+                for (int j = 0; j < 14 && left > 0; ++j)
+                {
+                    step(true);
+                    const bool ok = wallRows(Y, rt);
+                    left = 0;
+                    for (int f = 0; f < m.NB; ++f) if (open[f])
+                    {
+                        if (ok && (change(rt, f) < (1.0 - 0.1*a[f])*q[f] || size(rt, f) < small)) open[f] = 0;
+                        else { a[f] *= 0.5; ++left; }
+                    }
+                }
+                if (left > 0) { step(false); if (!wallRows(Y, rt)) { if (fresh) return; continue; } }        // the faces left over keep their values
+                const double p1 = largest(rt), s1 = total(rt);
+                renew = p1 > 0.1*pk;
+                if (p1 < 0.9*pk || s1 < 0.9*sum) idle = 0; else idle += fresh;
+                X.swap(Y); r.swap(rt); pk = p1; sum = s1;
+            }
+        };
+        std::vector<int> lost;
+        auto count = [&]() { lost.clear(); for (int f = 0; f < m.NB; ++f) { open[f] = size(r, f) > std::max(1e-3*p0, 10.0*tol); if (open[f]) lost.push_back(f); } return !lost.empty(); };
+        newton();
+        for (int round = 0; round < 4 && count() && 5*int(lost.size()) < m.NB; ++round)
+        {
+            Y = X;
+            for (const int f : lost)
+            {
+                int g = -1;
+                double l = 0;
+                for (int h = 0; h < m.NB; ++h) if (!open[h] && m.bpatch[h] == m.bpatch[f])
+                {
+                    const Vec d = m.bx[h] - m.bx[f];
+                    const double s = r13::dot(d, d);
+                    if (g < 0 || s < l) { g = h; l = s; }
+                }
+                const double *from = round % 2 == 0 && g >= 0 ? &X[at(g)] : &X[size_t(m.bown[f])*NV];
+                std::copy(from, from + NV, &Y[at(f)]);
+            }
+            if (!wallRows(Y, rt)) break;
+            X.swap(Y); r.swap(rt); pk = largest(r);
+            newton();
+        }
+        if (count())                                    // values that are farther from a solution than the first ones are given up
+        {
+            Y = X;
+            for (const int f : lost) if (size(r, f) > size(r0, f)) std::copy(&X0[at(f)], &X0[at(f)] + NV, &Y[at(f)]);
+            if (wallRows(Y, rt) && total(rt) < total(r)) { X.swap(Y); r.swap(rt); pk = largest(r); }
+            count();
+        }
+        unfitted = int(lost.size());
+        char s[160];
+        std::snprintf(s, sizeof s, "boundary values fitted to the start state: %.2e -> %.2e%s", p0, pk, lost.empty() ? "" : (", " + std::to_string(lost.size()) + " faces without a solution").c_str());
         log(s);
+        residual(X, r);
         haveFactor = false;
     }
     bool faceDerivatives(const std::vector<double>& X)
@@ -1390,12 +1485,12 @@ private:
         }
         return true;
     }
-    // J dx = -r between the boundary faces, by sweeps with the blocks on the diagonal
+    // J dx = -r between the boundary faces, by sweeps with the blocks on the diagonal; the first sweep alone where they diverge
     bool faceStep(const std::vector<double>& r, std::vector<double>& dx) const
     {
         const size_t nc = size_t(m.N)*NV;
         auto size = [&](const std::vector<double>& a) { double s = 0; for (size_t k = nc; k < n; ++k) s += a[k]*a[k]; return std::sqrt(s); };
-        std::vector<double> e(r);
+        std::vector<double> e(r), first;
         std::fill(dx.begin(), dx.end(), 0.0);
         const double b = size(r);
         double rel = 1;
@@ -1409,6 +1504,7 @@ private:
                 for (int w = 0; w < NV; ++w) s += D[w]*u[w];
                 dx[nc + size_t(f)*NV + v] -= s;
             }
+            if (its == 0) first = dx;
 #pragma omp parallel for num_threads(ctl.threads) schedule(static)
             for (int i = 0; i < NE; ++i)
             {
@@ -1424,9 +1520,11 @@ private:
                 }
             }
             rel = size(e)/b;
-            if (!(rel < 1e3)) return false;
+            if (!(rel < 1e3)) break;
         }
-        return rel < 0.5;
+        if (!(rel < 0.5)) dx = first;
+        for (size_t k = nc; k < n; ++k) if (!std::isfinite(dx[k])) return false;
+        return true;
     }
 };
 

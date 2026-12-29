@@ -144,7 +144,7 @@ def square(cases):
     """square cylinder at the Reynolds number 40 from Mach 0.49 to 2.2: speed and streamlines, boltzmannFoam above and momentFoam below"""
     K = Kinetic(); W, H = 10., 7.35; fig = plt.figure(figsize=(W, H)); box = lambda x, y, w, h: fig.add_axes([x/W, y/H, w/W, h/H]); TAG = dict(fontsize=9.5, bbox=dict(boxstyle='round,pad=.22', fc='white', ec='#555', lw=.7), zorder=9); mesh = Y.square_mesh(1, True)
     x = np.linspace(-1.8, 3.7, 441); y = np.linspace(.004, 1.45, 117); lev = np.linspace(0, 1.3, 27); w = 4.55; h = w*2.9/5.5; q = table('drag'); drag = {(float(a), float(b)): float(v) for a, b, v in zip(q['Kn'], q['s'], q['value'])}
-    for i, (Kn, m) in enumerate(((.02, 'R26'), (.04, 'R26'), (.06, 'R13'), (.09, 'R13'))):
+    for i, (Kn, m) in enumerate(((.02, 'R26'), (.04, 'R26'), (.06, 'R26'), (.09, 'R13'))):
         U = 40*run.mu(Kn); r = cases('square_Kn%g_Re40' % Kn, m); ax = box((.5, 5.35)[i % 2], (4.42, 1.2)[i//2], w, h); cd, L = Y.drag_and_wake(r, U, *mesh[1:]); seeds = lambda s: np.array([(-1.78, s*q) for q in (.12, .35, .6, .85, 1.1, 1.35)])
         for s, F, long in ((1, K('square%g' % Kn), run.published('square_kinetic', Kn=Kn, component='wake', s='40')[1][0]), (-1, on_blocks(r, mesh), L)):
             u, v = (sample(F, c, x, y, (-.5, -1, .5, .5))/U for c in ('ux', 'uy')); o = slice(None, None, s); im = field(ax, x, (s*y)[o], np.hypot(u, v)[o], u[o], (s*v)[o], lev, seeds=seeds(s)); vortex(ax, F, x, y, s, long)
