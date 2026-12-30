@@ -286,7 +286,7 @@ int main(int argc, char *argv[])
     }
     cloud.dt = given > 0 ? given/unit : cloud.longestStep(ofRelaxation, ofCell);
     const int threads = omp_get_max_threads();
-    Info<< nl << "momentFoamKinetic: model " << model << (order == 2 ? " of second order" : "") << (model == "quadraticEFP" ? ", production " + production : word()) << ", " << geo.N << " cells, " << label(cloud.p.size()) << " particles, "
+    Info<< nl << "momentFoamKinetic: model " << model << (order == 2 ? " of second order" : "") << (model == "quadraticEFP" ? (", production " + production).c_str() : "") << ", " << geo.N << " cells, " << label(cloud.p.size()) << " particles, "
         << perCell << " per cell" << (weights == "mass" ? "" : " of medium volume at the density of reference") << ", time step " << cloud.dt*unit << ", " << threads << " threads" << nl << endl;
 
     const double t0 = omp_get_wtime();
