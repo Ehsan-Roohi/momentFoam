@@ -462,13 +462,15 @@ struct WallData : r13::WallData { bool published = false, other = false; WallCoe
 
 // DIM 3: seventeen rows, DIM 2: eleven rows: u_n | s_na | q_n | m_nnn m_naa (m_nab) | R_na | f_nnna f_naaa (f_naab) |
 // y_nnn y_naa (y_nab) | o_n
+// thg: temperature of the gas in front of the wall, which makes the moments dimensionless. It is the limit of s.th on fine meshes. With s.th itself,
+// an unknown of these rows, they have a second solution behind bodies in fast streams: a cold face beside warm gas, one face wide on every mesh.
 template<int DIM, class T>
-inline int wallRows(const State<T>& s, const Closure<T>& c, const double* n, const double tg[2][3], const WallData& w, T* res)
+inline int wallRows(const State<T>& s, const Closure<T>& c, const double* n, const double tg[2][3], const WallData& w, const T& thg, T* res)
 {
     using std::sqrt;
     enum { NT = DIM - 1 };
     const double X = 0.79788456080286536*w.chi/(2.0 - w.chi);
-    const T i2 = 1.0/s.th, i1 = sqrt(i2), i3 = i1*i2, p = s.r*s.th, t = w.Tw*i2;
+    const T i2 = 1.0/thg, i1 = sqrt(i2), i3 = i1*i2, p = s.r*s.th, t = w.Tw/s.th;
     T ur[3], V[2] = {T(0), T(0)}, V2(0);
     for (int i = 0; i < 3; ++i) ur[i] = s.u[i] - w.uw[i];
     for (int a = 0; a < NT; ++a) { V[a] = dot(ur, tg[a])*i1; V2 += V[a]*V[a]; }

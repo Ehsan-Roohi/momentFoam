@@ -1,7 +1,8 @@
 # Cylinder across a stream of argon as VHS molecules with omega = 1 (viscosity ~ T), diffuse wall at the temperature of the stream: DSMC (SPARTA) made for this validation, ../dsmc/in.cylinder, ../dsmc/loads.py.
-# Kn = lambda/diameter with lambda = mu sqrt(pi R T/2)/p of the stream; drag in p D, heat in p sqrt(R T) D, with standard errors from the scatter of three blocks (Mach 5: four)
+# Kn = lambda/diameter with lambda = mu sqrt(pi R T/2)/p of the stream; drag in p D, heat in p sqrt(R T) D, with standard errors from the scatter of the blocks.
+# Mach 2, Kn 0.25: cells of 0.02 diameters near the cylinder, 820 000 particles, five blocks of 6 000 steps (refine 1). Others: cells of 0.04 diameters, 410 000 particles, three blocks of 2 500 steps (Mach 5: four).
 Kn,Mach,drag,dragError,heat,heatError
-0.25,2,6.7150,0.0244,4.4358,0.0195
+0.25,2,6.6910,0.0044,4.3874,0.0048
 0.4,2,7.1510,0.0136,5.2717,0.0100
 0.5,2,7.3760,0.0032,5.6898,0.0249
 1,2,8.1317,0.0010,6.9821,0.0045

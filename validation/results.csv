@@ -518,24 +518,24 @@ cavity Kn 1 Mach 1,R26g,64,sxx,3.85998,,"% of range, DSMC",17.7,2.0e-11
 cavity Kn 1 Mach 1,R26g,64,syy,5.53049,,"% of range, DSMC",17.7,2.0e-11
 cavity Kn 1 Mach 1,R26g,64,qx,12.3648,,"% of range, DSMC",17.7,2.0e-11
 cavity Kn 1 Mach 1,R26g,64,qy,23.0891,,"% of range, DSMC",17.7,2.0e-11
-cylinder Mach 2 Kn 0.25,R13,3072,drag,6.50646,6.715,"p D, DSMC",3.1,8.2e-12
-cylinder Mach 2 Kn 0.25,R13,3072,heat,4.29565,4.4358,"p sqrt(RT) D, DSMC",3.1,8.2e-12
-cylinder Mach 2 Kn 0.25,R26,3072,drag,6.70026,6.715,"p D, DSMC",16.3,2.9e-11
-cylinder Mach 2 Kn 0.25,R26,3072,heat,4.53819,4.4358,"p sqrt(RT) D, DSMC",16.3,2.9e-11
-cylinder Mach 2 Kn 0.4,R13,3072,drag,6.70517,7.151,"p D, DSMC",3.7,1.8e-11
-cylinder Mach 2 Kn 0.4,R13,3072,heat,4.71319,5.2717,"p sqrt(RT) D, DSMC",3.7,1.8e-11
-cylinder Mach 2 Kn 0.4,R26,3072,drag,6.95446,7.151,"p D, DSMC",95.7,1.1e-09
-cylinder Mach 2 Kn 0.4,R26,3072,heat,5.20049,5.2717,"p sqrt(RT) D, DSMC",95.7,1.1e-09
-cylinder Mach 2 Kn 0.5,R13,3072,drag,6.74932,7.376,"p D, DSMC",3.9,2.4e-11
-cylinder Mach 2 Kn 0.5,R13,3072,heat,4.76159,5.6898,"p sqrt(RT) D, DSMC",3.9,2.4e-11
-cylinder Mach 2 Kn 0.5,R26,3072,drag,7.35756,7.376,"p D, DSMC, with 15 % of the first-order dissipation",20.8,5.5e-11
-cylinder Mach 2 Kn 0.5,R26,3072,heat,6.03682,5.6898,"p sqrt(RT) D, DSMC, with 15 % of the first-order dissipation",20.8,5.5e-11
-cylinder Mach 2 Kn 1,R13,3072,drag,6.54398,8.1317,"p D, DSMC",28.4,6.2e-11
-cylinder Mach 2 Kn 1,R13,3072,heat,4.23811,6.9821,"p sqrt(RT) D, DSMC",28.4,6.2e-11
-cylinder Mach 2 Kn 1,R26,3072,drag,7.9492,8.1317,"p D, DSMC, with 15 % of the first-order dissipation",130.3,4.7e-11
-cylinder Mach 2 Kn 1,R26,3072,heat,7.64704,6.9821,"p sqrt(RT) D, DSMC, with 15 % of the first-order dissipation",130.3,4.7e-11
-cylinder Mach 5 Kn 0.25,R13,3072,drag,35.7024,37.7729,"p D, DSMC",5.3,1.2e-10
-cylinder Mach 5 Kn 0.25,R13,3072,heat,73.2693,79.2786,"p sqrt(RT) D, DSMC",5.3,1.2e-10
+cylinder Mach 2 Kn 0.25,R13,3072,drag,6.50599,6.691,"p D, DSMC",3.2,6.4e-12
+cylinder Mach 2 Kn 0.25,R13,3072,heat,4.29609,4.3874,"p sqrt(RT) D, DSMC",3.2,6.4e-12
+cylinder Mach 2 Kn 0.25,R26,3072,drag,6.69964,6.691,"p D, DSMC",15.8,8.5e-11
+cylinder Mach 2 Kn 0.25,R26,3072,heat,4.53879,4.3874,"p sqrt(RT) D, DSMC",15.8,8.5e-11
+cylinder Mach 2 Kn 0.4,R13,3072,drag,6.70364,7.151,"p D, DSMC",3.6,2.7e-11
+cylinder Mach 2 Kn 0.4,R13,3072,heat,4.71799,5.2717,"p sqrt(RT) D, DSMC",3.6,2.7e-11
+cylinder Mach 2 Kn 0.4,R26,12288,drag,7.09974,7.151,"p D, DSMC",186.5,5.2e-10
+cylinder Mach 2 Kn 0.4,R26,12288,heat,5.53728,5.2717,"p sqrt(RT) D, DSMC",186.5,5.2e-10
+cylinder Mach 2 Kn 0.5,R13,3072,drag,6.74802,7.376,"p D, DSMC",3.9,3.4e-11
+cylinder Mach 2 Kn 0.5,R13,3072,heat,4.77349,5.6898,"p sqrt(RT) D, DSMC",3.9,3.4e-11
+cylinder Mach 2 Kn 0.5,R26,3072,drag,7.35741,7.376,"p D, DSMC, with 15 % of the first-order dissipation",24.5,8.0e-11
+cylinder Mach 2 Kn 0.5,R26,3072,heat,6.03739,5.6898,"p sqrt(RT) D, DSMC, with 15 % of the first-order dissipation",24.5,8.0e-11
+cylinder Mach 2 Kn 1,R13,3072,drag,6.54394,8.1317,"p D, DSMC",34.8,9.4e-11
+cylinder Mach 2 Kn 1,R13,3072,heat,4.23838,6.9821,"p sqrt(RT) D, DSMC",34.8,9.4e-11
+cylinder Mach 2 Kn 1,R26,3072,drag,7.94941,8.1317,"p D, DSMC, with 15 % of the first-order dissipation",149.5,4.7e-11
+cylinder Mach 2 Kn 1,R26,3072,heat,7.64726,6.9821,"p sqrt(RT) D, DSMC, with 15 % of the first-order dissipation",149.5,4.7e-11
+cylinder Mach 5 Kn 0.25,R13,3072,drag,35.7024,37.7729,"p D, DSMC",6.3,1.6e-10
+cylinder Mach 5 Kn 0.25,R13,3072,heat,73.2693,79.2786,"p sqrt(RT) D, DSMC",6.3,1.6e-10
 heated cavity,R13,64,rho,3.14769,,"% of range, DSMC",2.5,2.4e-12
 heated cavity,R13,64,T,2.255,,"% of range, DSMC",2.5,2.4e-12
 heated cavity,R13,64,qx,1.33579,,"% of range, DSMC",2.5,2.4e-12

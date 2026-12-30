@@ -20,6 +20,7 @@
 
 #include "solver.H"
 #include "residual26.H"
+#include "realizability.H"
 #include "patchWave.H"
 #include "convertMesh.H"
 
@@ -362,6 +363,15 @@ template<int DIM> std::vector<double> readHigher(const fvMesh& mesh, const r13::
     return Y;
 }
 
+// R and Delta of a state: unknowns of the R26 equations, closure of the R13 equations
+template<class S> void fourth(const r26::State<double>& a, const S&, size_t, double* R, double& D) { std::copy(a.R, a.R + 6, R); D = a.D; }
+template<class S> void fourth(const r13::State<double>&, const S& sv, size_t e, double* R, double& D)
+{
+    const auto& l = sv.last();
+    const r13::Closure<double>& c = e < l.cc.size() ? l.cc[e] : l.cb[e - l.cc.size()];
+    std::copy(c.R, c.R + 6, R); D = c.D;
+}
+
 template<int DIM, class M>
 int results(Time& runTime, fvMesh& mesh, const r13::Mesh& md, const MeshMap& map, r13::Solver<DIM, M>& sv, const std::vector<double>& X, bool ok, double t0,
             const Scales& s, const wordList& types)
@@ -434,6 +444,28 @@ int results(Time& runTime, fvMesh& mesh, const r13::Mesh& md, const MeshMap& map
     finish(*rho, pbm); finish(*T, pbm); finish(*U, pbm); finish(*q, pbm); finish(*S, pbm); finish(*p, pbm);
     higher.write(pbm);
 
+    // ---- moments that no distribution function has (realizability.H)
+    autoPtr<volScalarField> Z = vols("realizability", dimless);
+    auto possible = [&](size_t e)
+    {
+        const auto a = Var::state(&X[e*NV]);
+        double R[6], D;
+        fourth(a, sv, e, R, D);
+        return r13::realizability(a.r, a.th, a.s, a.q, R, D);
+    };
+    label below = 0;
+    std::vector<label> belowAt(map.patchOf.size(), 0);
+    scalar least = GREAT;
+    vector leastAt(Zero);
+    auto seen = [&](scalar z, const vector& x) { if (z < least) { least = z; leastAt = x; } return z < 0; };
+    for (label c = 0; c < N; ++c) { const scalar z = Z->primitiveFieldRef()[c] = possible(c); below += seen(z, mesh.C()[c]); }
+    forAll(map.patchOf, k)
+    {
+        const label pi = map.patchOf[k];
+        forAll(pbm[pi], i) { const scalar z = Z->boundaryFieldRef()[pi][i] = possible(size_t(N + map.start[k] + i)); belowAt[k] += seen(z, pbm[pi].faceCentres()[i]); }
+    }
+    finish(*Z, pbm);
+
     // ---- loads
     const fileName dir(runTime.path()/"postProcessing"/word(word("momentFoam") + M::name())/runTime.timeName());
     mkDir(dir);
@@ -490,6 +522,13 @@ int results(Time& runTime, fvMesh& mesh, const r13::Mesh& md, const MeshMap& map
         else Info<< 100*back[k] << " % of the molecules that enter leave again" << nl;
         if (heat[k] > 0.05) Info<< "    " << 100*heat[k] << " % of the energy that the stream brings goes on as heat behind the inlet. The condition kineticInlet stands for uniform gas there:" << nl
             << "    these results are wrong. Start from another state, or from the solution of a flow nearby" << nl;
+    }
+    Info<< nl << "realizability: least value " << least << " at " << leastAt << " (1 in equilibrium, below 0 for moments that no distribution function has)" << nl;
+    if (least < 0)
+    {
+        Info<< "    below 0 in " << below << " of " << N << " cells";
+        forAll(map.patchOf, k) if (belowAt[k] > 0) Info<< ", on " << belowAt[k] << " of " << pbm[map.patchOf[k]].size() << " faces of " << pbm[map.patchOf[k]].name();
+        Info<< ": the equations are used beyond their range there" << nl;
     }
     Info<< nl << "fields and loads written to time " << runTime.timeName() << nl << "End" << nl << endl;
     return ok ? 0 : 1;

@@ -532,7 +532,8 @@ private:
         auto oddMoments = [&](int k)
         {
             R[k++] = lin(pb, p1, p2);
-            R[k++] = pd.type == KINETIC_INLET ? dot(s.q, n) : linV(s.q, a1.q, a2.q, n);        // uniform gas behind the inlet, see residual.H
+            // kineticInlet: uniform gas behind it; freeStream: see FarField, residual.H
+            R[k++] = pd.type == KINETIC_INLET ? dot(s.q, n) : pd.type == FREE_STREAM ? T(dot(s.q, n) - r13::FarField::heatIn(pb, s.th, dot(s.u, n), T(L1*dot(a1.q, n) + L2*dot(a2.q, n)))) : linV(s.q, a1.q, a2.q, n);
             R[k++] = linS(M, M1, M2, n, n);
             R[k++] = linS(M, M1, M2, tg[0], tg[0]);
             if (DIM == 3) R[k++] = linS(M, M1, M2, tg[0], tg[1]);
@@ -548,14 +549,16 @@ private:
             w.uw[0] = pd.U[0] + pd.omega[1]*r[2] - pd.omega[2]*r[1];
             w.uw[1] = pd.U[1] + pd.omega[2]*r[0] - pd.omega[0]*r[2];
             w.uw[2] = pd.U[2] + pd.omega[0]*r[1] - pd.omega[1]*r[0];
-            const int k = wallRows<DIM>(s, c, n, tg, w, R);
+            if (!allPositive(a1.th) || !allPositive(a2.th)) return false;
+            using std::pow;
+            const T thg = a1.th*pow(T(a1.th/a2.th), s1/(s2 - s1));           // of the gas in front of the wall, linear in its logarithm
+            const int k = wallRows<DIM>(s, c, n, tg, w, thg, R);
             const bool edge = size_t(b) < P.jumpFree.size() && P.jumpFree[b];
             if (!P.outgoing && pd.chi > 0.0 && !edge) { oddMoments(k); return true; }
             // The waves of the linear equations that run to the wall: with f = 1 the odd moment minus the speed of the wave times
             // the even one; next to edges the even moment alone
             using std::sqrt;
             const double f = edge || !P.outgoing ? 0.0 : 1.0;
-            if (!allPositive(a1.th)) return false;
             const T c1 = sqrt(a1.th), z = a1.r*c1;
             int j = k;
             R[j++] = lin(pb, p1, p2);
@@ -619,7 +622,7 @@ private:
                     Var::put(r, R);
                     return true;
                 }
-                far.template inflow<DIM>(pd, pb, s.u, s.th, no, tg, R);
+                if (!far.template inflow<DIM>(pd, pb, s.u, s.th, no, tg, R)) return false;
                 entering();
                 return true;
             }

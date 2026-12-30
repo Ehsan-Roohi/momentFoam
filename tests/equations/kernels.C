@@ -4,10 +4,12 @@
 //   kernels walls: state, phi, psi, Omega (54), wall temperature, accommodation, wall velocity (3)
 //                  -> the odd moments in the frame n = z, a = x, b = y that satisfy the seventeen conditions with these even ones
 //   kernels vacuum: rho, u, theta of a Maxwellian, unit vector n (8) -> 26 moments, phi, psi and Omega of its half with c.n > 0 (54)
+//   kernels realizability: 26 moments -> least eigenvalue of the two matrices of src/realizability.H
 #include <cstdio>
 #include <cstring>
 #include <vector>
 #include "../../src/kernels26.H"
+#include "../../src/realizability.H"
 using namespace r26;
 
 static bool read(double* x, int n) { for (int i = 0; i < n; ++i) if (std::scanf("%lf", x + i) != 1) return false; return true; }
@@ -90,7 +92,7 @@ static void walls()
         double r[17];
         for (int pass = 0; pass < 2; ++pass)
         {
-            wallRows<3>(s, c, n, tg, w, r);
+            wallRows<3>(s, c, n, tg, w, s.th, r);
             // order of the rows: u_n, s_na, s_nb, q_n, m_nnn, m_naa, m_nab, y_nab, f_naab, (R_na, f_nnna) for a and b, f_naaa, y_nnn, y_naa, o_n
             s.s[SY[2][0]] -= r[1]; s.s[SY[2][1]] -= r[2]; s.q[2] -= r[3]*h;
             s.m[SY3[2][2][2]] -= r[4]*h; s.m[SY3[2][0][0]] -= r[5]*h; s.m[SY3[2][0][1]] -= r[6]*h; s.m[SY3[2][1][1]] = -s.m[SY3[2][2][2]] - s.m[SY3[2][0][0]];
@@ -128,12 +130,19 @@ static void vacuum()
     }
 }
 
+static void possible()
+{
+    double x[26];
+    while (read(x, 26)) { const State<double> s = Vars<3>::state(x); std::printf("%.17g\n", r13::realizability(s.r, s.th, s.s, s.q, s.R, s.D)); }
+}
+
 int main(int argc, char** argv)
 {
     if (argc > 1 && !std::strcmp(argv[1], "balances")) balances();
     else if (argc > 1 && !std::strcmp(argv[1], "closure")) closures(argc > 2 && !std::strcmp(argv[2], "Shakhov"));
     else if (argc > 1 && !std::strcmp(argv[1], "walls")) walls();
     else if (argc > 1 && !std::strcmp(argv[1], "vacuum")) vacuum();
+    else if (argc > 1 && !std::strcmp(argv[1], "realizability")) possible();
     else return 1;
     return 0;
 }

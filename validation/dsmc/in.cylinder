@@ -1,5 +1,7 @@
 # Cylinder of diameter 1 m across a stream of argon (VHS molecules with omega = 1: viscosity ~ T), diffuse wall at the temperature of the stream.
 #   spa_mpi -in in.cylinder -var Kn 0.5 -var Ma 2 -var name cylinder_Kn0.5_Ma2
+# With cells half as wide near the cylinder, twice the molecules and longer means:
+#   spa_mpi -in in.cylinder -var Kn 0.25 -var Ma 2 -var name cylinder_Kn0.25_Ma2 -var refine 1 -var ppc 24 -var start 6000 -var length 6000 -var blocks 5
 # Kn = lambda/diameter with lambda = mu sqrt(pi R T/2)/p of the stream. Upper half, plane of symmetry at y = 0.
 variable Kn index 0.5
 variable Ma index 2
@@ -9,6 +11,7 @@ variable start index 4000
 variable length index 2500
 variable blocks index 4
 variable ppc index 12
+variable refine index 0
 variable nrho equal 2.2097087e18/v_Kn
 variable fnum equal 2.2097087e18/v_Kn*0.0016/v_ppc
 variable u equal 322.5932697*v_Ma
@@ -18,7 +21,8 @@ dimension 2
 global gridcut 0.0 comm/sort yes
 boundary o ro p
 create_box -5 6 0 5 -0.5 0.5
-create_grid 275 125 1
+region near block -1.4 1.2 0 1.4 INF INF
+if "${refine} == 1" then "create_grid 275 125 1 levels 2 region 2 near 2 2 1" else "create_grid 275 125 1"
 balance_grid rcb cell
 species ../../results/dsmc/cylinder.species Ar
 mixture air Ar nrho ${nrho} vstream ${u} 0 0 temp 300.0

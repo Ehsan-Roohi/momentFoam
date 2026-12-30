@@ -224,17 +224,40 @@ def ring(n, m, R, grading):
     return 'scale 1; vertices ( %s );\nblocks ( %s );\nedges ( %s );\nboundary ( cylinder { type wall; faces ( %s ); } stream { type patch; faces ( %s ); } frontAndBack { type empty; faces ( %s ); } );\n' % (v, b, e, side(0), side(1), c)
 
 
+FIELDS = dict(p=('Scalar', '1 -1 -2 0 0 0 0'), T=('Scalar', '0 0 0 1 0 0 0'), rho=('Scalar', '1 -3 0 0 0 0 0'), Delta=('Scalar', '1 1 -4 0 0 0 0'), U=('Vector', '0 1 -1 0 0 0 0'), q=('Vector', '1 0 -3 0 0 0 0'),
+              sigma=('SymmTensor', '1 -1 -2 0 0 0 0'), R=('SymmTensor', '1 1 -4 0 0 0 0'), mx=('SymmTensor', '1 0 -3 0 0 0 0'), my=('SymmTensor', '1 0 -3 0 0 0 0'), mz=('SymmTensor', '1 0 -3 0 0 0 0'))
+def on_ring(case, old, new, Ma, folder):
+    """the fields of a solution on the mesh ring(*old) as start fields for ring(*new), written into the folder: cubic splines around and along the radius, for ln p and ln T; beyond the old boundary they go over to the stream"""
+    from scipy.interpolate import CubicSpline
+    def nodes(n, m, R, G): g = G**(1/(n - 1)); e = .5 + (R - .5)*(g**np.arange(n + 1) - 1)/(g**n - 1); return (np.arange(4*m) + .5)*np.pi/(2*m), np.r_[e[0], (e[1:] + e[:-1])/2, e[-1]]
+    (a, r), (b, x) = nodes(*old), nodes(*new); t = last(case); o = {}; far = x > r[-1]*(1 + 1e-9); os.makedirs(folder)
+    for k in FIELDS:
+        if k == 'rho': continue
+        v = read('%s/%s/%s' % (case, t, k)); w, c, s = (np.broadcast_to(v[j], (4*old[1]*(old[0] if j == '' else 1), v[j].shape[1])) for j in ('cylinder', '', 'stream')); y = np.concatenate([w[:, None], c.reshape(4*old[1], old[0], -1), s[:, None]], 1)
+        y = np.log(y) if k in ('p', 'T') else y; y = CubicSpline(np.r_[a, a[0] + 2*np.pi], np.concatenate([y, y[:1]]), bc_type='periodic')(b); y = CubicSpline(r, y, axis=1)(np.minimum(x, r[-1]))
+        y[:, far] = np.exp(-(x[far] - r[-1])/2)[:, None]*y[:, far] + (1 - np.exp(-(x[far] - r[-1])/2))[:, None]*(np.array([Ma*np.sqrt(5/3), 0, 0]) if k == 'U' else 0.); o[k] = np.exp(y) if k in ('p', 'T') else y
+    o['rho'] = o['p']/o['T']
+    for k, y in o.items():
+        kind = FIELDS[k][0]; w = lambda a: 'nonuniform List<%s>\n%d\n(\n%s\n)\n;\n' % (kind[0].lower() + kind[1:], len(a), '\n'.join('%.14g' % z[0] if len(z) == 1 else '(' + ' '.join('%.14g' % q for q in z) + ')' for z in a))
+        open('%s/%s' % (folder, k), 'w').write('FoamFile { version 2.0; format ascii; class vol%sField; object %s; }\ndimensions [%s];\ninternalField %sboundaryField\n{\n' % (kind, k, FIELDS[k][1], w(y[:, 1:-1].reshape(-1, y.shape[2])))
+                                               + ''.join('    %s\n    {\n        type            calculated;\n        value           %s    }\n' % (p, w(z)) for p, z in (('cylinder', y[:, 0]), ('stream', y[:, -1]))) + '    frontAndBack\n    {\n        type            empty;\n    }\n}\n')
+
+
 CYLINDER = [(0.25, 2), (0.4, 2), (0.5, 2), (1, 2), (0.25, 5)]                                                                    # Knudsen number and Mach number of the stream
 def cylinder(model, Kn, Ma):
     """cylinder across a fast stream, diffuse wall at the temperature of the stream, Kn with the diameter; outer boundary at five diameters, at Kn 1, where R13 does not converge with that, and at Mach 5 at ten.
-    First cell 0.9 to 1.1 % of the diameter. Drag and heat against the DSMC made for this validation.
-    R26 at Mach 2 is reached at Kn 0.4 in steps from Kn 0.25. From Kn 0.45 on no solution without first-order dissipation was found; at Kn 0.5 and 1 15 % of it is kept,
-    with the boundary at ten diameters. At Mach 5 and Kn 0.25 there was none with 15 or 30 %"""
+    First cell 0.9 to 1.1 % of the diameter, at Kn 0.4 with R26 half of that. Drag and heat against the DSMC made for this validation.
+    R26 at Mach 2 is reached at Kn 0.4 in steps from Kn 0.25, on 96 cells along the radius and with the boundary at ten diameters: with 48 the solution ends at Kn 0.355, and what is found beyond belongs to a branch that finer meshes
+    do not have. At Kn 0.45 no solution without first-order dissipation was found; at Kn 0.5 and 1 15 % of it is kept, with the boundary at ten diameters. At Mach 5 and Kn 0.25 there was none with 15 or 30 %"""
     if model == 'R26' and Ma > 2: return
-    n = OPT.cells or 48; r = None; rest = model == 'R26' and Kn > 0.4; R, G = (10, 80) if Kn == 1 or Ma > 2 or rest else (5, 40)
-    for k in ((0.25, 0.3, 0.35) if model == 'R26' and Kn == 0.4 else ()) + (Kn,):
-        r = solve('cylinder%g%s' % (k, '' if Ma == 2 else '_Ma%g' % Ma), model, ring(n, n//3, R, G), 'gas { viscosity %.12g; }\nboundary { cylinder { type wall; T 1; } stream { type freeStream; p 1; T 1; U (%.12g 0 0); } }\n' % (mu(k), Ma*np.sqrt(5/3)),
-                  solution='tolerance 1e-7; preconditioner lu;%s\n' % (' dissipationStages (8 4 1 0.3 0.15);' if rest else ' startMach 100; dissipationStages (0);' if r else ''), start=r)
+    n = OPT.cells or 48; r = None; rest = model == 'R26' and Kn > 0.4; far = (10, 80); way = [((n, n//3, *(far if Kn == 1 or Ma > 2 or rest else (5, 40))), Kn)]
+    if model == 'R26' and Kn == 0.4 and not OPT.cells:
+        way = [((48, 16, 5, 40), .25)] + [((48, 16, *far), k) for k in (.25, .3, .33, .35)] + [((i, max(16, round(i/3)), *far), .35) for i in (51, 54, 57, 60, 66, 72, 78, 84, 96)] + [((96, 32, *far), k) for k in (.36, .37, .38, .4)]; n = 96
+    for i, (M, k) in enumerate(way):
+        name = 'cylinder%g%s' % (k, '' if Ma == 2 else '_Ma%g' % Ma) + ('' if i in (0, len(way) - 1) else '_%d_%g' % (M[0], M[2])); s = r
+        if r and M != way[i-1][0]: s = dict(case=tempfile.mkdtemp(), seconds=r['seconds']); on_ring(r['case'], way[i-1][0], M, Ma, s['case'] + '/1')
+        r = solve(name, model, ring(*M), 'gas { viscosity %.12g; }\nboundary { cylinder { type wall; T 1; } stream { type freeStream; p 1; T 1; U (%.12g 0 0); } }\n' % (mu(k), Ma*np.sqrt(5/3)),
+                  solution='tolerance 1e-7; preconditioner lu;%s\n' % (' dissipationStages (8 4 1 0.3 0.15);' if rest else ' startMach 100; dissipationStages (0);' if r else ''), start=s)
         if not r: return
     g = r['patches']['cylinder']; k = np.pi/g['area']; flow = 'cylinder Mach %g Kn %g' % (Ma, Kn); D = [d for d in csv.DictReader(l for l in open(REF + '/cylinder.csv') if l[0] != '#') if (float(d['Kn']), float(d['Mach'])) == (Kn, Ma)][0]; o = []
     for q, v, e in (('drag', g['Fx']*k, 'p D, DSMC'), ('heat', g['heat']*k, 'p sqrt(RT) D, DSMC')): d = float(D[q]); result(flow, model, 4*n*(n//3), r, q, v, d, e + (', with 15 % of the first-order dissipation' if rest else '')); o.append('%s %.4f (DSMC %.4f, %+.1f %%)' % (q, v, d, 100*(v/d - 1)))

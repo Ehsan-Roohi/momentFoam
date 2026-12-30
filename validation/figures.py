@@ -112,10 +112,10 @@ def validity(cases):
             case = os.path.join(cases.folder, 'cavity%g%s_%s' % (Kn, tag, m))
             if not P or not os.path.isdir(case) or (m == 'R26g' and os.path.isdir(case[:-1])): continue
             r = run.read_case(case, 'momentFoam' + m.rstrip('g')); s, v, h = P['T']; rows.append(('cavity', Ma or .31, Kn, m, run.difference(run.linear((x, x), run.cells(r, 'T', (64, 64)), (np.where(h, .5, s), np.where(h, s, .5))), v)))
-    for d in csv.DictReader(l for l in open(os.path.join(run.REF, 'cylinder.csv')) if l[0] != '#'):                     # the larger of the differences in drag and heat
+    for d in csv.DictReader(l for l in open(os.path.join(run.REF, 'cylinder.csv')) if l[0] != '#'):                     # the larger of the differences in drag and heat, without the solutions that keep 15 % of the first-order dissipation
         for m in ('R13', 'R26'):
             Kn, Ma = float(d['Kn']), float(d['Mach']); case = os.path.join(cases.folder, 'cylinder%g%s_%s' % (Kn, '' if Ma == 2 else '_Ma%g' % Ma, m))
-            if os.path.isdir(case): g = run.read_case(case, 'momentFoam' + m)['patches']['cylinder']; k = np.pi/g['area']; rows.append(('cylinder', Ma, Kn, m, 100*max(abs(g['Fx']*k/float(d['drag']) - 1), abs(g['heat']*k/float(d['heat']) - 1))))
+            if os.path.isdir(case) and '0.15)' not in open(case + '/system/momentSolution').read(): g = run.read_case(case, 'momentFoam' + m)['patches']['cylinder']; k = np.pi/g['area']; rows.append(('cylinder', Ma, Kn, m, 100*max(abs(g['Fx']*k/float(d['drag']) - 1), abs(g['heat']*k/float(d['heat']) - 1))))
     S = {float(l['Kn']): float(l['CD']) for l in csv.DictReader(l for l in open(os.path.join(run.REF, 'gu2019_cylinder.csv')) if l[0] != '#') if l['CD'] and l['method'] == 'DSMC'}
     for Kn in S:                                                                                         # drag at Reynolds number 0.5
         for m in ('R13', 'R26'):

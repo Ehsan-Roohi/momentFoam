@@ -9,14 +9,17 @@ flow, flow driven by pressure or by moving walls, bodies in subsonic and superso
 
 Results, an interactive view of the shocks and first steps are on the [web page of momentFoam](https://ehsan-roohi.github.io/Boltzmann-SI/momentFoam/).
 
-Version 0.2.3, December 2026: the direct factorisation for planar flow works by blocks. With it (`preconditioner lu`) and Intel's MKL a cavity of 4 096 cells takes R26 4 s and not 21 s, with half of the memory, and it holds for larger domains: the cylinder of Gu, Barber, John and Emerson (2019) with its outer boundary at 240 diameters. The R26 equations start from fitted wall values. New are Sutherland's law, the BGK model, walls with a temperature gradient, openings for single molecules (`kineticInlet`, `vacuum`), and a comparison with the flows of Yang, Gu and coworkers.
+Version 0.2.4, December 2026: the programs write a field `realizability` and say where their solution holds moments that no gas can have; a map shows from which Knudsen and Mach numbers on that happens around a cylinder.
+Corrected: with a `freeStream` slower than sound, a run that started from the solution at another speed could end in a wrong flow, with cold gas that enters faster than sound and a shock just behind the boundary, and report it as converged. The loads of the bodies
+of the 93 cases of the validation that have such a boundary change by at most 0.03 % in the drag and 0.25 % in the heat, but for one R26 solution with 0.2 and 0.5 %. Of 48 runs of R13 from the solution at one speed to another (Kn 0.05 to 1, Mach 0.25 to 2) 46 now end where the run from the uniform stream ends, and two do not converge. R26: the solution published before for a cylinder at Mach 2 and Kn 0.4 belonged to a branch that finer meshes do not have, and DSMC at Kn 0.25 was run again with finer cells, which give 1.1 % less heat; see "Cylinder at Mach 2 and 5". Single wall faces behind bodies in fast streams no longer become cold.
+Version 0.2.3: the direct factorisation for planar flow works by blocks. With it (`preconditioner lu`) and Intel's MKL a cavity of 4 096 cells takes R26 4 s and not 21 s, with half of the memory, and it holds for larger domains: the cylinder of Gu, Barber, John and Emerson (2019) with its outer boundary at 240 diameters. The R26 equations start from fitted wall values. New are Sutherland's law, the BGK model, walls with a temperature gradient, openings for single molecules (`kineticInlet`, `vacuum`), and a comparison with the flows of Yang, Gu and coworkers.
 Version 0.2.2: planar flow at larger Knudsen numbers goes over to that factorisation in time, a cavity at Kn 0.7 with R13 in 3 s and not 95 s.
 Version 0.2.1: bodies in streams near the speed of sound, by a free stream that lets waves out (`farField`). Version 0.2 brought the R26 equations. Developed by Ehsan Roohi, University of Massachusetts Amherst, with the AI assistant Claude.
 "What it does not do" below names the limits that were found. Beyond the reach of both sets of equations, at larger Knudsen numbers,
 [boltzmannFoam](https://github.com/Ehsan-Roohi/boltzmannFoam) solves the Boltzmann equation itself on the same kind of mesh.
 
 **R13 or R26?** Take R26 at Knudsen numbers from about 0.1 to 0.4, along walls up to 1: the flow rate of a channel is within 5.3 % of the kinetic solution up to Kn 1.5
-(R13: 55 % too large there), the drag of a sphere within 7 % of experiments at Kn 0.4 (R13: 17 % too small), and drag and heat of a cylinder at Mach 2 within 3 % of DSMC at Kn 0.4 (R13: 11 %). Take R13 for shocks: those of R26 are 10 % too thin at Mach 2
+(R13: 55 % too large there), the drag of a sphere within 7 % of experiments at Kn 0.4 (R13: 17 % too small), and for a cylinder at Mach 2 and Kn 0.4 the drag within 1 % of DSMC and the heat within 6 % (R13: 6 and 11 %). Take R13 for shocks: those of R26 are 10 % too thin at Mach 2
 and 28 % at Mach 4. R26 costs two to ten times the time and three to four times the memory. The numbers are under "Checks".
 
 ## Build
@@ -95,7 +98,7 @@ its mean free path short: at Mach 5, Kn 0.1 it is 0.8 % of the diameter, and the
 
 **Outer boundary.** Put `freeStream` on all of it. Where the stream is supersonic towards the boundary everything is that of the stream (where it enters) or of the gas (where it leaves). Elsewhere
 no wave comes in: at Mach numbers up to 1.1 p' = rho a u'.n, from Mach 1.4 on the pressure and the velocity behind an oblique shock, in between a mean of both. A stream that enters brings its total enthalpy, and a wake may leave at the
-pressure of the stream. How far away the boundary has to be, for a cylinder at Kn 0.1 with R13: difference of the drag from that with the boundary at 80 diameters from the axis, in %:
+pressure of the stream. Where the stream enters slower than sound, the gas does not enter faster than sound, and the heat flux through the boundary is that of the gas in front of it while it is small, at most 5 % of p sqrt(R T), and zero where the gas enters with the speed of sound. Without these limits energy can leave there against the stream, and a shock can stand just behind the boundary. How far away the boundary has to be, for a cylinder at Kn 0.1 with R13: difference of the drag from that with the boundary at 80 diameters from the axis, in %:
 
 | Mach | 0.3 | 0.6 | 0.8 | 0.9 | 1 | 1.1 | 1.2 | 1.5 | 2 |
 |---|---|---|---|---|---|---|---|---|---|
@@ -191,6 +194,8 @@ A `startMach` of your own, which may lie above the speed, replaces this search; 
 ## Results
 
 - `<time>/`: `rho p T U q sigma`, in the cells and on the patches (paraFoam, foamToVTK). R26 besides: `R` (R_ij), `Delta`, and m_ijk as three symmetric tensors, `mx` = m_xjk, `my` = m_yjk, `mz` = m_zjk.
+- `<time>/realizability`: 1 in equilibrium, smaller the farther the gas is from it. Below 0 no distribution function has the moments of the cell: the equations are used beyond their range there, and the log says in how many cells and on how many faces of
+  which patch. It is the least eigenvalue of two matrices of moments that are positive for every gas (`src/realizability.H`). A value above 0 does not mean that the solution is accurate: in the square cavity with a slow lid it stays above 0.45 up to Kn 5.
 - `postProcessing/momentFoamR13/<time>/patches.csv` (or `momentFoamR26`): area, force of the gas, heat and mass flow of every patch. For planar flow per unit depth. The heat
   of a wall is q_n plus the work of the shear stress on the slip, as DSMC counts it.
 - `postProcessing/momentFoamR13/<time>/surface.csv`: position, normal, pressure, traction, heat, velocity and temperature on every face.
@@ -220,7 +225,8 @@ to those of Rana and Struchtrup (2016), in the form of Theisen and Torrilhon (20
 The equations of Gu and Emerson (2009): balances of m_ijk, R_ij and Delta are added to those of R13, and algebraic expressions close the moments phi_ijkl, psi_ijk and Omega_i of the
 next orders. Walls: seventeen conditions (planar: eleven) from Maxwell's accommodation model, one for every moment that is odd in the normal velocity. They were derived anew for three
 dimensions, are those of Gu and Emerson in planar flow but for two weights (`publishedWallWeights`), and in linear flow those of Rana et al. (2021), who published them for walls of any shape. `wallConditions Onsager` takes the
-coefficients of phi, psi and Omega of that paper that keep Onsager's reciprocity.
+coefficients of phi, psi and Omega of that paper that keep Onsager's reciprocity. The conditions make the moments dimensionless with the temperature of the gas in front of the wall, taken from the two cells next to it; on fine meshes it is
+that of the wall face. With the temperature of the face itself, an unknown of the same conditions, they had a second solution behind bodies in fast streams: single cold faces beside warm gas, one face wide on every mesh.
 
 In streams faster than sound the products in the closures of phi, psi and Omega are left out within three mean free paths of walls. This is a choice made here: with them the equations soon
 have no solution next to a wall. In the hot gas behind a shock that stands at a `kineticInlet` they are left out there too: the solution with them exists, but on fine cells at the edge of a cold wall it is not found
@@ -240,7 +246,13 @@ Gu and Emerson (2007) for stress, heat flux and closure terms; fully coupled New
 Every square is one flow, and the number in it is the difference in % from experiments (sphere in a slow stream), from the linear kinetic equation (channel) or from DSMC (all others). `*`: R26 with `closureProducts 0`;
 a cross: no solution found (R26: without first-order dissipation). Kn is lambda over the diameter or the width, for a shock over its thickness. The numbers are in `validation/validity.csv` and `validation/results.csv`; `validation/figures.py` draws the map.
 
-- Slow flow, and bodies up to Mach 2: R26, up to Kn about 0.4. Drag and heat of a cylinder at Mach 2 are then within 3 %, the temperature in a cavity within 3 %, the drag of a sphere in a slow stream within 7 %.
+![Cylinder: least value of the field realizability for R13 and R26 over Knudsen and Mach number, the field of R26 at Mach 2, and the error of the temperature](validation/range.png)
+
+The same question from the solutions themselves, for a cylinder. Every tile is one solution, its colour the least value of `realizability` in it; above the black line some cells hold moments that no gas can have. R13 passes the line at Mach 2.3, 1.7, 1.2 and
+0.9 at Kn 0.05, 0.1, 0.3 and 0.5, R26 at Mach 3.4, 1.9, 1.0 and 0.9. At Kn 0.05 R26 fails first in the bow shock, at larger Kn on the rear side of the body, as R13 always does. Drag and heat can still be good there, for the thin gas behind a body carries little of them;
+the temperature is not: behind the cylinder at Kn 0.5 and Mach 2 that of R26 is wrong by 53 % on average where the field is below 0, and by 5 % where it is above 0.6. (`validation/range.py`; numbers in `validation/range.csv`)
+
+- Slow flow, and bodies up to Mach 2: R26, up to Kn about 0.4. The drag of a cylinder at Mach 2 is then within 1 % and its heat within 6 %, the temperature in a cavity within 3 %, the drag of a sphere in a slow stream within 7 %.
   For a cylinder at Mach 2 and Kn 0.5 or 1 it has a solution only with some first-order dissipation left in the equations; with 15 % of it the drag is within 2.2 % and the heat 6 and 10 % too large.
 - Forces and flow rates of R13 are within 5 % up to Kn about 0.2, but its temperature in a cavity is off by 10 % at 0.1 already. A cylinder at Mach 2 is 3 % off at Kn 0.25, 16 % at 0.5 and 39 % at 1.
 - Shocks and faster streams: R13, at Kn about 0.1. Drag and heat of a cylinder are within 3 % up to Mach 10 there, the thickness of shocks within 10 % up to Mach 8. R26 makes shocks 10 % too thin at Mach 2 and 28 % at Mach 4.
@@ -248,7 +260,7 @@ a cross: no solution found (R26: without first-order dissipation). Kn is lambda 
 ### R26 against other solutions, DSMC and experiments
 
 **The equations in the program.** `tests/equations/equations.py` integrates the distribution function that belongs to the 26 moments, phi, psi and Omega over the molecular velocity, with random
-numbers for all of them and for their gradients, and compares the balances, the closures and the conditions at walls with those of the program: the largest difference is 2e-13. The closures are compared
+numbers for all of them and for their gradients, and compares the balances, the closures and the conditions at walls with those of the program: the largest difference is 2e-13. The matrices behind the field `realizability` are checked in the same way. The closures are compared
 for the relaxation model, whose collision term is simple; the coefficients for Maxwell molecules are those of Gu and Emerson. A cube turned in space gives the same fields to 14 digits.
 
 **Couette flow of Gu and Emerson (2009)**, their figure 3: argon between walls that move at 50 m/s in opposite directions, |q_x|/|q_y| at the wall. Kn = lambda/L:
@@ -411,16 +423,24 @@ steps (0.6, 0.8, 1). The error follows the Knudsen number more than the speed of
 
 | Mach | Kn | DSMC: drag, heat | R13: drag, heat | R26: drag, heat |
 |---|---|---|---|---|
-| 2 | 0.25 | 6.715, 4.436 | -3.1, -3.2 | -0.2, +2.3 |
-| 2 | 0.4 | 7.151, 5.272 | -6.2, -11 | -2.7, -1.4 |
-| 2 | 0.5 | 7.376, 5.690 | -8.5, -16 | -0.2, +6.1 with 15 % of the first-order dissipation |
+| 2 | 0.25 | 6.691, 4.387 | -2.8, -2.1 | +0.1, +3.5 |
+| 2 | 0.4 | 7.151, 5.272 | -6.3, -11 | -0.7, +5.0 on 12 288 cells |
+| 2 | 0.5 | 7.376, 5.690 | -8.5, -16 | -0.3, +6.1 with 15 % of the first-order dissipation |
 | 2 | 1 | 8.132, 6.982 | -20, -39 | -2.2, +9.5 with 15 % of the first-order dissipation |
 | 5 | 0.25 | 37.773, 79.279 | -5.5, -7.6 | no solution |
 
-R26 reaches Kn 0.4 in steps from the solution at Kn 0.25 (`startMach 100; dissipationStages (0);` and the fields of that solution in the folder 0). From Kn 0.45 on no solution without first-order dissipation was found. On the way down (`dissipationStages (8 4 1 0.3 0.1 0)`)
-the last solutions have 7 % of it at Kn 0.45, 9 % at 0.5 and 10 % at 1. The numbers for Kn 0.5 and 1 are for `dissipationStages (8 4 1 0.3 0.15)`. At Kn 0.25 and 0.4, where R26 has a solution without it, 15 % of the first-order
-dissipation change the drag by +1.2 and +3.0 % and the heat by +3.3 and +6.9 %. At Mach 5 and Kn 0.25 the run got to Mach 4.2 with 15 % and to Mach 3.4 without. The script takes `preconditioner lu` for all of these cases. The outer
-boundary is at five diameters, at Kn 1, at Mach 5 and for R26 from Kn 0.5 on at ten: at Kn 0.5 R13 does not converge with it at four diameters, at Kn 1 not at five. At Mach 10 with Kn 0.25 the run got to Mach 8, at Mach 5 with Kn 0.5 to Mach 4.
+DSMC for the first row was run again for version 0.2.4, with cells half as wide near the cylinder, twice the molecules and longer means (`refine 1` in `validation/dsmc/in.cylinder`); before, it had 6.715 and 4.436. The other rows still have the wider cells, which made the heat
+1.1 % too large at Kn 0.25. This error falls with the Knudsen number; how large it is at Mach 5 has not been tested.
+
+R26 reaches Kn 0.4 in steps from the solution at Kn 0.25 (`startMach 100; dissipationStages (0);` and the fields of that solution in the folder 0), at Kn 0.35 in small steps over to a mesh with twice the cells along the radius. On 15 552 and 19 200 cells
+the differences are -0.7, +5.4 and -0.7, +5.6 %. Up to version 0.2.3 this table had -2.7, -1.4 % for Kn 0.4, on 3 072 cells: that solution belongs to a second branch. On 3 072 cells the first branch ends at Kn 0.355 and the second one begins at 0.333; at Kn 0.35 their
+drags are 6.973 and 6.875, their heats 5.150 and 4.960. With a few more cells the second branch is gone (at Kn 0.35 it is there on 3 468 cells, not on 3 888), the first one stays: 6.989 and 5.265 on 12 288. The second has gas at four times the temperature of the
+stream right behind the cylinder, where DSMC has 1.1 to 1.2. On 19 200 cells R26 was followed to Kn 0.42; at 0.45 no solution without first-order dissipation was found.
+The numbers at Kn 0.25 are 6.703 and 4.552 on 6 912 cells. Towards smaller Knudsen numbers this branch ends at 0.21 on 3 072 and at 0.225 on 6 912 cells, with hot gas right behind the cylinder (2.4 times the temperature of the stream). From Kn 0.1 another one goes up,
+to 0.14 and 0.19 on the same meshes, and ends with cold gas there (0.56). In the gap between them, around Kn 0.2, none was found without first-order dissipation, though drag and heat go on smoothly from one branch to the other. On the way down (`dissipationStages (8 4 1 0.3 0.1 0)`) on 3 072 cells
+the last solutions have 7 % of it at Kn 0.45, 9 % at 0.5 and 10 % at 1. The numbers for Kn 0.5 and 1 are for `dissipationStages (8 4 1 0.3 0.15)`. Where R26 has a solution without it, 15 % of the first-order dissipation change the drag by +1.2 % at Kn 0.25 and
+0.4 and the heat by +3.3 and +2.2 %. At Mach 5 and Kn 0.25 the run got to Mach 4.2 with 15 % and to Mach 3.4 without. The script takes `preconditioner lu` for all of these cases. The outer
+boundary is at five diameters, at Kn 1, at Mach 5 and for R26 from Kn 0.4 on at ten: at Kn 0.5 R13 does not converge with it at four diameters, at Kn 1 not at five. At Mach 10 with Kn 0.25 the run got to Mach 8, at Mach 5 with Kn 0.5 to Mach 4.
 
 **Cylinder in a subsonic stream, Gu, Barber, John and Emerson (2019)**, with the wall at the temperature of the stream. At one Kn the Mach number rises with the Reynolds number (it is 0.62 Re Kn), and the vortices behind the cylinder grow first
 and then shrink again. At Kn 0.05 and 0.07 their length from `momentFoamR26` is within 0.025 diameters of the R26 solution in that article (0.012 in the mean), from `momentFoamR13` within 0.029 of its R13 solution; from the DSMC of the article
@@ -686,12 +706,14 @@ of the author to 14 digits. A cube turned in space gives the same fields to 15 d
 - A cylinder at Kn 0.1 converges at every Mach number that was tried between 0.3 and 2 with both models, in steps of 0.1 with the boundary at 10 diameters.
 - R26 needs a rest of the first-order dissipation (`dissipationStages`) where the gas behind a body is nearly gone: 5 to 7 % for the grain of `tutorials/particle` at Mach 2, 7 to 10 % for a cylinder at Mach 2 from Kn 0.45 on, a third for a square
   cylinder at Mach 2.2. It makes the drag and the heat too large, see the cylinder at Mach 2 above.
-- R26 can have more than one steady solution in such a wake. For the grain at Mach 2 and for a cylinder at Mach 2 and Kn 0.5 (with the whole first-order dissipation) two were found on the same mesh with the same dissipation, both converged to 1e-10 and with drag and heat that differ by less than
-  0.12 %, but with other temperatures right behind the body. Which one the program finds depends on where it starts.
+- R26 can have more than one steady solution in such a wake: for a cylinder at Mach 2 the two branches above, for the grain at Mach 2 two on the same mesh with the same dissipation, both converged to 1e-10, with drag and heat that differ by less than
+  0.05 % and other temperatures right behind it. Which one the program finds depends on where it starts. A solution in which many cells have `realizability` below 0 needs a finer mesh as a check.
+- The temperature of the gas right behind a body at Mach 2 is not converged in R26, though drag and heat are. At the rear of a cylinder at Kn 0.4 it is 2.7, 2.8 and 2.9 times that of the stream on 12 288, 15 552 and 19 200 cells, while the drag changes by 0.07 % and
+  the heat by 0.5 %. DSMC has 1.1 to 1.2 there at Kn 0.5.
 - Bodies in fast streams have been tried with R13 at Mach 2 from Kn 0.01 to 1, at Mach 5 up to Kn 0.25 and at Mach 10 at Kn 0.1. At Mach 10 with Kn 0.25 and at Mach 5 with Kn 0.5 the run ended at Mach 8 and 4; R13 is not meant for these.
 - The kinetic precursor is for a normal shock on one row of cells, not for the bow shock of a body.
 - R26: the equations with their nonlinear closure do not have a steady solution for every flow. Heat conduction between two plates, followed in small steps on fine
-  meshes, ends at a ratio of the temperatures of 6.1, 3.9 and 2.7 at Kn 0.05, 0.1 and 0.3. For a cylinder it was followed up to Mach 4.0 at Kn 0.1 and 3.4 at Kn 0.25, with thin cells at the wall, and at Mach 2 up to Kn 0.4. In a
+  meshes, ends at a ratio of the temperatures of 6.1, 3.9 and 2.7 at Kn 0.05, 0.1 and 0.3. For a cylinder it was followed up to Mach 4.0 at Kn 0.1 and 3.4 at Kn 0.25, with thin cells at the wall, and at Mach 2 up to Kn 0.42. In a
   square cavity with a moving lid (Mach 0.31) solutions end at Kn 0.5. With `closureProducts 0` they go further, but these are other equations.
 - R26: heat flux along walls is poor. In the cavity of Yang et al. (2019) at Kn 0.1 the heat flux along the middle of the lid is less than a tenth of that of the kinetic equation, and on the other three walls it has the wrong
   sign. The heat that goes into the walls is right to 3 to 13 % between Kn 0.1 and 0.4.

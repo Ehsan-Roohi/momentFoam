@@ -6,7 +6,9 @@ and for their gradients. Density, velocity and temperature change in time as the
 2. Closure of the relaxation model (mu = 1): phi, psi and Omega are -mu/p times the moments of df/dt + c.grad f with phi = psi = Omega = 0 in f.
 3. Walls: a state that satisfies the seventeen conditions satisfies Maxwell's boundary condition, integrated over the molecules that leave the wall,
    for the seventeen weights that belong to the odd moments.
-4. Outlet to a vacuum: density, velocity, temperature, sigma, q, m, R, Delta, phi, psi and Omega of the half of a Maxwellian that runs outwards."""
+4. Outlet to a vacuum: density, velocity, temperature, sigma, q, m, R, Delta, phi, psi and Omega of the half of a Maxwellian that runs outwards.
+5. Realizability (src/realizability.H): the least eigenvalue of its two matrices against the matrices summed over beams of molecules; it is 1 in
+   equilibrium, 0 for beams in one plane, never below 0 for beams, and below 0 for a heat flux that no gas can have."""
 import itertools, os, subprocess, sys, tempfile, numpy as np
 here = os.path.dirname(os.path.abspath(__file__)); tmp = tempfile.mkdtemp(); exe = tmp + '/kernels'
 subprocess.check_call([os.environ.get('CXX', 'g++'), '-std=c++11', '-O1', '-o', exe, here + '/kernels.C'])
@@ -94,4 +96,15 @@ for k in range(20):
     x = [[R], U, [t], (w*v2*v).sum(1)/2, [T2[i] for i in S2[:5]], [R2[i] for i in S2[:5]], [m3[i] for i in M7], [(w*v2*v2).sum() - 15*R*t*t], np.r_[[T4[i] for i in S4], [T3[i] for i in S3], (w*(v2*v2 - 14*t*v2 + 35*t*t)*v).sum(1)]]
     k = np.split(kernels(['vacuum'], np.r_[r, u, th, n]), [1, 4, 5, 8, 13, 18, 25, 26]); D = np.maximum(D, [np.abs(np.array(p) - q).max() for p, q in zip(x, k)])
 report('outlet to a vacuum: half of a Maxwellian', D, 1e-10)
+# ---- 5: beams with random strengths w > 0 and velocities c
+def beams(w, c):
+    R = w.sum(); U = c@w/R; v = c - U[:, None]; v2 = (v*v).sum(0); t = (w*v2).sum()/(3*R); s = trace_free(np.einsum('a,ia,ja->ij', w, v, v))
+    y = dict(r=R, u=U, th=t, q=v@(w*v2)/2, s=s, R=trace_free(np.einsum('a,ia,ja->ij', w*v2, v, v)) - 7*t*s, D=(w*v2*v2).sum() - 15*R*t*t, m=np.zeros((3, 3, 3)))
+    b = np.vstack([v/np.sqrt(t), (v2 - 3*t)/np.sqrt(6)/t]); return pack(y), min(np.linalg.eigvalsh((w*b)@b.T/R)[0], np.linalg.eigvalsh((w*v2*v)@v.T/(5*R*t*t))[0])
+D = np.zeros(4)
+for n in (3, 4, 5, 8, 20, 100)*8:
+    x, e = beams(rng.uniform(.01, 1, n), rng.normal(size=(3, n))*rng.uniform(.3, 2, (3, 1)) + rng.normal(size=(3, 1))); z = kernels(['realizability'], x)[0]
+    D = np.maximum(D, [abs(z - e), abs(z) if n == 3 else 0, max(-z, 0), 0])
+y = random(0); y['r'], y['th'] = 1.3, .7; D[3] = abs(kernels(['realizability'], pack(y))[0] - 1); y['q'] = np.array([1.3*.7**1.5*1.3, 0, 0])
+report('realizability: sums over beams, one plane, never below 0, equilibrium', D, 1e-11); report('realizability: heat flux beyond the limit', np.array([max(kernels(['realizability'], pack(y))[0], 0)]), 1e-11)
 sys.exit(bad)

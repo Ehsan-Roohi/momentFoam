@@ -10,7 +10,7 @@ authors:
 repository-code: "https://github.com/Ehsan-Roohi/momentFoam"
 url: "https://ehsan-roohi.github.io/Boltzmann-SI/momentFoam/"
 license: GPL-3.0-or-later
-version: "0.2.3"
+version: "0.2.4"
 date-released: "2026-12-29"
 keywords:
   - regularized 13-moment equations

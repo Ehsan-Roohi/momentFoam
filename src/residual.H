@@ -116,6 +116,20 @@ struct FarField
     double shock(double P) const { return P > Pc ? fc + gc*(P - Pc) : P/M*std::sqrt((A - P)/(0.75 + std::max(P, -0.7))); }
     Pack shock(const Pack& P) const { Pack r; for (int i = 0; i < Pack::W; ++i) r.set(i, shock(P[i])); return r; }
 
+    static double least(double x, double y) { return std::min(x, y); }
+    static Pack least(const Pack& x, const Pack& y) { Pack r; for (int i = 0; i < Pack::W; ++i) r.set(i, std::min(x[i], y[i])); return r; }
+
+    // The heat flux normal to the boundary where the stream enters slower than sound: that of the gas in front of it, qe, as long as this is small. It stays
+    // below 5 % of p theta^(1/2), and goes to zero where the gas on the boundary enters with the speed of sound. Were it free, energy could leave there
+    // against the stream, and the equations have solutions that do so, with a jump of the pressure just behind the boundary
+    template<class T> static T heatIn(const T& p, const T& th, const T& un, const T& qe)
+    {
+        using std::sqrt;
+        const T d = -least(T(-least(T(1.0 + un/sqrt(5.0/3.0*th)), T(0.0790569415042095))), T(0.0));        // 1 - Mach number along the normal, 0 to 0.079
+        const T h = 16.0*p*d*d;                                                                             // twice the limit, over theta^(1/2)
+        return h*h*th*qe/(h*h*th + qe*qe + 1e-60);
+    }
+
     // the row for p where the stream leaves
     template<class T> T outflow(const PatchData& pd, const T& p, const T* u) const
     {
@@ -127,7 +141,7 @@ struct FarField
     }
 
     // the rows for velocity and temperature where the stream enters; tg: unit vectors along the boundary
-    template<int DIM, class T> void inflow(const PatchData& pd, const T& p, const T* u, const T& th, const Vec& n, const double (*tg)[3], T* R) const
+    template<int DIM, class T> bool inflow(const PatchData& pd, const T& p, const T* u, const T& th, const Vec& n, const double (*tg)[3], T* R) const
     {
         T du[3];
         for (int i = 0; i < 3; ++i) du[i] = u[i] - pd.U[i];
@@ -144,7 +158,16 @@ struct FarField
             R[DIM] += 0.2*(u[0]*u[0] + u[1]*u[1] + u[2]*u[2] - M*M*a*a);
         }
         R[0] = dot(du, n.data());
+        if (waves)
+        {
+            // A wave that runs out against the stream can speed it up to the speed of sound, not beyond: there it would stand still. Without this limit the
+            // equations have solutions with gas that enters cold and faster than sound at a low pressure, and a shock just behind the boundary
+            using std::sqrt;
+            if (!allPositive(th)) return false;
+            R[0] = least(R[0], T(dot(u, n.data()) + sqrt(5.0/3.0*th)));
+        }
         for (int i = 0; i < DIM - 1; ++i) R[1 + i] = dot(du, tg[i]);
+        return true;
     }
 };
 
@@ -712,8 +735,9 @@ private:
                     Var::put(r, R);
                     return true;
                 }
-                far.template inflow<DIM>(pd, pb, s.u, s.th, no, tg, R);
+                if (!far.template inflow<DIM>(pd, pb, s.u, s.th, no, tg, R)) return false;
                 entering();
+                R[NV - 1] = dot(s.q, n) - FarField::heatIn(pb, s.th, dot(s.u, n), T(L1*dot(a1.q, n) + L2*dot(a2.q, n)));
                 return true;
             }
             for (int v = 0; v < NV; ++v) R[v] = even(Fb[v], U1[v], U2[v]);
