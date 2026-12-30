@@ -1,0 +1,12 @@
+# Numbers printed on slides 61 and 98 of E. Jun (KAIST), Kinetic modeling, DSMC25 short course, Santa Fe 2025.
+# plate: argon over a flat plate, Mach 5, Kn 0.01, after S. Kim, W. Park and E. Jun, J. Korean Soc. Aeronaut. Space Sci. 51 (2023) 849: drag in N/m, heat in W/m.
+# cylinder10: Mach 10, Kn 0.01: drag in N/m, largest heat flux in kW/m^2; fine grid 1 mm and 1e-7 s, coarse grid 4 mm and 1e-6 s
+case,method,drag,heat
+plate,DSMC,1.452,1169
+plate,CFD,1.869,1474
+plate,ESBGK,1.497,1204
+plate,ESFP,1.472,1175
+cylinder10,DSMC fine,39.42,37.88
+cylinder10,DSMC coarse,39.8,40.87
+cylinder10,ESFP first order coarse,39.12,43.68
+cylinder10,ESFP second order coarse,39.5,37.95

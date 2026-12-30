@@ -6,7 +6,8 @@
   ESBGK           from a Gaussian stretched along the stress
   SBGK            from Shakhov's distribution
   linearFP        friction and noise, equal in all directions (Prandtl number 3/2)
-  ESFP            friction, noise along the stress (Mathiaud and Mieussens)
+  ESFP            friction, noise along the stress (Mathiaud and Mieussens); with order 2 for cells and time steps longer than the mean
+                  free path and the collision time (Kim, Park and Jun)
   cubicFP         friction with quadratic and cubic terms (Gorji, Torrilhon and Jenny)
   quadraticEFP    quadratic friction, diffusion from the entropy law (Gorji and Torrilhon), with the production of stress and
                   heat flux of Maxwell molecules, or of a gas of variable hard spheres with 13 or 26 moments (Kim and Jun)
@@ -274,9 +275,11 @@ public:
     Gas gas;
     static constexpr double Pr = 2.0/3.0;
     int fewest = 12;                                    // particles for the nine coefficients, those of the mean over time included
+    int order;                                          // 2: local() for all cells, then second() for all cells, in place of the operator ()
 
-    Collisions(Model m, Production p, const Gas& g) : e(2 - 2*g.omega), B(0), model(m), production(p), gas(g)
+    Collisions(Model m, Production p, const Gas& g, int o = 1) : e(2 - 2*g.omega), B(0), model(m), production(p), gas(g), order(o)
     {
+        if (o != 1 && (o != 2 || m != Model::ESFP)) throw std::runtime_error("order " + std::to_string(o) + ": 1, or 2 with the model ESFP");
         // first approximation of the viscosity of variable hard spheres
         B = std::pow(4.0, -0.5*e)*2/g.mu0*std::tgamma(3.5)/std::tgamma(3.5 + 0.5*e);
         if (g.sutherland > 0 && (m == Model::DSMC || p != Production::Maxwell)) throw std::runtime_error("DSMC and the productions G13 and G26 need a viscosity ~ T^viscosityExponent, not Sutherland's law");
@@ -317,17 +320,12 @@ public:
         // N particles have 3 N - 3 degrees of freedom. Each meets the N - 1 others, but the stress about the mean velocity of these N particles, which is
         // all that a step can change, is (N - 1)/N of the stress of the gas: N in p dt/mu
         const double t1 = E/(3.0*(N - 1)), x = N*r1*t1/gas.mu(t1)*dt;
-        double many = N;
-        if (keep)
-        {
-            double *a = reinterpret_cast<double*>(keep), *b = reinterpret_cast<double*>(&M);
-            const double f = keep->n > 0 ? share : 1;
-            for (size_t k = 0; k < sizeof(Moments)/sizeof(double); ++k) { a[k] += f*(b[k] - a[k]); b[k] = a[k]; }
-            many = keep->n/f;
-        }
+        const double many = keep ? blend(*keep, M, share) : N;
+        double tm;                                          // temperature of the means
         {
             // per particle, in units of the temperature
             const double i2 = 3/(M.S[0] + M.S[3] + M.S[5]), t = 1/(i2*M.n), i3 = i2/std::sqrt(t), i4 = i2/t, i5 = i3/t;
+            tm = t;
             for (double& z : M.S) z *= i2;
             for (double& z : M.Q) z *= i3;
             for (double& z : M.T) z *= i3;
@@ -346,12 +344,86 @@ public:
             }
             case Model::ESFP: ellipsoidal(p, N, M, t1, x, g, count); break;
             default:
-                if (many < fewest || !nineCoefficients(p, N, M, th, t1, x, g)) { ++count.few; ellipsoidal(p, N, M, t1, x, g, count); }
+                if (many < fewest || !nineCoefficients(p, N, M, th, tm, t1, x, g)) { ++count.few; ellipsoidal(p, N, M, t1, x, g, count); }
+        }
+        finish(p, N, u, E);
+    }
+
+    /*  The step of second order. In time: stress and heat flux fall by (2 - x)/(2 + x) and (2 - Pr x)/(2 + Pr x). Flight for dt and such a step in turn have the
+        viscosity mu and the conductivity 5 mu/(2 Pr) for x of any size. In space: a particle does not meet the gas of its own cell but that of the cell in which a point
+        beside it lies, chosen at random within the size of the cell (Fei and others 2021), next to a wall also the gas at the wall; on average velocity and temperature
+        then change linearly from the middle of one cell to that of the next and to the wall. They are means over time, so that few particles do no harm.  */
+    struct Local { double u[3], th, al, l[6]; };        // of the gas at the centre of the mass of a cell, or at a wall: velocity and temperature; friction and shape of the noise
+    struct Met                                          // the gas that a particle meets, and the mirrors in which it sees it
+    {
+        const Local* q;
+        int n = 0;
+        const double* mirror[4];                        // their normals
+        void turn(double* a) const { for (int i = n - 1; i >= 0; --i) { const double *m = mirror[i], t = 2*(a[0]*m[0] + a[1]*m[1] + a[2]*m[2]); for (int d = 0; d < 3; ++d) a[d] -= t*m[d]; } }
+    };
+
+    // friction and noise for a cell with N particles, whose pressure over time is pr
+    void local(const Particle* p, int N, double pr, double dt, Moments& keep, double share, Local& o, Counters& count) const
+    {
+        if (N > 1)
+        {
+            double m[3] = {0, 0, 0};
+            Moments M = {};
+            for (int i = 0; i < N; ++i) for (int d = 0; d < 3; ++d) m[d] += p[i].v[d]/N;
+            for (int i = 0; i < N; ++i)
+            {
+                const double c[3] = {p[i].v[0] - m[0], p[i].v[1] - m[1], p[i].v[2] - m[2]};
+                for (int k = 0; k < 6; ++k) M.S[k] += c[I2[k]]*c[J2[k]];
+            }
+            M.n = N;
+            blend(keep, M, share);
+        }
+        shape(keep, N, pr, dt, o, count);
+    }
+    // friction and noise of the gas at the temperature o.th with the pressure pr and the stress of the cell
+    void shape(const Moments& keep, int N, double pr, double dt, Local& o, Counters& count) const
+    {
+        const double tr = (keep.S[0] + keep.S[3] + keep.S[5])/3, i = 1/tr, one[6] = {1, 0, 0, 1, 0, 1};
+        double S[6];
+        for (int k = 0; k < 6; ++k) S[k] = tr > 0 ? i*keep.S[k] : one[k];
+        ellipsoid(S, std::max(N, 2), pr/gas.mu(o.th)*dt, o.al, o.l, count);
+    }
+
+    // met(x): the gas that a particle at x meets; um, tm: velocity and temperature of the cell over time; sum: of the velocities (3) and temperatures that the particles met
+    template<class F> void second(Particle* p, int N, const double um[3], double tm, Rng& g, F met, double sum[4], Counters& count) const
+    {
+        if (N < 2) return;
+        ++count.cells;
+        double u[3] = {0, 0, 0}, E = 0;
+        for (int i = 0; i < N; ++i) for (int d = 0; d < 3; ++d) u[d] += p[i].v[d];
+        for (double& z : u) z /= N;
+        for (int i = 0; i < N; ++i) for (int d = 0; d < 3; ++d) { p[i].v[d] -= u[d]; E += p[i].v[d]*p[i].v[d]; }
+        if (!(E > 0)) { restore(p, N, u); return; }
+        const double t1 = E/(3.0*(N - 1)*tm);
+        for (int i = 0; i < N; ++i)
+        {
+            const Met m = met(p[i].x);
+            const Local& o = *m.q;
+            double *v = p[i].v, n[3], du[3] = {o.u[0], o.u[1], o.u[2]};
+            gaussian(n, o.l, g);
+            m.turn(n); m.turn(du);
+            const double w = std::sqrt(t1*o.th*(1 - o.al*o.al));
+            sum[3] += o.th;
+            for (int d = 0; d < 3; ++d) { sum[d] += du[d]; du[d] -= um[d]; v[d] = du[d] + o.al*(v[d] - du[d]) + w*n[d]; }
         }
         finish(p, N, u, E);
     }
 
 private:
+    // M becomes the mean over time, to which it adds the given share; returns the number of particles behind it
+    static double blend(Moments& keep, Moments& M, double share)
+    {
+        double *a = reinterpret_cast<double*>(&keep), *b = reinterpret_cast<double*>(&M);
+        const double f = keep.n > 0 ? share : 1;
+        for (size_t k = 0; k < sizeof(Moments)/sizeof(double); ++k) { a[k] += f*(b[k] - a[k]); b[k] = a[k]; }
+        return keep.n/f;
+    }
+
     static void restore(Particle* p, int N, const double u[3]) { for (int i = 0; i < N; ++i) for (int d = 0; d < 3; ++d) p[i].v[d] += u[d]; }
 
     // mean velocity and energy of the cell as before
@@ -497,24 +569,35 @@ private:
         v[0] = l[0]*a; v[1] = l[1]*a + l[2]*b; v[2] = l[3]*a + l[4]*b + l[5]*c;
     }
 
+    // a, but not more than b: the same within 0.2 % up to 0.3 b
+    static double below(double a, double b) { const double q = a/(b + 1e-300), q2 = q*q; return a/std::sqrt(std::sqrt(1 + q2*q2)); }
+
+    // friction al and shape l of the noise for the step x in a cell with N particles and the stress S over the pressure
+    void ellipsoid(const double S[6], int N, double x, double& al, double l[6], Counters& count) const
+    {
+        const double s[6] = {S[0] - 1, S[1], S[2], S[3] - 1, S[4], S[5] - 1};
+        al = order == 2 ? std::cbrt((2 - Pr*x)/(2 + Pr*x)) : std::exp(-Pr*x/3);
+        const double lm = largestEigenvalue(s);
+        // the terms with 1/N: what scaling to the energy of the cell does to the stress
+        const double es = order == 2 ? (2 - x)/(2 + x) : std::exp(-x), a2 = al*al;
+        double b = a2 < 1 ? ((es - a2)/(1 - a2) + (4*a2 - (2 + 2*a2)*es)/(3*N))/(1 - 4.0/(3*N)) : 0;
+        if (lm > 0 && b < -0.999999/lm) { b = -0.999999/lm; ++count.limited; }
+        const double A[6] = {1 + b*s[0], b*s[1], b*s[2], 1 + b*s[3], b*s[4], 1 + b*s[5]};
+        if (!cholesky(A, l)) { ++count.limited; for (int k = 0; k < 6; ++k) l[k] = 0; l[0] = l[2] = l[5] = 1; }
+    }
+
     void ellipsoidal(Particle* p, int N, const Moments& M, double th, double x, Rng& g, Counters& count) const
     {
-        const double s[6] = {M.S[0] - 1, M.S[1], M.S[2], M.S[3] - 1, M.S[4], M.S[5] - 1};
-        const double al = std::exp(-Pr*x/3), lm = largestEigenvalue(s);
-        // the terms with 1/N: what scaling to the energy of the cell does to the stress
-        const double es = std::exp(-x), a2 = al*al;
-        double b = ((es - a2)/(1 - a2) + (4*a2 - (2 + 2*a2)*es)/(3*N))/(1 - 4.0/(3*N));
-        if (lm > 0 && b < -0.999999/lm) { b = -0.999999/lm; ++count.limited; }
-        const double A[6] = {1 + b*s[0], b*s[1], b*s[2], 1 + b*s[3], b*s[4], 1 + b*s[5]}, w = std::sqrt(th*(1 - al*al));
-        double l[6];
-        if (!cholesky(A, l)) { ++count.limited; for (double& z : l) z = 0; l[0] = l[2] = l[5] = 1; }
+        double al, l[6];
+        ellipsoid(M.S, N, x, al, l, count);
+        const double w = std::sqrt(th*(1 - al*al));
         for (int i = 0; i < N; ++i) { double n[3], *v = p[i].v; gaussian(n, l, g); for (int d = 0; d < 3; ++d) v[d] = al*v[d] + w*n[d]; }
     }
 
     /*  Drift -nu C_i + chi_ij C_j + gamma_i (C^2 - 3 theta) [+ 2 C_i gamma.C - 2 <C_i C_j> gamma_j] [+ Lambda (C^2 C_i - <C^2 C_i>)] and noise of the
         strength nu theta: first bracket quadraticEFP, second one cubicFP. chi and gamma follow from the nine conditions that stress and
         heat flux reach the values of the gas at the end of the step.  */
-    bool nineCoefficients(Particle* p, int N, const Moments& M, double th, double t1, double x, Rng& g) const
+    bool nineCoefficients(Particle* p, int N, const Moments& M, double th, double tm, double t1, double x, Rng& g) const
     {
         const bool cubic = model == Model::cubicFP;
         const double *S = M.S, *Q = M.Q, *T = M.T, *F = M.F, C4 = F[0] + F[3] + F[5], e2 = S[0] + S[3] + S[5];
@@ -595,7 +678,23 @@ private:
         for (double z : gm) big = std::max(big, std::fabs(k*z));
         if (!(big < 2)) return false;
         if (!cubic) for (int i = 0; i < 3; ++i) for (int j = 0; j < 3; ++j) gS[i] += 2*S[S2[i][j]]*gm[j];
-        const double w = std::sqrt(t1*(1 - al*al)), rt = std::sqrt(th), ir = 1/rt;
+        const double w = std::sqrt(t1*(1 - al*al));
+        if (cubic)
+        {
+            // Velocities in units of the temperature that the means belong to, not of that of the particles at this moment: a fast molecule among few others raises the latter and would lose too
+            // little speed. A molecule much faster than the others obeys dC/ds = gamma + Lambda C with ds = C^2 dt and comes to rest at gamma/|Lambda|. A step with the drift at its
+            // beginning would shoot beyond that point, the farther the faster the molecule is; hence the bounds
+            const double rt = std::sqrt(tm), ir = 1/rt, G = std::sqrt(gm[0]*gm[0] + gm[1]*gm[1] + gm[2]*gm[2]) + 1e-300;
+            for (int n = 0; n < N; ++n)
+            {
+                double* v = p[n].v;
+                const double y[3] = {v[0]*ir, v[1]*ir, v[2]*ir}, y2 = y[0]*y[0] + y[1]*y[1] + y[2]*y[2], s = below(k*y2, std::sqrt(y2)/G), z = -L*s, f = below(z, 1), h = z > 0 ? s*f/z : s;
+                for (int d = 0; d < 3; ++d)
+                    v[d] = al*v[d] + rt*(k*(X[S2[d][0]]*y[0] + X[S2[d][1]]*y[1] + X[S2[d][2]]*y[2] - gm[d]*e2 - L*Q[d]) + gm[d]*h - f*y[d]) + w*g.n();
+            }
+            return true;
+        }
+        const double rt = std::sqrt(th), ir = 1/rt;
         for (int n = 0; n < N; ++n)
         {
             double* v = p[n].v;
@@ -603,7 +702,7 @@ private:
             for (int d = 0; d < 3; ++d)
             {
                 double Z = X[S2[d][0]]*y[0] + X[S2[d][1]]*y[1] + X[S2[d][2]]*y[2] + gm[d]*(y2 - e2);
-                Z += cubic ? L*(y[d]*y2 - Q[d]) : gc*y[d] - gS[d];
+                Z += gc*y[d] - gS[d];
                 v[d] = al*v[d] + rt*k*Z + w*g.n();
             }
         }

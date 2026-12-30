@@ -179,36 +179,6 @@ cavity Kn 0.1 Mach 1,ESFP,40,qx,0.73,,"% of range, DSMC",60.4,8.7e-04
 cavity Kn 0.1 Mach 1,ESFP,40,"qx, standard error of the particles",0.3907,,"% of range, DSMC",60.4,8.7e-04
 cavity Kn 0.1 Mach 1,ESFP,40,qy,1.8,,"% of range, DSMC",60.4,8.7e-04
 cavity Kn 0.1 Mach 1,ESFP,40,"qy, standard error of the particles",1.22664,,"% of range, DSMC",60.4,8.7e-04
-cavity Kn 0.1 Mach 1,cubicFP,40,"ux, center lines",0.292482,,"% of range, DSMC",86.5,8.7e-04
-cavity Kn 0.1 Mach 1,cubicFP,40,"uy, center lines",0.641025,,"% of range, DSMC",86.5,8.7e-04
-cavity Kn 0.1 Mach 1,cubicFP,40,"T, center lines",1.36677,,"% of range, DSMC",86.5,8.7e-04
-cavity Kn 0.1 Mach 1,cubicFP,40,"rho, center lines",1.45137,,"% of range, DSMC",86.5,8.7e-04
-cavity Kn 0.1 Mach 1,cubicFP,40,"sxy, center lines",0.591814,,"% of range, DSMC",86.5,8.7e-04
-cavity Kn 0.1 Mach 1,cubicFP,40,"sxx, center lines",1.4322,,"% of range, DSMC",86.5,8.7e-04
-cavity Kn 0.1 Mach 1,cubicFP,40,"syy, center lines",2.36283,,"% of range, DSMC",86.5,8.7e-04
-cavity Kn 0.1 Mach 1,cubicFP,40,"qx, center lines",2.4354,,"% of range, DSMC",86.5,8.7e-04
-cavity Kn 0.1 Mach 1,cubicFP,40,"qy, center lines",1.9165,,"% of range, DSMC",86.5,8.7e-04
-cavity Kn 0.1 Mach 1,cubicFP,40,force on the lid,-0.448194,-0.452903,"p L, DSMC",86.5,8.7e-04
-cavity Kn 0.1 Mach 1,cubicFP,40,heat into the lid,0.375778,0.38155,"p sqrt(RT) L, DSMC",86.5,8.7e-04
-cavity Kn 0.1 Mach 1,cubicFP,40,heat into the other walls,0.202801,0.20313,"p sqrt(RT) L, DSMC",86.5,8.7e-04
-cavity Kn 0.1 Mach 1,cubicFP,40,ux,0.38,,"% of range, DSMC",86.5,8.7e-04
-cavity Kn 0.1 Mach 1,cubicFP,40,"ux, standard error of the particles",0.258292,,"% of range, DSMC",86.5,8.7e-04
-cavity Kn 0.1 Mach 1,cubicFP,40,uy,0.47,,"% of range, DSMC",86.5,8.7e-04
-cavity Kn 0.1 Mach 1,cubicFP,40,"uy, standard error of the particles",0.390649,,"% of range, DSMC",86.5,8.7e-04
-cavity Kn 0.1 Mach 1,cubicFP,40,T,1.26,,"% of range, DSMC",86.5,8.7e-04
-cavity Kn 0.1 Mach 1,cubicFP,40,"T, standard error of the particles",1.05515,,"% of range, DSMC",86.5,8.7e-04
-cavity Kn 0.1 Mach 1,cubicFP,40,rho,0.2,,"% of range, DSMC",86.5,8.7e-04
-cavity Kn 0.1 Mach 1,cubicFP,40,"rho, standard error of the particles",0.151381,,"% of range, DSMC",86.5,8.7e-04
-cavity Kn 0.1 Mach 1,cubicFP,40,sxy,0.42,,"% of range, DSMC",86.5,8.7e-04
-cavity Kn 0.1 Mach 1,cubicFP,40,"sxy, standard error of the particles",0.364745,,"% of range, DSMC",86.5,8.7e-04
-cavity Kn 0.1 Mach 1,cubicFP,40,sxx,0.38,,"% of range, DSMC",86.5,8.7e-04
-cavity Kn 0.1 Mach 1,cubicFP,40,"sxx, standard error of the particles",0.305288,,"% of range, DSMC",86.5,8.7e-04
-cavity Kn 0.1 Mach 1,cubicFP,40,syy,0.5,,"% of range, DSMC",86.5,8.7e-04
-cavity Kn 0.1 Mach 1,cubicFP,40,"syy, standard error of the particles",0.405097,,"% of range, DSMC",86.5,8.7e-04
-cavity Kn 0.1 Mach 1,cubicFP,40,qx,0.56,,"% of range, DSMC",86.5,8.7e-04
-cavity Kn 0.1 Mach 1,cubicFP,40,"qx, standard error of the particles",0.420195,,"% of range, DSMC",86.5,8.7e-04
-cavity Kn 0.1 Mach 1,cubicFP,40,qy,1.56,,"% of range, DSMC",86.5,8.7e-04
-cavity Kn 0.1 Mach 1,cubicFP,40,"qy, standard error of the particles",1.29476,,"% of range, DSMC",86.5,8.7e-04
 cavity Kn 0.1 Mach 1,quadraticEFP,40,"ux, center lines",0.301895,,"% of range, DSMC",87.0,1.0e-03
 cavity Kn 0.1 Mach 1,quadraticEFP,40,"uy, center lines",0.833203,,"% of range, DSMC",87.0,1.0e-03
 cavity Kn 0.1 Mach 1,quadraticEFP,40,"T, center lines",2.57074,,"% of range, DSMC",87.0,1.0e-03
@@ -245,8 +215,6 @@ cylinder Mach 2 Kn 0.25,SBGK,3072,drag,6.73037,6.691,"p D, DSMC",651.5,5.9e-03
 cylinder Mach 2 Kn 0.25,SBGK,3072,heat,4.41479,4.3874,"p sqrt(RT) D, DSMC",651.5,5.9e-03
 cylinder Mach 2 Kn 0.25,ESFP,3072,drag,6.67743,6.691,"p D, DSMC",169.2,4.7e-03
 cylinder Mach 2 Kn 0.25,ESFP,3072,heat,4.32723,4.3874,"p sqrt(RT) D, DSMC",169.2,4.7e-03
-cylinder Mach 2 Kn 0.25,cubicFP,3072,drag,6.69079,6.691,"p D, DSMC",204.3,4.3e-03
-cylinder Mach 2 Kn 0.25,cubicFP,3072,heat,4.43388,4.3874,"p sqrt(RT) D, DSMC",204.3,4.3e-03
 cylinder Mach 2 Kn 0.25,quadraticEFP,3072,drag,6.66127,6.691,"p D, DSMC",204.8,4.4e-03
 cylinder Mach 2 Kn 0.25,quadraticEFP,3072,heat,4.37487,4.3874,"p sqrt(RT) D, DSMC",204.8,4.4e-03
 cylinder Mach 2 Kn 0.25,ESBGK,3072,drag,6.68192,6.691,"p D, DSMC",174.1,4.9e-03
@@ -261,8 +229,6 @@ cylinder Mach 5 Kn 0.25,SBGK,3072,drag,38.0066,37.7729,"p D, DSMC",278.1,5.9e-03
 cylinder Mach 5 Kn 0.25,SBGK,3072,heat,80.0514,79.2786,"p sqrt(RT) D, DSMC",278.1,5.9e-03
 cylinder Mach 5 Kn 0.25,ESFP,3072,drag,37.8741,37.7729,"p D, DSMC",271.8,6.1e-03
 cylinder Mach 5 Kn 0.25,ESFP,3072,heat,78.1621,79.2786,"p sqrt(RT) D, DSMC",271.8,6.1e-03
-cylinder Mach 5 Kn 0.25,cubicFP,3072,drag,37.1833,37.7729,"p D, DSMC",319.0,6.1e-03
-cylinder Mach 5 Kn 0.25,cubicFP,3072,heat,76.8422,79.2786,"p sqrt(RT) D, DSMC",319.0,6.1e-03
 cylinder Mach 5 Kn 0.25,quadraticEFP,3072,drag,37.1122,37.7729,"p D, DSMC",387.9,5.4e-03
 cylinder Mach 5 Kn 0.25,quadraticEFP,3072,heat,78.4049,79.2786,"p sqrt(RT) D, DSMC",387.9,5.4e-03
 cylinder Mach 5 Kn 0.25,ESBGK,3072,drag,37.5477,37.7729,"p D, DSMC",273.6,5.9e-03
@@ -345,25 +311,6 @@ heated cavity,quadraticEFP,40,"ux, standard error of the particles",35.9103,,"% 
 heated cavity,quadraticEFP,40,uy,38.7,,"% of range, DSMC",199.6,4.6e-04
 heated cavity,quadraticEFP,40,"uy, standard error of the particles",35.1326,,"% of range, DSMC",199.6,4.6e-04
 heated cavity,quadraticEFP,40,heat from the hot wall,0.152387,0.151721,"p sqrt(RT) L, DSMC",199.6,4.6e-04
-heated cavity,cubicFP,40,rho,1.29,,"% of range, DSMC",206.2,4.3e-04
-heated cavity,cubicFP,40,"rho, standard error of the particles",0.960265,,"% of range, DSMC",206.2,4.3e-04
-heated cavity,cubicFP,40,T,1.07,,"% of range, DSMC",206.2,4.3e-04
-heated cavity,cubicFP,40,"T, standard error of the particles",0.719879,,"% of range, DSMC",206.2,4.3e-04
-heated cavity,cubicFP,40,qx,1.05,,"% of range, DSMC",206.2,4.3e-04
-heated cavity,cubicFP,40,"qx, standard error of the particles",1.02755,,"% of range, DSMC",206.2,4.3e-04
-heated cavity,cubicFP,40,qy,2.04,,"% of range, DSMC",206.2,4.3e-04
-heated cavity,cubicFP,40,"qy, standard error of the particles",1.8324,,"% of range, DSMC",206.2,4.3e-04
-heated cavity,cubicFP,40,sxx,14.78,,"% of range, DSMC",206.2,4.3e-04
-heated cavity,cubicFP,40,"sxx, standard error of the particles",14.0775,,"% of range, DSMC",206.2,4.3e-04
-heated cavity,cubicFP,40,sxy,7.87,,"% of range, DSMC",206.2,4.3e-04
-heated cavity,cubicFP,40,"sxy, standard error of the particles",7.71468,,"% of range, DSMC",206.2,4.3e-04
-heated cavity,cubicFP,40,syy,14.75,,"% of range, DSMC",206.2,4.3e-04
-heated cavity,cubicFP,40,"syy, standard error of the particles",13.5401,,"% of range, DSMC",206.2,4.3e-04
-heated cavity,cubicFP,40,ux,38.19,,"% of range, DSMC",206.2,4.3e-04
-heated cavity,cubicFP,40,"ux, standard error of the particles",35.8703,,"% of range, DSMC",206.2,4.3e-04
-heated cavity,cubicFP,40,uy,39.37,,"% of range, DSMC",206.2,4.3e-04
-heated cavity,cubicFP,40,"uy, standard error of the particles",35.7059,,"% of range, DSMC",206.2,4.3e-04
-heated cavity,cubicFP,40,heat from the hot wall,0.151027,0.151721,"p sqrt(RT) L, DSMC",206.2,4.3e-04
 heated cavity,ESBGK,40,rho,1.08,,"% of range, DSMC",311.7,4.4e-04
 heated cavity,ESBGK,40,"rho, standard error of the particles",0.942568,,"% of range, DSMC",311.7,4.4e-04
 heated cavity,ESBGK,40,T,0.82,,"% of range, DSMC",311.7,4.4e-04
@@ -481,21 +428,6 @@ square duct,quadraticEFP,32,"sxz, standard error of the particles",1.28257,,"% o
 square duct,quadraticEFP,32,szz,23.61,,"% of range, DSMC",202.4,9.5e-04
 square duct,quadraticEFP,32,"szz, standard error of the particles",32.1872,,"% of range, DSMC",202.4,9.5e-04
 square duct,quadraticEFP,32,mass flow,0.263304,0.258447,"rho sqrt(RT) L^2, DSMC",202.4,9.5e-04
-square duct,cubicFP,32,uz,0.84,,"% of range, DSMC",198.0,1.6e-03
-square duct,cubicFP,32,"uz, standard error of the particles",0.723193,,"% of range, DSMC",198.0,1.6e-03
-square duct,cubicFP,32,rho,16.82,,"% of range, DSMC",198.0,1.6e-03
-square duct,cubicFP,32,"rho, standard error of the particles",20.9539,,"% of range, DSMC",198.0,1.6e-03
-square duct,cubicFP,32,T,14.23,,"% of range, DSMC",198.0,1.6e-03
-square duct,cubicFP,32,"T, standard error of the particles",17.6994,,"% of range, DSMC",198.0,1.6e-03
-square duct,cubicFP,32,qx,10.11,,"% of range, DSMC",198.0,1.6e-03
-square duct,cubicFP,32,"qx, standard error of the particles",13.4653,,"% of range, DSMC",198.0,1.6e-03
-square duct,cubicFP,32,qz,10.21,,"% of range, DSMC",198.0,1.6e-03
-square duct,cubicFP,32,"qz, standard error of the particles",11.7701,,"% of range, DSMC",198.0,1.6e-03
-square duct,cubicFP,32,sxz,1.11,,"% of range, DSMC",198.0,1.6e-03
-square duct,cubicFP,32,"sxz, standard error of the particles",1.28681,,"% of range, DSMC",198.0,1.6e-03
-square duct,cubicFP,32,szz,25.24,,"% of range, DSMC",198.0,1.6e-03
-square duct,cubicFP,32,"szz, standard error of the particles",32.2457,,"% of range, DSMC",198.0,1.6e-03
-square duct,cubicFP,32,mass flow,0.261259,0.258447,"rho sqrt(RT) L^2, DSMC",198.0,1.6e-03
 square duct,ESBGK,32,uz,0.8,,"% of range, DSMC",188.6,1.1e-03
 square duct,ESBGK,32,"uz, standard error of the particles",0.704387,,"% of range, DSMC",188.6,1.1e-03
 square duct,ESBGK,32,rho,15.57,,"% of range, DSMC",188.6,1.1e-03
@@ -549,14 +481,6 @@ normal shock Mach 4,quadraticEFP,260,ux,0.78,,"% of range, DSMC",182.8,0.0e+00
 normal shock Mach 4,quadraticEFP,260,T,1.73,,"% of range, DSMC",182.8,0.0e+00
 normal shock Mach 4,quadraticEFP,260,sxx,1.77,,"% of range, DSMC",182.8,0.0e+00
 normal shock Mach 4,quadraticEFP,260,qx,3.49,,"% of range, DSMC",182.8,0.0e+00
-normal shock Mach 4,cubicFP,260,thickness,4.2214,5.39499,"lambda of the stream, DSMC",175.8,0.0e+00
-normal shock Mach 4,cubicFP,260,largest stress,0.168601,0.173619,"p2, DSMC",175.8,0.0e+00
-normal shock Mach 4,cubicFP,260,largest heat flux,0.383868,0.366283,"p2 sqrt(R T2), DSMC",175.8,0.0e+00
-normal shock Mach 4,cubicFP,260,rho,1.88,,"% of range, DSMC",175.8,0.0e+00
-normal shock Mach 4,cubicFP,260,ux,2.6,,"% of range, DSMC",175.8,0.0e+00
-normal shock Mach 4,cubicFP,260,T,4.03,,"% of range, DSMC",175.8,0.0e+00
-normal shock Mach 4,cubicFP,260,sxx,5.94,,"% of range, DSMC",175.8,0.0e+00
-normal shock Mach 4,cubicFP,260,qx,7.91,,"% of range, DSMC",175.8,0.0e+00
 normal shock Mach 4,ESBGK,260,thickness,4.60134,5.39499,"lambda of the stream, DSMC",129.0,0.0e+00
 normal shock Mach 4,ESBGK,260,largest stress,0.179946,0.173619,"p2, DSMC",129.0,0.0e+00
 normal shock Mach 4,ESBGK,260,largest heat flux,0.353011,0.366283,"p2 sqrt(R T2), DSMC",129.0,0.0e+00
@@ -613,14 +537,6 @@ normal shock Mach 8,quadraticEFP,260,ux,0.83,,"% of range, DSMC",203.9,0.0e+00
 normal shock Mach 8,quadraticEFP,260,T,2.27,,"% of range, DSMC",203.9,0.0e+00
 normal shock Mach 8,quadraticEFP,260,sxx,1.36,,"% of range, DSMC",203.9,0.0e+00
 normal shock Mach 8,quadraticEFP,260,qx,4.12,,"% of range, DSMC",203.9,0.0e+00
-normal shock Mach 8,cubicFP,260,thickness,6.23506,8.82004,"lambda of the stream, DSMC",205.1,0.0e+00
-normal shock Mach 8,cubicFP,260,largest stress,0.189281,0.193196,"p2, DSMC",205.1,0.0e+00
-normal shock Mach 8,cubicFP,260,largest heat flux,0.462547,0.44288,"p2 sqrt(R T2), DSMC",205.1,0.0e+00
-normal shock Mach 8,cubicFP,260,rho,2.7,,"% of range, DSMC",205.1,0.0e+00
-normal shock Mach 8,cubicFP,260,ux,4.37,,"% of range, DSMC",205.1,0.0e+00
-normal shock Mach 8,cubicFP,260,T,6.9,,"% of range, DSMC",205.1,0.0e+00
-normal shock Mach 8,cubicFP,260,sxx,10.29,,"% of range, DSMC",205.1,0.0e+00
-normal shock Mach 8,cubicFP,260,qx,12.34,,"% of range, DSMC",205.1,0.0e+00
 normal shock Mach 8,ESBGK,260,thickness,7.34638,8.82004,"lambda of the stream, DSMC",165.0,0.0e+00
 normal shock Mach 8,ESBGK,260,largest stress,0.203728,0.193196,"p2, DSMC",165.0,0.0e+00
 normal shock Mach 8,ESBGK,260,largest heat flux,0.425079,0.44288,"p2 sqrt(R T2), DSMC",165.0,0.0e+00
@@ -677,3 +593,318 @@ normal shock Mach 8,linearFP,260,qx,21.76,,"% of range, DSMC",153.6,0.0e+00
 "normal shock Mach 8, hard spheres",ESFP,320,T,2.97,,"% of range, DSMC of momentFoamKinetic",98.7,0.0e+00
 "normal shock Mach 8, hard spheres",ESFP,320,sxx,5.91,,"% of range, DSMC of momentFoamKinetic",98.7,0.0e+00
 "normal shock Mach 8, hard spheres",ESFP,320,qx,4.67,,"% of range, DSMC of momentFoamKinetic",98.7,0.0e+00
+normal shock Mach 8,cubicFP,260,thickness,6.28045,8.82004,"lambda of the stream, DSMC",239.5,0.0e+00
+normal shock Mach 8,cubicFP,260,largest stress,0.190096,0.193196,"p2, DSMC",239.5,0.0e+00
+normal shock Mach 8,cubicFP,260,largest heat flux,0.460632,0.44288,"p2 sqrt(R T2), DSMC",239.5,0.0e+00
+normal shock Mach 8,cubicFP,260,rho,2.74,,"% of range, DSMC",239.5,0.0e+00
+normal shock Mach 8,cubicFP,260,ux,4.48,,"% of range, DSMC",239.5,0.0e+00
+normal shock Mach 8,cubicFP,260,T,7.01,,"% of range, DSMC",239.5,0.0e+00
+normal shock Mach 8,cubicFP,260,sxx,10.78,,"% of range, DSMC",239.5,0.0e+00
+normal shock Mach 8,cubicFP,260,qx,12.5,,"% of range, DSMC",239.5,0.0e+00
+normal shock Mach 4,cubicFP,260,thickness,4.25401,5.39499,"lambda of the stream, DSMC",208.1,0.0e+00
+normal shock Mach 4,cubicFP,260,largest stress,0.16817,0.173619,"p2, DSMC",208.1,0.0e+00
+normal shock Mach 4,cubicFP,260,largest heat flux,0.383465,0.366283,"p2 sqrt(R T2), DSMC",208.1,0.0e+00
+normal shock Mach 4,cubicFP,260,rho,1.93,,"% of range, DSMC",208.1,0.0e+00
+normal shock Mach 4,cubicFP,260,ux,2.64,,"% of range, DSMC",208.1,0.0e+00
+normal shock Mach 4,cubicFP,260,T,4.14,,"% of range, DSMC",208.1,0.0e+00
+normal shock Mach 4,cubicFP,260,sxx,6.06,,"% of range, DSMC",208.1,0.0e+00
+normal shock Mach 4,cubicFP,260,qx,8.14,,"% of range, DSMC",208.1,0.0e+00
+cavity Kn 0.1 Mach 1,cubicFP,40,"ux, center lines",0.31723,,"% of range, DSMC",114.0,6.9e-04
+cavity Kn 0.1 Mach 1,cubicFP,40,"uy, center lines",0.595994,,"% of range, DSMC",114.0,6.9e-04
+cavity Kn 0.1 Mach 1,cubicFP,40,"T, center lines",2.03194,,"% of range, DSMC",114.0,6.9e-04
+cavity Kn 0.1 Mach 1,cubicFP,40,"rho, center lines",1.65377,,"% of range, DSMC",114.0,6.9e-04
+cavity Kn 0.1 Mach 1,cubicFP,40,"sxy, center lines",0.583394,,"% of range, DSMC",114.0,6.9e-04
+cavity Kn 0.1 Mach 1,cubicFP,40,"sxx, center lines",1.40891,,"% of range, DSMC",114.0,6.9e-04
+cavity Kn 0.1 Mach 1,cubicFP,40,"syy, center lines",1.87572,,"% of range, DSMC",114.0,6.9e-04
+cavity Kn 0.1 Mach 1,cubicFP,40,"qx, center lines",2.41426,,"% of range, DSMC",114.0,6.9e-04
+cavity Kn 0.1 Mach 1,cubicFP,40,"qy, center lines",2.03598,,"% of range, DSMC",114.0,6.9e-04
+cavity Kn 0.1 Mach 1,cubicFP,40,force on the lid,-0.447,-0.452903,"p L, DSMC",114.0,6.9e-04
+cavity Kn 0.1 Mach 1,cubicFP,40,heat into the lid,0.374337,0.38155,"p sqrt(RT) L, DSMC",114.0,6.9e-04
+cavity Kn 0.1 Mach 1,cubicFP,40,heat into the other walls,0.202713,0.20313,"p sqrt(RT) L, DSMC",114.0,6.9e-04
+cavity Kn 0.1 Mach 1,cubicFP,40,ux,0.37,,"% of range, DSMC",114.0,6.9e-04
+cavity Kn 0.1 Mach 1,cubicFP,40,"ux, standard error of the particles",0.256006,,"% of range, DSMC",114.0,6.9e-04
+cavity Kn 0.1 Mach 1,cubicFP,40,uy,0.46,,"% of range, DSMC",114.0,6.9e-04
+cavity Kn 0.1 Mach 1,cubicFP,40,"uy, standard error of the particles",0.391074,,"% of range, DSMC",114.0,6.9e-04
+cavity Kn 0.1 Mach 1,cubicFP,40,T,1.51,,"% of range, DSMC",114.0,6.9e-04
+cavity Kn 0.1 Mach 1,cubicFP,40,"T, standard error of the particles",1.00623,,"% of range, DSMC",114.0,6.9e-04
+cavity Kn 0.1 Mach 1,cubicFP,40,rho,0.21,,"% of range, DSMC",114.0,6.9e-04
+cavity Kn 0.1 Mach 1,cubicFP,40,"rho, standard error of the particles",0.144992,,"% of range, DSMC",114.0,6.9e-04
+cavity Kn 0.1 Mach 1,cubicFP,40,sxy,0.43,,"% of range, DSMC",114.0,6.9e-04
+cavity Kn 0.1 Mach 1,cubicFP,40,"sxy, standard error of the particles",0.35841,,"% of range, DSMC",114.0,6.9e-04
+cavity Kn 0.1 Mach 1,cubicFP,40,sxx,0.37,,"% of range, DSMC",114.0,6.9e-04
+cavity Kn 0.1 Mach 1,cubicFP,40,"sxx, standard error of the particles",0.308039,,"% of range, DSMC",114.0,6.9e-04
+cavity Kn 0.1 Mach 1,cubicFP,40,syy,0.46,,"% of range, DSMC",114.0,6.9e-04
+cavity Kn 0.1 Mach 1,cubicFP,40,"syy, standard error of the particles",0.395801,,"% of range, DSMC",114.0,6.9e-04
+cavity Kn 0.1 Mach 1,cubicFP,40,qx,0.59,,"% of range, DSMC",114.0,6.9e-04
+cavity Kn 0.1 Mach 1,cubicFP,40,"qx, standard error of the particles",0.421413,,"% of range, DSMC",114.0,6.9e-04
+cavity Kn 0.1 Mach 1,cubicFP,40,qy,1.64,,"% of range, DSMC",114.0,6.9e-04
+cavity Kn 0.1 Mach 1,cubicFP,40,"qy, standard error of the particles",1.30655,,"% of range, DSMC",114.0,6.9e-04
+heated cavity,cubicFP,40,rho,1.31,,"% of range, DSMC",237.5,4.2e-04
+heated cavity,cubicFP,40,"rho, standard error of the particles",0.961815,,"% of range, DSMC",237.5,4.2e-04
+heated cavity,cubicFP,40,T,1.1,,"% of range, DSMC",237.5,4.2e-04
+heated cavity,cubicFP,40,"T, standard error of the particles",0.714781,,"% of range, DSMC",237.5,4.2e-04
+heated cavity,cubicFP,40,qx,1.06,,"% of range, DSMC",237.5,4.2e-04
+heated cavity,cubicFP,40,"qx, standard error of the particles",1.02877,,"% of range, DSMC",237.5,4.2e-04
+heated cavity,cubicFP,40,qy,2.02,,"% of range, DSMC",237.5,4.2e-04
+heated cavity,cubicFP,40,"qy, standard error of the particles",1.85229,,"% of range, DSMC",237.5,4.2e-04
+heated cavity,cubicFP,40,sxx,14.84,,"% of range, DSMC",237.5,4.2e-04
+heated cavity,cubicFP,40,"sxx, standard error of the particles",13.9927,,"% of range, DSMC",237.5,4.2e-04
+heated cavity,cubicFP,40,sxy,7.98,,"% of range, DSMC",237.5,4.2e-04
+heated cavity,cubicFP,40,"sxy, standard error of the particles",7.56885,,"% of range, DSMC",237.5,4.2e-04
+heated cavity,cubicFP,40,syy,15.28,,"% of range, DSMC",237.5,4.2e-04
+heated cavity,cubicFP,40,"syy, standard error of the particles",13.5497,,"% of range, DSMC",237.5,4.2e-04
+heated cavity,cubicFP,40,ux,38.43,,"% of range, DSMC",237.5,4.2e-04
+heated cavity,cubicFP,40,"ux, standard error of the particles",35.9814,,"% of range, DSMC",237.5,4.2e-04
+heated cavity,cubicFP,40,uy,38.2,,"% of range, DSMC",237.5,4.2e-04
+heated cavity,cubicFP,40,"uy, standard error of the particles",36.3493,,"% of range, DSMC",237.5,4.2e-04
+heated cavity,cubicFP,40,heat from the hot wall,0.150806,0.151721,"p sqrt(RT) L, DSMC",237.5,4.2e-04
+square duct,cubicFP,32,uz,0.76,,"% of range, DSMC",263.4,1.2e-03
+square duct,cubicFP,32,"uz, standard error of the particles",0.727681,,"% of range, DSMC",263.4,1.2e-03
+square duct,cubicFP,32,rho,15.78,,"% of range, DSMC",263.4,1.2e-03
+square duct,cubicFP,32,"rho, standard error of the particles",20.9366,,"% of range, DSMC",263.4,1.2e-03
+square duct,cubicFP,32,T,13.49,,"% of range, DSMC",263.4,1.2e-03
+square duct,cubicFP,32,"T, standard error of the particles",17.4724,,"% of range, DSMC",263.4,1.2e-03
+square duct,cubicFP,32,qx,9.87,,"% of range, DSMC",263.4,1.2e-03
+square duct,cubicFP,32,"qx, standard error of the particles",13.3362,,"% of range, DSMC",263.4,1.2e-03
+square duct,cubicFP,32,qz,10.59,,"% of range, DSMC",263.4,1.2e-03
+square duct,cubicFP,32,"qz, standard error of the particles",11.4887,,"% of range, DSMC",263.4,1.2e-03
+square duct,cubicFP,32,sxz,1.14,,"% of range, DSMC",263.4,1.2e-03
+square duct,cubicFP,32,"sxz, standard error of the particles",1.28167,,"% of range, DSMC",263.4,1.2e-03
+square duct,cubicFP,32,szz,23.83,,"% of range, DSMC",263.4,1.2e-03
+square duct,cubicFP,32,"szz, standard error of the particles",32.2968,,"% of range, DSMC",263.4,1.2e-03
+square duct,cubicFP,32,mass flow,0.260602,0.258447,"rho sqrt(RT) L^2, DSMC",263.4,1.2e-03
+cylinder Mach 2 Kn 0.25,cubicFP,3072,drag,6.76832,6.691,"p D, DSMC",278.8,4.2e-03
+cylinder Mach 2 Kn 0.25,cubicFP,3072,heat,4.45226,4.3874,"p sqrt(RT) D, DSMC",278.8,4.2e-03
+cylinder Mach 5 Kn 0.25,cubicFP,3072,drag,37.0448,37.7729,"p D, DSMC",417.7,4.7e-03
+cylinder Mach 5 Kn 0.25,cubicFP,3072,heat,76.72,79.2786,"p sqrt(RT) D, DSMC",417.7,4.7e-03
+"cylinder of the short course, Mach 10 Kn 0.01",DSMC,22400,drag,40.0141,39.42,"N/m, DSMC of slide 98",245.7,5.5e-03
+"cylinder of the short course, Mach 10 Kn 0.01",DSMC,22400,heat flux in front,38.17,37.88,"kW/m^2, DSMC of slide 98",245.7,5.5e-03
+"cylinder of the short course, Mach 10 Kn 0.01",DSMC,22400,heat,11591,,W/m,245.7,5.5e-03
+"cylinder of the short course, Mach 10 Kn 0.01",DSMC,22400,shear along the surface against DSMC of slide 98,3.16912,,% of the largest,245.7,5.5e-03
+"cylinder of the short course, Mach 10 Kn 0.01",DSMC,22400,heat along the surface against DSMC of slide 98,1.3379,,% of the largest,245.7,5.5e-03
+"cylinder of the short course, Mach 10 Kn 0.01",DSMC,22400,"shock, distance of 1000 K from the surface",116.065,118.481,"mm, DSMC of slide 122",245.7,5.5e-03
+"cylinder of the short course, Mach 10 Kn 0.01",DSMC,22400,"shock, distance of 2000 K from the surface",110.303,112.541,"mm, DSMC of slide 122",245.7,5.5e-03
+"cylinder of the short course, Mach 10 Kn 0.01",DSMC,22400,"shock, distance of 3000 K from the surface",106.441,108.958,"mm, DSMC of slide 122",245.7,5.5e-03
+"cylinder of the short course, Mach 10 Kn 0.01",DSMC,22400,"shock, distance of 4000 K from the surface",103.633,106.254,"mm, DSMC of slide 122",245.7,5.5e-03
+"cylinder of the short course, Mach 10 Kn 0.01",DSMC,22400,"shock, distance of 5000 K from the surface",100.701,103.434,"mm, DSMC of slide 122",245.7,5.5e-03
+"cylinder of the short course, Mach 10 Kn 0.01",DSMC,22400,"shock, distance of 440 K from the surface, picture ESFP",0.408155,0.4197,"D, the same model on the picture",245.7,5.5e-03
+"cylinder of the short course, Mach 10 Kn 0.01",DSMC,22400,"shock, distance of 880 K from the surface, picture ESFP",0.384146,0.3978,"D, the same model on the picture",245.7,5.5e-03
+"cylinder of the short course, Mach 10 Kn 0.01",DSMC,22400,"shock, distance of 1760 K from the surface, picture ESFP",0.365595,0.3759,"D, the same model on the picture",245.7,5.5e-03
+"cylinder of the short course, Mach 10 Kn 0.01",DSMC,22400,"shock, distance of 3080 K from the surface, picture ESFP",0.3483,0.3613,"D, the same model on the picture",245.7,5.5e-03
+"cylinder of the short course, Mach 10 Kn 0.01",DSMC,22400,"shock, distance of 440 K from the surface, picture cubicFP",0.408155,0.4197,"D, the same model on the picture",245.7,5.5e-03
+"cylinder of the short course, Mach 10 Kn 0.01",DSMC,22400,"shock, distance of 880 K from the surface, picture cubicFP",0.384146,0.3978,"D, the same model on the picture",245.7,5.5e-03
+"cylinder of the short course, Mach 10 Kn 0.01",DSMC,22400,"shock, distance of 1760 K from the surface, picture cubicFP",0.365595,0.3759,"D, the same model on the picture",245.7,5.5e-03
+"cylinder of the short course, Mach 10 Kn 0.01",DSMC,22400,"shock, distance of 3080 K from the surface, picture cubicFP",0.3483,0.3613,"D, the same model on the picture",245.7,5.5e-03
+"cylinder of the short course, Mach 10 Kn 0.01",DSMC,22400,"shock, distance of 440 K from the surface, picture quadraticEFP",0.408155,0.444,"D, the same model on the picture",245.7,5.5e-03
+"cylinder of the short course, Mach 10 Kn 0.01",DSMC,22400,"shock, distance of 880 K from the surface, picture quadraticEFP",0.384146,0.4142,"D, the same model on the picture",245.7,5.5e-03
+"cylinder of the short course, Mach 10 Kn 0.01",DSMC,22400,"shock, distance of 1760 K from the surface, picture quadraticEFP",0.365595,0.3918,"D, the same model on the picture",245.7,5.5e-03
+"cylinder of the short course, Mach 10 Kn 0.01",DSMC,22400,"shock, distance of 3080 K from the surface, picture quadraticEFP",0.3483,0.3769,"D, the same model on the picture",245.7,5.5e-03
+"cylinder of the short course, Mach 10 Kn 0.01",DSMC,22400,"shock, distance of 333 K from the surface, picture quadraticEFP of slide 74",0.424333,0.4138,"D, the same model on the picture",245.7,5.5e-03
+"cylinder of the short course, Mach 10 Kn 0.01",DSMC,22400,"shock, distance of 667 K from the surface, picture quadraticEFP of slide 74",0.392289,0.3862,"D, the same model on the picture",245.7,5.5e-03
+"cylinder of the short course, Mach 10 Kn 0.01",DSMC,22400,"shock, distance of 1333 K from the surface, picture quadraticEFP of slide 74",0.372277,0.3663,"D, the same model on the picture",245.7,5.5e-03
+"cylinder of the short course, Mach 10 Kn 0.01",DSMC,22400,"shock, distance of 2333 K from the surface, picture quadraticEFP of slide 74",0.357379,0.3513,"D, the same model on the picture",245.7,5.5e-03
+"cylinder of the short course, Mach 10 Kn 0.01",DSMC,22400,"shock, distance of 333 K from the surface, picture quadraticEFP-G26 of slide 74",0.424333,0.4138,"D, the same model on the picture",245.7,5.5e-03
+"cylinder of the short course, Mach 10 Kn 0.01",DSMC,22400,"shock, distance of 667 K from the surface, picture quadraticEFP-G26 of slide 74",0.392289,0.3862,"D, the same model on the picture",245.7,5.5e-03
+"cylinder of the short course, Mach 10 Kn 0.01",DSMC,22400,"shock, distance of 1333 K from the surface, picture quadraticEFP-G26 of slide 74",0.372277,0.3663,"D, the same model on the picture",245.7,5.5e-03
+"cylinder of the short course, Mach 10 Kn 0.01",DSMC,22400,"shock, distance of 2333 K from the surface, picture quadraticEFP-G26 of slide 74",0.357379,0.3513,"D, the same model on the picture",245.7,5.5e-03
+"cylinder of the short course, Mach 10 Kn 0.01",ESFP,22400,drag,40.0796,39.42,"N/m, DSMC of slide 98",449.4,3.0e-03
+"cylinder of the short course, Mach 10 Kn 0.01",ESFP,22400,heat flux in front,40.1391,37.88,"kW/m^2, DSMC of slide 98",449.4,3.0e-03
+"cylinder of the short course, Mach 10 Kn 0.01",ESFP,22400,heat,11727.5,,W/m,449.4,3.0e-03
+"cylinder of the short course, Mach 10 Kn 0.01",ESFP,22400,shear along the surface against DSMC of slide 98,3.15901,,% of the largest,449.4,3.0e-03
+"cylinder of the short course, Mach 10 Kn 0.01",ESFP,22400,heat along the surface against DSMC of slide 98,2.01279,,% of the largest,449.4,3.0e-03
+"cylinder of the short course, Mach 10 Kn 0.01",ESFP,22400,"shock, distance of 1000 K from the surface",115.127,118.481,"mm, DSMC of slide 122",449.4,3.0e-03
+"cylinder of the short course, Mach 10 Kn 0.01",ESFP,22400,"shock, distance of 2000 K from the surface",109.264,112.541,"mm, DSMC of slide 122",449.4,3.0e-03
+"cylinder of the short course, Mach 10 Kn 0.01",ESFP,22400,"shock, distance of 3000 K from the surface",105.803,108.958,"mm, DSMC of slide 122",449.4,3.0e-03
+"cylinder of the short course, Mach 10 Kn 0.01",ESFP,22400,"shock, distance of 4000 K from the surface",102.9,106.254,"mm, DSMC of slide 122",449.4,3.0e-03
+"cylinder of the short course, Mach 10 Kn 0.01",ESFP,22400,"shock, distance of 5000 K from the surface",100.099,103.434,"mm, DSMC of slide 122",449.4,3.0e-03
+"cylinder of the short course, Mach 10 Kn 0.01",ESFP,22400,"shock, distance of 440 K from the surface, picture ESFP",0.404058,0.4124,"D, the same model on the picture",449.4,3.0e-03
+"cylinder of the short course, Mach 10 Kn 0.01",ESFP,22400,"shock, distance of 880 K from the surface, picture ESFP",0.38256,0.3978,"D, the same model on the picture",449.4,3.0e-03
+"cylinder of the short course, Mach 10 Kn 0.01",ESFP,22400,"shock, distance of 1760 K from the surface, picture ESFP",0.362743,0.3759,"D, the same model on the picture",449.4,3.0e-03
+"cylinder of the short course, Mach 10 Kn 0.01",ESFP,22400,"shock, distance of 3080 K from the surface, picture ESFP",0.346322,0.3613,"D, the same model on the picture",449.4,3.0e-03
+"cylinder of the short course, Mach 10 Kn 0.01",cubicFP,22400,drag,40.3742,39.42,"N/m, DSMC of slide 98",617.4,5.3e-03
+"cylinder of the short course, Mach 10 Kn 0.01",cubicFP,22400,heat flux in front,37.9308,37.88,"kW/m^2, DSMC of slide 98",617.4,5.3e-03
+"cylinder of the short course, Mach 10 Kn 0.01",cubicFP,22400,heat,11165.3,,W/m,617.4,5.3e-03
+"cylinder of the short course, Mach 10 Kn 0.01",cubicFP,22400,shear along the surface against DSMC of slide 98,2.4195,,% of the largest,617.4,5.3e-03
+"cylinder of the short course, Mach 10 Kn 0.01",cubicFP,22400,heat along the surface against DSMC of slide 98,1.5438,,% of the largest,617.4,5.3e-03
+"cylinder of the short course, Mach 10 Kn 0.01",cubicFP,22400,"shock, distance of 1000 K from the surface",124.935,118.481,"mm, DSMC of slide 122",617.4,5.3e-03
+"cylinder of the short course, Mach 10 Kn 0.01",cubicFP,22400,"shock, distance of 2000 K from the surface",111.695,112.541,"mm, DSMC of slide 122",617.4,5.3e-03
+"cylinder of the short course, Mach 10 Kn 0.01",cubicFP,22400,"shock, distance of 3000 K from the surface",104.473,108.958,"mm, DSMC of slide 122",617.4,5.3e-03
+"cylinder of the short course, Mach 10 Kn 0.01",cubicFP,22400,"shock, distance of 4000 K from the surface",100.895,106.254,"mm, DSMC of slide 122",617.4,5.3e-03
+"cylinder of the short course, Mach 10 Kn 0.01",cubicFP,22400,"shock, distance of 5000 K from the surface",98.2976,103.434,"mm, DSMC of slide 122",617.4,5.3e-03
+"cylinder of the short course, Mach 10 Kn 0.01",cubicFP,22400,"shock, distance of 440 K from the surface, picture cubicFP",0.418498,0.6022,"D, the same model on the picture",617.4,5.3e-03
+"cylinder of the short course, Mach 10 Kn 0.01",cubicFP,22400,"shock, distance of 880 K from the surface, picture cubicFP",0.411471,0.4562,"D, the same model on the picture",617.4,5.3e-03
+"cylinder of the short course, Mach 10 Kn 0.01",cubicFP,22400,"shock, distance of 1760 K from the surface, picture cubicFP",0.374649,0.3832,"D, the same model on the picture",617.4,5.3e-03
+"cylinder of the short course, Mach 10 Kn 0.01",cubicFP,22400,"shock, distance of 3080 K from the surface, picture cubicFP",0.341653,0.354,"D, the same model on the picture",617.4,5.3e-03
+"cylinder of the short course, Mach 10 Kn 0.01",quadraticEFP,22400,drag,39.956,39.42,"N/m, DSMC of slide 98",1796.3,6.1e-03
+"cylinder of the short course, Mach 10 Kn 0.01",quadraticEFP,22400,heat flux in front,38.5622,37.88,"kW/m^2, DSMC of slide 98",1796.3,6.1e-03
+"cylinder of the short course, Mach 10 Kn 0.01",quadraticEFP,22400,heat,11733.9,,W/m,1796.3,6.1e-03
+"cylinder of the short course, Mach 10 Kn 0.01",quadraticEFP,22400,shear along the surface against DSMC of slide 98,1.5634,,% of the largest,1796.3,6.1e-03
+"cylinder of the short course, Mach 10 Kn 0.01",quadraticEFP,22400,heat along the surface against DSMC of slide 98,1.50581,,% of the largest,1796.3,6.1e-03
+"cylinder of the short course, Mach 10 Kn 0.01",quadraticEFP,22400,"shock, distance of 1000 K from the surface",120.402,118.481,"mm, DSMC of slide 122",1796.3,6.1e-03
+"cylinder of the short course, Mach 10 Kn 0.01",quadraticEFP,22400,"shock, distance of 2000 K from the surface",111.719,112.541,"mm, DSMC of slide 122",1796.3,6.1e-03
+"cylinder of the short course, Mach 10 Kn 0.01",quadraticEFP,22400,"shock, distance of 3000 K from the surface",106.689,108.958,"mm, DSMC of slide 122",1796.3,6.1e-03
+"cylinder of the short course, Mach 10 Kn 0.01",quadraticEFP,22400,"shock, distance of 4000 K from the surface",102.933,106.254,"mm, DSMC of slide 122",1796.3,6.1e-03
+"cylinder of the short course, Mach 10 Kn 0.01",quadraticEFP,22400,"shock, distance of 5000 K from the surface",99.6552,103.434,"mm, DSMC of slide 122",1796.3,6.1e-03
+"cylinder of the short course, Mach 10 Kn 0.01",quadraticEFP,22400,"shock, distance of 440 K from the surface, picture quadraticEFP",0.436889,0.4739,"D, the same model on the picture",1796.3,6.1e-03
+"cylinder of the short course, Mach 10 Kn 0.01",quadraticEFP,22400,"shock, distance of 880 K from the surface, picture quadraticEFP",0.401088,0.4291,"D, the same model on the picture",1796.3,6.1e-03
+"cylinder of the short course, Mach 10 Kn 0.01",quadraticEFP,22400,"shock, distance of 1760 K from the surface, picture quadraticEFP",0.371573,0.3993,"D, the same model on the picture",1796.3,6.1e-03
+"cylinder of the short course, Mach 10 Kn 0.01",quadraticEFP,22400,"shock, distance of 3080 K from the surface, picture quadraticEFP",0.348691,0.3769,"D, the same model on the picture",1796.3,6.1e-03
+"cylinder of the short course, Mach 10 Kn 0.01",quadraticEFP,22400,"shock, distance of 333 K from the surface, picture quadraticEFP of slide 74",0.45326,0.4738,"D, the same model on the picture",1796.3,6.1e-03
+"cylinder of the short course, Mach 10 Kn 0.01",quadraticEFP,22400,"shock, distance of 667 K from the surface, picture quadraticEFP of slide 74",0.414871,0.4188,"D, the same model on the picture",1796.3,6.1e-03
+"cylinder of the short course, Mach 10 Kn 0.01",quadraticEFP,22400,"shock, distance of 1333 K from the surface, picture quadraticEFP of slide 74",0.382149,0.3812,"D, the same model on the picture",1796.3,6.1e-03
+"cylinder of the short course, Mach 10 Kn 0.01",quadraticEFP,22400,"shock, distance of 2333 K from the surface, picture quadraticEFP of slide 74",0.360082,0.3563,"D, the same model on the picture",1796.3,6.1e-03
+"cylinder of the short course, Mach 10 Kn 0.01",quadraticEFP-G26,22400,drag,39.8656,39.42,"N/m, DSMC of slide 98",1343.6,4.6e-03
+"cylinder of the short course, Mach 10 Kn 0.01",quadraticEFP-G26,22400,heat flux in front,40.2305,37.88,"kW/m^2, DSMC of slide 98",1343.6,4.6e-03
+"cylinder of the short course, Mach 10 Kn 0.01",quadraticEFP-G26,22400,heat,11660.7,,W/m,1343.6,4.6e-03
+"cylinder of the short course, Mach 10 Kn 0.01",quadraticEFP-G26,22400,shear along the surface against DSMC of slide 98,2.20603,,% of the largest,1343.6,4.6e-03
+"cylinder of the short course, Mach 10 Kn 0.01",quadraticEFP-G26,22400,heat along the surface against DSMC of slide 98,1.78894,,% of the largest,1343.6,4.6e-03
+"cylinder of the short course, Mach 10 Kn 0.01",quadraticEFP-G26,22400,"shock, distance of 1000 K from the surface",115.013,118.481,"mm, DSMC of slide 122",1343.6,4.6e-03
+"cylinder of the short course, Mach 10 Kn 0.01",quadraticEFP-G26,22400,"shock, distance of 2000 K from the surface",110.416,112.541,"mm, DSMC of slide 122",1343.6,4.6e-03
+"cylinder of the short course, Mach 10 Kn 0.01",quadraticEFP-G26,22400,"shock, distance of 3000 K from the surface",106.68,108.958,"mm, DSMC of slide 122",1343.6,4.6e-03
+"cylinder of the short course, Mach 10 Kn 0.01",quadraticEFP-G26,22400,"shock, distance of 4000 K from the surface",103.16,106.254,"mm, DSMC of slide 122",1343.6,4.6e-03
+"cylinder of the short course, Mach 10 Kn 0.01",quadraticEFP-G26,22400,"shock, distance of 5000 K from the surface",99.5923,103.434,"mm, DSMC of slide 122",1343.6,4.6e-03
+"cylinder of the short course, Mach 10 Kn 0.01",quadraticEFP-G26,22400,"shock, distance of 333 K from the surface, picture quadraticEFP-G26 of slide 74",0.391014,0.4012,"D, the same model on the picture",1343.6,4.6e-03
+"cylinder of the short course, Mach 10 Kn 0.01",quadraticEFP-G26,22400,"shock, distance of 667 K from the surface, picture quadraticEFP-G26 of slide 74",0.382792,0.3862,"D, the same model on the picture",1343.6,4.6e-03
+"cylinder of the short course, Mach 10 Kn 0.01",quadraticEFP-G26,22400,"shock, distance of 1333 K from the surface, picture quadraticEFP-G26 of slide 74",0.371958,0.3688,"D, the same model on the picture",1343.6,4.6e-03
+"cylinder of the short course, Mach 10 Kn 0.01",quadraticEFP-G26,22400,"shock, distance of 2333 K from the surface, picture quadraticEFP-G26 of slide 74",0.357926,0.3538,"D, the same model on the picture",1343.6,4.6e-03
+"cylinder of the short course, Mach 10 Kn 0.01",linearFP,22400,drag,40.5396,39.42,"N/m, DSMC of slide 98",705.4,4.1e-03
+"cylinder of the short course, Mach 10 Kn 0.01",linearFP,22400,heat flux in front,26.5278,37.88,"kW/m^2, DSMC of slide 98",705.4,4.1e-03
+"cylinder of the short course, Mach 10 Kn 0.01",linearFP,22400,heat,8361.38,,W/m,705.4,4.1e-03
+"cylinder of the short course, Mach 10 Kn 0.01",linearFP,22400,shear along the surface against DSMC of slide 98,5.65225,,% of the largest,705.4,4.1e-03
+"cylinder of the short course, Mach 10 Kn 0.01",linearFP,22400,heat along the surface against DSMC of slide 98,13.2025,,% of the largest,705.4,4.1e-03
+"cylinder of the short course, Mach 10 Kn 0.01",linearFP,22400,"shock, distance of 1000 K from the surface",114.648,118.481,"mm, DSMC of slide 122",705.4,4.1e-03
+"cylinder of the short course, Mach 10 Kn 0.01",linearFP,22400,"shock, distance of 2000 K from the surface",110.932,112.541,"mm, DSMC of slide 122",705.4,4.1e-03
+"cylinder of the short course, Mach 10 Kn 0.01",linearFP,22400,"shock, distance of 3000 K from the surface",108.296,108.958,"mm, DSMC of slide 122",705.4,4.1e-03
+"cylinder of the short course, Mach 10 Kn 0.01",linearFP,22400,"shock, distance of 4000 K from the surface",106.031,106.254,"mm, DSMC of slide 122",705.4,4.1e-03
+"cylinder of the short course, Mach 10 Kn 0.01",linearFP,22400,"shock, distance of 5000 K from the surface",103.562,103.434,"mm, DSMC of slide 122",705.4,4.1e-03
+"cylinder of the short course, Mach 10 Kn 0.01",SBGK,22400,drag,40.42,39.42,"N/m, DSMC of slide 98",414.0,4.1e-03
+"cylinder of the short course, Mach 10 Kn 0.01",SBGK,22400,heat flux in front,37.3501,37.88,"kW/m^2, DSMC of slide 98",414.0,4.1e-03
+"cylinder of the short course, Mach 10 Kn 0.01",SBGK,22400,heat,11515.8,,W/m,414.0,4.1e-03
+"cylinder of the short course, Mach 10 Kn 0.01",SBGK,22400,shear along the surface against DSMC of slide 98,3.19613,,% of the largest,414.0,4.1e-03
+"cylinder of the short course, Mach 10 Kn 0.01",SBGK,22400,heat along the surface against DSMC of slide 98,1.16048,,% of the largest,414.0,4.1e-03
+"cylinder of the short course, Mach 10 Kn 0.01",SBGK,22400,"shock, distance of 1000 K from the surface",117.537,118.481,"mm, DSMC of slide 122",414.0,4.1e-03
+"cylinder of the short course, Mach 10 Kn 0.01",SBGK,22400,"shock, distance of 2000 K from the surface",111.605,112.541,"mm, DSMC of slide 122",414.0,4.1e-03
+"cylinder of the short course, Mach 10 Kn 0.01",SBGK,22400,"shock, distance of 3000 K from the surface",107.39,108.958,"mm, DSMC of slide 122",414.0,4.1e-03
+"cylinder of the short course, Mach 10 Kn 0.01",SBGK,22400,"shock, distance of 4000 K from the surface",103.53,106.254,"mm, DSMC of slide 122",414.0,4.1e-03
+"cylinder of the short course, Mach 10 Kn 0.01",SBGK,22400,"shock, distance of 5000 K from the surface",100.21,103.434,"mm, DSMC of slide 122",414.0,4.1e-03
+"cylinder of the short course, Mach 10 Kn 0.01",ESBGK,22400,drag,40.0572,39.42,"N/m, DSMC of slide 98",420.2,4.1e-03
+"cylinder of the short course, Mach 10 Kn 0.01",ESBGK,22400,heat flux in front,38.3945,37.88,"kW/m^2, DSMC of slide 98",420.2,4.1e-03
+"cylinder of the short course, Mach 10 Kn 0.01",ESBGK,22400,heat,11697,,W/m,420.2,4.1e-03
+"cylinder of the short course, Mach 10 Kn 0.01",ESBGK,22400,shear along the surface against DSMC of slide 98,3.72041,,% of the largest,420.2,4.1e-03
+"cylinder of the short course, Mach 10 Kn 0.01",ESBGK,22400,heat along the surface against DSMC of slide 98,1.34599,,% of the largest,420.2,4.1e-03
+"cylinder of the short course, Mach 10 Kn 0.01",ESBGK,22400,"shock, distance of 1000 K from the surface",120.05,118.481,"mm, DSMC of slide 122",420.2,4.1e-03
+"cylinder of the short course, Mach 10 Kn 0.01",ESBGK,22400,"shock, distance of 2000 K from the surface",110.232,112.541,"mm, DSMC of slide 122",420.2,4.1e-03
+"cylinder of the short course, Mach 10 Kn 0.01",ESBGK,22400,"shock, distance of 3000 K from the surface",105.841,108.958,"mm, DSMC of slide 122",420.2,4.1e-03
+"cylinder of the short course, Mach 10 Kn 0.01",ESBGK,22400,"shock, distance of 4000 K from the surface",102.752,106.254,"mm, DSMC of slide 122",420.2,4.1e-03
+"cylinder of the short course, Mach 10 Kn 0.01",ESBGK,22400,"shock, distance of 5000 K from the surface",100.088,103.434,"mm, DSMC of slide 122",420.2,4.1e-03
+"cylinder of the short course, Mach 10 Kn 0.01",BGK,22400,drag,40.4738,39.42,"N/m, DSMC of slide 98",894.9,4.5e-03
+"cylinder of the short course, Mach 10 Kn 0.01",BGK,22400,heat flux in front,31.0538,37.88,"kW/m^2, DSMC of slide 98",894.9,4.5e-03
+"cylinder of the short course, Mach 10 Kn 0.01",BGK,22400,heat,9625.8,,W/m,894.9,4.5e-03
+"cylinder of the short course, Mach 10 Kn 0.01",BGK,22400,shear along the surface against DSMC of slide 98,4.47075,,% of the largest,894.9,4.5e-03
+"cylinder of the short course, Mach 10 Kn 0.01",BGK,22400,heat along the surface against DSMC of slide 98,7.95068,,% of the largest,894.9,4.5e-03
+"cylinder of the short course, Mach 10 Kn 0.01",BGK,22400,"shock, distance of 1000 K from the surface",116.578,118.481,"mm, DSMC of slide 122",894.9,4.5e-03
+"cylinder of the short course, Mach 10 Kn 0.01",BGK,22400,"shock, distance of 2000 K from the surface",110.267,112.541,"mm, DSMC of slide 122",894.9,4.5e-03
+"cylinder of the short course, Mach 10 Kn 0.01",BGK,22400,"shock, distance of 3000 K from the surface",106.923,108.958,"mm, DSMC of slide 122",894.9,4.5e-03
+"cylinder of the short course, Mach 10 Kn 0.01",BGK,22400,"shock, distance of 4000 K from the surface",104.494,106.254,"mm, DSMC of slide 122",894.9,4.5e-03
+"cylinder of the short course, Mach 10 Kn 0.01",BGK,22400,"shock, distance of 5000 K from the surface",102.241,103.434,"mm, DSMC of slide 122",894.9,4.5e-03
+"plane shock, Mach 10, gas of the cylinder of the short course, 30 particles in a cell",DSMC,108,distance from 440 K to 3000 K,18.1013,18.2919,"mm, in front of the cylinder on slides 68 and 122",6.3,0.0e+00
+"plane shock, Mach 10, gas of the cylinder of the short course, 30 particles in a cell",ESFP,108,distance from 440 K to 3000 K,17.7868,15.1707,"mm, in front of the cylinder on slides 68 and 122",10.4,0.0e+00
+"plane shock, Mach 10, gas of the cylinder of the short course, 30 particles in a cell",cubicFP,108,distance from 440 K to 3000 K,23.7979,75.2468,"mm, in front of the cylinder on slides 68 and 122",14.5,0.0e+00
+"plane shock, Mach 10, gas of the cylinder of the short course, 30 particles in a cell",quadraticEFP,108,distance from 440 K to 3000 K,25.2018,29.1555,"mm, in front of the cylinder on slides 68 and 122",12.3,0.0e+00
+"plane shock, Mach 10, gas of the cylinder of the short course, 30 particles in a cell",SBGK,108,distance from 440 K to 3000 K,18.6703,20.8112,"mm, in front of the cylinder on slides 68 and 122",8.8,0.0e+00
+"plane shock, Mach 10, gas of the cylinder of the short course, 30 particles in a cell",ESBGK,108,distance from 440 K to 3000 K,26.0158,34.3116,"mm, in front of the cylinder on slides 68 and 122",8.4,0.0e+00
+"plane shock, Mach 10, gas of the cylinder of the short course, 30 particles in a cell",BGK,108,distance from 440 K to 3000 K,17.0649,23.365,"mm, in front of the cylinder on slides 68 and 122",10.8,0.0e+00
+"plane shock, Mach 10, gas of the cylinder of the short course, 200 particles in a cell",DSMC,108,distance from 440 K to 3000 K,17.7504,18.2919,"mm, in front of the cylinder on slides 68 and 122",16.9,0.0e+00
+"plane shock, Mach 10, gas of the cylinder of the short course, 200 particles in a cell",ESFP,108,distance from 440 K to 3000 K,19.5781,15.1707,"mm, in front of the cylinder on slides 68 and 122",26.6,0.0e+00
+"plane shock, Mach 10, gas of the cylinder of the short course, 200 particles in a cell",cubicFP,108,distance from 440 K to 3000 K,48.51,75.2468,"mm, in front of the cylinder on slides 68 and 122",44.5,0.0e+00
+"plane shock, Mach 10, gas of the cylinder of the short course, 200 particles in a cell",quadraticEFP,108,distance from 440 K to 3000 K,28.2259,29.1555,"mm, in front of the cylinder on slides 68 and 122",32.4,0.0e+00
+"plane shock, Mach 10, gas of the cylinder of the short course, 200 particles in a cell",SBGK,108,distance from 440 K to 3000 K,27.511,20.8112,"mm, in front of the cylinder on slides 68 and 122",27.0,0.0e+00
+"plane shock, Mach 10, gas of the cylinder of the short course, 200 particles in a cell",ESBGK,108,distance from 440 K to 3000 K,47.6985,34.3116,"mm, in front of the cylinder on slides 68 and 122",24.0,0.0e+00
+"plane shock, Mach 10, gas of the cylinder of the short course, 200 particles in a cell",BGK,108,distance from 440 K to 3000 K,30.6708,23.365,"mm, in front of the cylinder on slides 68 and 122",27.4,0.0e+00
+"plane shock, Mach 10, gas of the cylinder of the short course, 800 particles in a cell",ESBGK,108,distance from 440 K to 3000 K,54.2758,34.3116,"mm, in front of the cylinder on slides 68 and 122",59.8,0.0e+00
+"plane shock, Mach 10, gas of the cylinder of the short course, 800 particles in a cell",BGK,108,distance from 440 K to 3000 K,34.7461,23.365,"mm, in front of the cylinder on slides 68 and 122",60.4,0.0e+00
+"plane shock, Mach 10, gas of the cylinder of the short course, 800 particles in a cell",cubicFP,108,distance from 440 K to 3000 K,58.3687,75.2468,"mm, in front of the cylinder on slides 68 and 122",130.2,0.0e+00
+"cylinder of the short course, Mach 10 Kn 0.01, coarse grid",DSMC,13680,drag,41.6737,39.8,"N/m, the same method on slide 98",467.6,5.5e-04
+"cylinder of the short course, Mach 10 Kn 0.01, coarse grid",DSMC,13680,heat flux in front,53.5316,40.87,"kW/m^2, the same method on slide 98",467.6,5.5e-04
+"cylinder of the short course, Mach 10 Kn 0.01, coarse grid",ESFP,13680,drag,40.7692,39.12,"N/m, the same method on slide 98",607.9,4.1e-04
+"cylinder of the short course, Mach 10 Kn 0.01, coarse grid",ESFP,13680,heat flux in front,51.0921,43.68,"kW/m^2, the same method on slide 98",607.9,4.1e-04
+"cylinder of the short course, Mach 10 Kn 0.01, coarse grid",ESFP-2,13680,drag,39.9772,39.5,"N/m, the same method on slide 98",1061.5,3.7e-04
+"cylinder of the short course, Mach 10 Kn 0.01, coarse grid",ESFP-2,13680,heat flux in front,37.8987,37.95,"kW/m^2, the same method on slide 98",1061.5,3.7e-04
+"cylinder of the short course, Mach 2 Kn 0.01",DSMC,27200,drag,1.8206,,N/m,210.6,8.8e-03
+"cylinder of the short course, Mach 2 Kn 0.01",DSMC,27200,heat flux in front,0.132436,,kW/m^2,210.6,8.8e-03
+"cylinder of the short course, Mach 2 Kn 0.01",DSMC,27200,heat,43.8585,,W/m,210.6,8.8e-03
+"cylinder of the short course, Mach 2 Kn 0.01",DSMC,27200,"shock, distance of 217 K from the surface, picture ESFP",0.998551,0.98,"D, the same model on the picture",210.6,8.8e-03
+"cylinder of the short course, Mach 2 Kn 0.01",DSMC,27200,"shock, distance of 240 K from the surface, picture ESFP",0.984977,0.972,"D, the same model on the picture",210.6,8.8e-03
+"cylinder of the short course, Mach 2 Kn 0.01",DSMC,27200,"shock, distance of 287 K from the surface, picture ESFP",0.96793,0.956,"D, the same model on the picture",210.6,8.8e-03
+"cylinder of the short course, Mach 2 Kn 0.01",DSMC,27200,"shock, distance of 357 K from the surface, picture ESFP",0.948413,0.94,"D, the same model on the picture",210.6,8.8e-03
+"cylinder of the short course, Mach 2 Kn 0.01",DSMC,27200,"shock, distance of 217 K from the surface, picture cubicFP",0.998551,0.98,"D, the same model on the picture",210.6,8.8e-03
+"cylinder of the short course, Mach 2 Kn 0.01",DSMC,27200,"shock, distance of 240 K from the surface, picture cubicFP",0.984977,0.972,"D, the same model on the picture",210.6,8.8e-03
+"cylinder of the short course, Mach 2 Kn 0.01",DSMC,27200,"shock, distance of 287 K from the surface, picture cubicFP",0.96793,0.956,"D, the same model on the picture",210.6,8.8e-03
+"cylinder of the short course, Mach 2 Kn 0.01",DSMC,27200,"shock, distance of 357 K from the surface, picture cubicFP",0.948413,0.94,"D, the same model on the picture",210.6,8.8e-03
+"cylinder of the short course, Mach 2 Kn 0.01",DSMC,27200,"shock, distance of 217 K from the surface, picture quadraticEFP",0.998551,0.98,"D, the same model on the picture",210.6,8.8e-03
+"cylinder of the short course, Mach 2 Kn 0.01",DSMC,27200,"shock, distance of 240 K from the surface, picture quadraticEFP",0.984977,0.98,"D, the same model on the picture",210.6,8.8e-03
+"cylinder of the short course, Mach 2 Kn 0.01",DSMC,27200,"shock, distance of 287 K from the surface, picture quadraticEFP",0.96793,0.956,"D, the same model on the picture",210.6,8.8e-03
+"cylinder of the short course, Mach 2 Kn 0.01",DSMC,27200,"shock, distance of 357 K from the surface, picture quadraticEFP",0.948413,0.94,"D, the same model on the picture",210.6,8.8e-03
+"cylinder of the short course, Mach 2 Kn 0.01",ESFP,27200,drag,1.80393,,N/m,290.7,1.3e-02
+"cylinder of the short course, Mach 2 Kn 0.01",ESFP,27200,heat flux in front,0.150568,,kW/m^2,290.7,1.3e-02
+"cylinder of the short course, Mach 2 Kn 0.01",ESFP,27200,heat,41.4441,,W/m,290.7,1.3e-02
+"cylinder of the short course, Mach 2 Kn 0.01",ESFP,27200,"shock, distance of 217 K from the surface, picture ESFP",0.991379,0.98,"D, the same model on the picture",290.7,1.3e-02
+"cylinder of the short course, Mach 2 Kn 0.01",ESFP,27200,"shock, distance of 240 K from the surface, picture ESFP",0.976646,0.972,"D, the same model on the picture",290.7,1.3e-02
+"cylinder of the short course, Mach 2 Kn 0.01",ESFP,27200,"shock, distance of 287 K from the surface, picture ESFP",0.96212,0.956,"D, the same model on the picture",290.7,1.3e-02
+"cylinder of the short course, Mach 2 Kn 0.01",ESFP,27200,"shock, distance of 357 K from the surface, picture ESFP",0.941858,0.932,"D, the same model on the picture",290.7,1.3e-02
+"cylinder of the short course, Mach 2 Kn 0.01",cubicFP,27200,drag,1.7703,,N/m,441.7,1.6e-02
+"cylinder of the short course, Mach 2 Kn 0.01",cubicFP,27200,heat flux in front,0.113426,,kW/m^2,441.7,1.6e-02
+"cylinder of the short course, Mach 2 Kn 0.01",cubicFP,27200,heat,38.3635,,W/m,441.7,1.6e-02
+"cylinder of the short course, Mach 2 Kn 0.01",cubicFP,27200,"shock, distance of 217 K from the surface, picture cubicFP",0.996863,0.988,"D, the same model on the picture",441.7,1.6e-02
+"cylinder of the short course, Mach 2 Kn 0.01",cubicFP,27200,"shock, distance of 240 K from the surface, picture cubicFP",0.979233,0.972,"D, the same model on the picture",441.7,1.6e-02
+"cylinder of the short course, Mach 2 Kn 0.01",cubicFP,27200,"shock, distance of 287 K from the surface, picture cubicFP",0.965184,0.956,"D, the same model on the picture",441.7,1.6e-02
+"cylinder of the short course, Mach 2 Kn 0.01",cubicFP,27200,"shock, distance of 357 K from the surface, picture cubicFP",0.943752,0.932,"D, the same model on the picture",441.7,1.6e-02
+"cylinder of the short course, Mach 2 Kn 0.01",quadraticEFP,27200,drag,1.81429,,N/m,326.2,1.0e-02
+"cylinder of the short course, Mach 2 Kn 0.01",quadraticEFP,27200,heat flux in front,0.15542,,kW/m^2,326.2,1.0e-02
+"cylinder of the short course, Mach 2 Kn 0.01",quadraticEFP,27200,heat,44.4678,,W/m,326.2,1.0e-02
+"cylinder of the short course, Mach 2 Kn 0.01",quadraticEFP,27200,"shock, distance of 217 K from the surface, picture quadraticEFP",0.988415,0.988,"D, the same model on the picture",326.2,1.0e-02
+"cylinder of the short course, Mach 2 Kn 0.01",quadraticEFP,27200,"shock, distance of 240 K from the surface, picture quadraticEFP",0.974097,0.98,"D, the same model on the picture",326.2,1.0e-02
+"cylinder of the short course, Mach 2 Kn 0.01",quadraticEFP,27200,"shock, distance of 287 K from the surface, picture quadraticEFP",0.958154,0.956,"D, the same model on the picture",326.2,1.0e-02
+"cylinder of the short course, Mach 2 Kn 0.01",quadraticEFP,27200,"shock, distance of 357 K from the surface, picture quadraticEFP",0.939185,0.94,"D, the same model on the picture",326.2,1.0e-02
+"cylinder of the short course, Mach 25 Kn 0.01",DSMC,24000,drag,252.931,,N/m,213.1,6.0e-03
+"cylinder of the short course, Mach 25 Kn 0.01",DSMC,24000,heat flux in front,775.541,,kW/m^2,213.1,6.0e-03
+"cylinder of the short course, Mach 25 Kn 0.01",DSMC,24000,heat,226412,,W/m,213.1,6.0e-03
+"cylinder of the short course, Mach 25 Kn 0.01",DSMC,24000,"shock, distance of 2667 K from the surface, picture ESFP",0.417426,0.427,"D, the same model on the picture",213.1,6.0e-03
+"cylinder of the short course, Mach 25 Kn 0.01",DSMC,24000,"shock, distance of 5333 K from the surface, picture ESFP",0.388137,0.4051,"D, the same model on the picture",213.1,6.0e-03
+"cylinder of the short course, Mach 25 Kn 0.01",DSMC,24000,"shock, distance of 10667 K from the surface, picture ESFP",0.359589,0.3832,"D, the same model on the picture",213.1,6.0e-03
+"cylinder of the short course, Mach 25 Kn 0.01",DSMC,24000,"shock, distance of 18667 K from the surface, picture ESFP",0.339115,0.3613,"D, the same model on the picture",213.1,6.0e-03
+"cylinder of the short course, Mach 25 Kn 0.01",DSMC,24000,"shock, distance of 2667 K from the surface, picture cubicFP",0.417426,0.427,"D, the same model on the picture",213.1,6.0e-03
+"cylinder of the short course, Mach 25 Kn 0.01",DSMC,24000,"shock, distance of 5333 K from the surface, picture cubicFP",0.388137,0.4051,"D, the same model on the picture",213.1,6.0e-03
+"cylinder of the short course, Mach 25 Kn 0.01",DSMC,24000,"shock, distance of 10667 K from the surface, picture cubicFP",0.359589,0.3832,"D, the same model on the picture",213.1,6.0e-03
+"cylinder of the short course, Mach 25 Kn 0.01",DSMC,24000,"shock, distance of 18667 K from the surface, picture cubicFP",0.339115,0.3613,"D, the same model on the picture",213.1,6.0e-03
+"cylinder of the short course, Mach 25 Kn 0.01",DSMC,24000,"shock, distance of 2667 K from the surface, picture quadraticEFP",0.417426,0.4515,"D, the same model on the picture",213.1,6.0e-03
+"cylinder of the short course, Mach 25 Kn 0.01",DSMC,24000,"shock, distance of 5333 K from the surface, picture quadraticEFP",0.388137,0.4216,"D, the same model on the picture",213.1,6.0e-03
+"cylinder of the short course, Mach 25 Kn 0.01",DSMC,24000,"shock, distance of 10667 K from the surface, picture quadraticEFP",0.359589,0.3993,"D, the same model on the picture",213.1,6.0e-03
+"cylinder of the short course, Mach 25 Kn 0.01",DSMC,24000,"shock, distance of 18667 K from the surface, picture quadraticEFP",0.339115,0.3769,"D, the same model on the picture",213.1,6.0e-03
+"cylinder of the short course, Mach 25 Kn 0.01",ESFP,24000,drag,252.255,,N/m,356.6,4.0e-03
+"cylinder of the short course, Mach 25 Kn 0.01",ESFP,24000,heat flux in front,760.292,,kW/m^2,356.6,4.0e-03
+"cylinder of the short course, Mach 25 Kn 0.01",ESFP,24000,heat,224911,,W/m,356.6,4.0e-03
+"cylinder of the short course, Mach 25 Kn 0.01",ESFP,24000,"shock, distance of 2667 K from the surface, picture ESFP",0.413047,0.4197,"D, the same model on the picture",356.6,4.0e-03
+"cylinder of the short course, Mach 25 Kn 0.01",ESFP,24000,"shock, distance of 5333 K from the surface, picture ESFP",0.392478,0.4051,"D, the same model on the picture",356.6,4.0e-03
+"cylinder of the short course, Mach 25 Kn 0.01",ESFP,24000,"shock, distance of 10667 K from the surface, picture ESFP",0.36178,0.3759,"D, the same model on the picture",356.6,4.0e-03
+"cylinder of the short course, Mach 25 Kn 0.01",ESFP,24000,"shock, distance of 18667 K from the surface, picture ESFP",0.341156,0.3613,"D, the same model on the picture",356.6,4.0e-03
+"cylinder of the short course, Mach 25 Kn 0.01",cubicFP,24000,drag,250.85,,N/m,490.2,8.0e-03
+"cylinder of the short course, Mach 25 Kn 0.01",cubicFP,24000,heat flux in front,730.558,,kW/m^2,490.2,8.0e-03
+"cylinder of the short course, Mach 25 Kn 0.01",cubicFP,24000,heat,214537,,W/m,490.2,8.0e-03
+"cylinder of the short course, Mach 25 Kn 0.01",cubicFP,24000,"shock, distance of 2667 K from the surface, picture cubicFP",0.447029,0.6022,"D, the same model on the picture",490.2,8.0e-03
+"cylinder of the short course, Mach 25 Kn 0.01",cubicFP,24000,"shock, distance of 5333 K from the surface, picture cubicFP",0.437807,0.4708,"D, the same model on the picture",490.2,8.0e-03
+"cylinder of the short course, Mach 25 Kn 0.01",cubicFP,24000,"shock, distance of 10667 K from the surface, picture cubicFP",0.384112,0.3905,"D, the same model on the picture",490.2,8.0e-03
+"cylinder of the short course, Mach 25 Kn 0.01",cubicFP,24000,"shock, distance of 18667 K from the surface, picture cubicFP",0.334309,0.354,"D, the same model on the picture",490.2,8.0e-03
+"cylinder of the short course, Mach 25 Kn 0.01",quadraticEFP,24000,drag,249.989,,N/m,484.1,2.8e-03
+"cylinder of the short course, Mach 25 Kn 0.01",quadraticEFP,24000,heat flux in front,739.46,,kW/m^2,484.1,2.8e-03
+"cylinder of the short course, Mach 25 Kn 0.01",quadraticEFP,24000,heat,222471,,W/m,484.1,2.8e-03
+"cylinder of the short course, Mach 25 Kn 0.01",quadraticEFP,24000,"shock, distance of 2667 K from the surface, picture quadraticEFP",0.459801,0.4888,"D, the same model on the picture",484.1,2.8e-03
+"cylinder of the short course, Mach 25 Kn 0.01",quadraticEFP,24000,"shock, distance of 5333 K from the surface, picture quadraticEFP",0.418275,0.4515,"D, the same model on the picture",484.1,2.8e-03
+"cylinder of the short course, Mach 25 Kn 0.01",quadraticEFP,24000,"shock, distance of 10667 K from the surface, picture quadraticEFP",0.377141,0.4142,"D, the same model on the picture",484.1,2.8e-03
+"cylinder of the short course, Mach 25 Kn 0.01",quadraticEFP,24000,"shock, distance of 18667 K from the surface, picture quadraticEFP",0.343314,0.3843,"D, the same model on the picture",484.1,2.8e-03
+"flat plate of the short course, Mach 5 Kn 0.01",DSMC,17000,drag,1.45279,1.452,"N/m, DSMC of slide 61",910.2,1.0e-03
+"flat plate of the short course, Mach 5 Kn 0.01",DSMC,17000,heat,1171.36,1169,"W/m, DSMC of slide 61",910.2,1.0e-03
+"flat plate of the short course, Mach 5 Kn 0.01",ESBGK,17000,drag,1.48719,1.452,"N/m, DSMC of slide 61",319.1,6.5e-04
+"flat plate of the short course, Mach 5 Kn 0.01",ESBGK,17000,heat,1196.22,1169,"W/m, DSMC of slide 61",319.1,6.5e-04
+"flat plate of the short course, Mach 5 Kn 0.01",ESFP,17000,drag,1.45808,1.452,"N/m, DSMC of slide 61",288.0,7.8e-04
+"flat plate of the short course, Mach 5 Kn 0.01",ESFP,17000,heat,1168.32,1169,"W/m, DSMC of slide 61",288.0,7.8e-04

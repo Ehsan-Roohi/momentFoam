@@ -257,12 +257,12 @@ int main(int argc, char *argv[])
     // ---- model and numbers
     if (!kd.found("model")) FatalIOErrorInFunction(props) << "no model: give kinetic { model ESFP; } or the option -model ESFP" << exit(FatalIOError);
     const word model(kd.get<word>("model")), production(kd.getOrDefault<word>("production", "Maxwell"));
-    if (kd.getOrDefault<label>("order", 1) != 1) FatalIOErrorInFunction(kd) << "order " << kd.get<label>("order") << ": only first order so far" << exit(FatalIOError);
+    const label order = kd.getOrDefault<label>("order", 1);
     const scalar perCell = kd.getOrDefault<scalar>("particlesPerCell", 100);
     const label startSteps = kd.getOrDefault<label>("startSteps", 2000), steps = kd.getOrDefault<label>("steps", 10000), blocks = max(kd.getOrDefault<label>("blocks", 10), label(2)),
         every = max(kd.getOrDefault<label>("sampleEvery", 5), label(1));
     std::unique_ptr<kin::Cloud> own;
-    try { own.reset(new kin::Cloud(geo, kin::Collisions(kin::modelOf(model), kin::productionOf(production), k.gas), perCell)); }
+    try { own.reset(new kin::Cloud(geo, kin::Collisions(kin::modelOf(model), kin::productionOf(production), k.gas, order), perCell)); }
     catch (const std::runtime_error& e) { FatalIOErrorInFunction(kd) << e.what() << exit(FatalIOError); }
     kin::Cloud& cloud = *own;
     cloud.patch = k.patch;
@@ -272,7 +272,11 @@ int main(int argc, char *argv[])
     cloud.coefficientMean = kd.getOrDefault<label>("coefficientMean", 50);
 
     bool found = false;
-    cloud.fill(startState(mesh, md, map, k, props, types, found));
+    const auto start = startState(mesh, md, map, k, props, types, found);
+    const word weights(kd.getOrDefault<word>("weights", "volume"));
+    if (weights == "mass") cloud.byMass(start, perCell);
+    else if (weights != "volume") FatalIOErrorInFunction(kd) << "weights " << weights << ": volume or mass" << exit(FatalIOError);
+    cloud.fill(start);
     const scalar unit = s.L/s.a, ofRelaxation = kd.getOrDefault<scalar>("relaxationShare", 0.2), ofCell = kd.getOrDefault<scalar>("cellShare", 0.3);
     scalar given = 0;
     if (kd.found("timeStep") && !kd.readIfPresent("timeStep", given)) given = 0;
@@ -282,8 +286,8 @@ int main(int argc, char *argv[])
     }
     cloud.dt = given > 0 ? given/unit : cloud.longestStep(ofRelaxation, ofCell);
     const int threads = omp_get_max_threads();
-    Info<< nl << "momentFoamKinetic: model " << model << (model == "quadraticEFP" ? ", production " + production : word()) << ", " << geo.N << " cells, " << label(cloud.p.size()) << " particles, "
-        << perCell << " per cell at density " << s.rho << ", time step " << cloud.dt*unit << ", " << threads << " threads" << nl << endl;
+    Info<< nl << "momentFoamKinetic: model " << model << (order == 2 ? " of second order" : "") << (model == "quadraticEFP" ? ", production " + production : word()) << ", " << geo.N << " cells, " << label(cloud.p.size()) << " particles, "
+        << perCell << " per cell" << (weights == "mass" ? "" : " of medium volume at the density of reference") << ", time step " << cloud.dt*unit << ", " << threads << " threads" << nl << endl;
 
     const double t0 = omp_get_wtime();
     auto check = [&](const std::vector<Total>& t, label n, const char* what)

@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 """Runs momentFoamR13, momentFoamR26 and momentFoamKinetic and compares them with DSMC (square cavity with a moving lid, cavity heated from below, lid-driven cube, square duct, backward step, grain),
 with a discrete-velocity solution (channel) and with exact solutions of the linear equations (channel, Couette flow), and momentFoamR13 with the published R13 code fenicsR13. The flows of yang_flows.py
-are compared with solutions of kinetic models by discrete velocities.
+are compared with solutions of kinetic models by discrete velocities, those of jun_flows.py with the DSMC, Fokker-Planck and BGK results of a short course of E. Jun.
 
     . <OpenFOAM>/etc/bashrc
     python3 validation/run.py [flow ...] [--models R13 R26 R26g] [--cells n] [--threads 2] [--keep folder [--reuse]] [--csv file]
     python3 validation/run.py cavity0.1_Ma1 shock4 shock8 cylinder0.25 cylinder0.25_Ma5 heated duct --models DSMC BGK ESBGK SBGK linearFP ESFP cubicFP quadraticEFP quadraticEFP-G26 [--effort 1]
 
 flows: cavity0.05 cavity0.1 cavity0.2 cavity0.4 cavity0.7 cavity1 cavity2 cavity5 cavity0.1_Ma1 cavity0.4_Ma1 cavity1_Ma1 cylinder0.25 cylinder0.4 cylinder0.5 cylinder1 cylinder0.25_Ma5 subsonic0.05 subsonic0.07 cylinderFree slow shock2 shock4 shock6 shock8 spheres8 heated cube duct step grain grain_slow grain_Ma2 yang0.01 yang0.1 channel channelForce couette heatedLinear stepLinear
-       and in yang_flows.py pressure lid0.1 lid0.3 lid0.5 lid1 gradient0.01 gradient0.1 gradient0.5 beam0.1 beam0.5 beam1 radiometer0.1 radiometer0.5 radiometer1 square squares0.02 squares0.04 squares0.06 squares0.09  (all: about an hour and a half on two cores, 33 minutes of them for grain_Ma2 with R26)
+       in jun_flows.py jun2 jun10 jun25 jun10plane30 jun10plane200 jun10plane800 jun10coarse junplate, for the models of momentFoamKinetic, and in yang_flows.py pressure lid0.1 lid0.3 lid0.5 lid1 gradient0.01 gradient0.1 gradient0.5 beam0.1 beam0.5 beam1 radiometer0.1 radiometer0.5 radiometer1 square squares0.02 squares0.04 squares0.06 squares0.09  (all: about an hour and a half on two cores, 33 minutes of them for grain_Ma2 with R26)
 
 Units of all results: length L, density rho0, temperature T0, velocity sqrt(R T0), pressure and stress p0, heat flux p0 sqrt(R T0).
 Kn = lambda/L with lambda = mu sqrt(pi R T/2)/p, so that the entry `viscosity` is Kn sqrt(2/pi).
@@ -62,8 +62,8 @@ mergeTolerance 1e-6;
 """
 
 
-# models of momentFoamKinetic: entries of the sub-dictionary kinetic; quadraticEFP also with the production terms of Grad's 13 and 26 moments for variable hard spheres
-KINETIC = dict({m: 'model %s;' % m for m in ('DSMC', 'BGK', 'ESBGK', 'SBGK', 'linearFP', 'ESFP', 'cubicFP', 'quadraticEFP')}, **{'quadraticEFP-' + g: 'model quadraticEFP; production %s;' % g for g in ('G13', 'G26')})
+# models of momentFoamKinetic: entries of the sub-dictionary kinetic; quadraticEFP also with the production terms of Grad's 13 and 26 moments for variable hard spheres, ESFP also with the step of second order
+KINETIC = dict({m: 'model %s;' % m for m in ('DSMC', 'BGK', 'ESBGK', 'SBGK', 'linearFP', 'ESFP', 'cubicFP', 'quadraticEFP')}, **{'quadraticEFP-' + g: 'model quadraticEFP; production %s;' % g for g in ('G13', 'G26')}, **{'ESFP-2': 'model ESFP; order 2;'})
 def particles(perCell, start, steps):
     """numbers of particles per cell and of time steps before and during the means, the latter times --effort"""
     return 'particlesPerCell %d; startSteps %d; steps %d; blocks 10;' % (perCell, start, max(int(steps*OPT.effort), 100))
@@ -580,6 +580,8 @@ def step_linear(model):
 FLOWS = {**{'cavity%g' % k: (lambda m, k=k: cavity(m, k)) for k in CAVITY}, **{'cavity%g_Ma%g' % k: (lambda m, k=k: cavity(m, *k)) for k in FAST}, **{'cylinder%g' % k + ('' if M == 2 else '_Ma%g' % M): (lambda m, k=k, M=M: cylinder(m, k, M)) for k, M in CYLINDER}, **{'subsonic%g' % k: (lambda m, k=k: subsonic(m, k)) for k in SUBSONIC}, 'slow': slow, **{'shock%d' % M: (lambda m, M=M: shock(m, M)) for M in (2, 4, 6, 8)}, 'spheres8': shock_spheres, 'cylinderFree': free_cylinder, 'heated': heated, 'cube': cube, 'duct': duct, 'step': step, 'grain': grain, 'grain_slow': grain_slow, 'grain_Ma2': grain_fast, 'yang0.01': lambda m: yang(m, 0.01), 'yang0.1': lambda m: yang(m, 0.1), 'channel': channel, 'channelForce': channel_particles, 'couette': couette, 'heatedLinear': heated_linear, 'stepLinear': step_linear}
 import yang_flows
 FLOWS.update(yang_flows.flows(sys.modules[__name__]))                                                                         # against the kinetic solutions of W. Yang and others
+import jun_flows
+FLOWS.update(jun_flows.flows(sys.modules[__name__]))                                                                          # against the results of the short course of E. Jun
 if __name__ == '__main__':
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter); p.add_argument('flows', nargs='*')
     p.add_argument('--models', nargs='+', default=['R13', 'R26', 'R26g']); p.add_argument('--cells', type=int); p.add_argument('--threads', type=int, default=2); p.add_argument('--keep', help='folder for the cases; without it they go to a temporary one')

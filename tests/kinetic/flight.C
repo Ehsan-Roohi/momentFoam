@@ -149,6 +149,31 @@ int main()
         check(name, r[0][0], 1, r[0][1] + 0.0005, 5);
     }
 
+    printf("ESFP of second order on 10 cells of 5.6 mean free paths with steps of 1.5 mu/p, against first order on 160 cells with steps of 0.3 mu/p\n");
+    for (const bool heat : {false, true})
+    {
+        const Geometry g = box(1, 10, 1, "cc01");
+        Gas gas; gas.mu0 = std::sqrt(2.0)/100;
+        Cloud c(g, Collisions(Model::ESFP, Production::Maxwell, gas, 2), 400);
+        const double T0 = heat ? 0.8 : 1, T1 = heat ? 1.2 : 1, f = heat ? 0 : 0.04;
+        c.patch = {wall(T0, 0), wall(T1, 0)};
+        c.force[0] = f;
+        c.fill([&](int i) { GasState s; const double y = (i + 0.5)/10; s.u[0] = f/(2*gas.mu0)*y*(1 - y) + 0.72*f; s.th = T0 + (T1 - T0)*y; s.r = 1/s.th; return s; });
+        c.dt = 1.5*gas.mu0;
+        const auto r = means(c, 1000, 10, 2000, 2, [&](double* v) { v[0] = total(c, 1)/total(c, 0); v[1] = 0.5*(load(c, 0, 4) - load(c, 1, 4)); });
+        if (heat) check("heat flux between plates of 0.8 and 1.2", r[1][0], 0.0200, r[1][1] + 0.0004);
+        else check("mean velocity in a channel, body force 0.04", r[0][0], 0.2588, r[0][1] + 0.0025);
+    }
+    {
+        const Geometry g = box(16, 12, 1, "0000");
+        Cloud c(g, Collisions(Model::ESFP, Production::Maxwell, dense, 2), 25);
+        c.patch = {wall(1, 0)};
+        c.fill([](int) { return GasState(); });
+        c.dt = 0.075;
+        const auto r = means(c, 200, 20, 400, 1, [&](double* v) { v[0] = (total(c, 4) + total(c, 7) + total(c, 9))/total(c, 0)/3; });
+        check("gas at rest with 25 particles in a cell: temperature", r[0][0], 1, r[0][1] + 0.0005, 5);
+    }
+
     printf("no collisions between two plates: temperatures 1 and 2, velocities -0.5 and 0.5\n");
     {
         const Geometry g = box(4, 10, 3, "cc01");

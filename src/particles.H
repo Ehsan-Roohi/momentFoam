@@ -155,7 +155,28 @@ public:
             extent = std::max(extent, z - a);
         }
         if (col.needsMeans()) { keep.resize(g.N); for (Moments& m : keep) m = Moments{}; }
+        if (col.order == 2)
+        {
+            local.resize(g.N); above.assign(g.N, {{0, 0, 0, 0}}); atWall.resize(g.NB); gasAtWall.assign(size_t(g.NB)*5, 0.0); wallStart.assign(g.N + 1, 0);
+            for (int i = 0; i < g.N; ++i)
+            {
+                Vec m = {{0, 0, 0}};
+                double last = 0;
+                for (int k = g.sStart[i]; k < g.sStart[i + 1]; ++k) { for (int j = 0; j <= g.dim; ++j) for (int d = 0; d < g.dim; ++d) m[d] += (g.sShare[k] - last)*g.simplex[k][j][d]/(g.dim + 1); last = g.sShare[k]; }
+                centre.push_back(m);
+            }
+        }
         clear();
+    }
+
+    // mass of a particle after the mass of the gas in its cell, again in steps of two: about n particles in every cell of that state. For gas that is dense in one place and thin in another
+    void byMass(const std::function<GasState(int)>& gas, double n)
+    {
+        std::vector<double> m(g.N);
+        for (int c = 0; c < g.N; ++c) m[c] = g.V[c]*gas(c).r;
+        std::vector<double> v(m);
+        std::nth_element(v.begin(), v.begin() + g.N/2, v.end());
+        for (int c = 0; c < g.N; ++c) w[c] = std::ldexp(v[g.N/2]/n, int(std::lround(std::log2(std::max(m[c]/v[g.N/2], 1e-6)))));
     }
 
     // particles for a given state of the gas; stress and heat flux enter through an anisotropic Gaussian and a term of third order
@@ -168,8 +189,10 @@ public:
             for (int c = int(k*1024); c < std::min(g.N, int((k + 1)*1024)); ++c)
             {
                 Rng r(seed, 0x5000000000ull, c);
-                const GasState a = gas(c);
+                GasState a = gas(c);
+                a.th = std::max(a.th, 1e-9);
                 state[c] = a;
+                if (!(a.r > 0)) continue;               // a cell without a particle in the run it begins from
                 const long n = long(std::floor(a.r*g.V[c]/w[c] + r.u()));
                 const double A[6] = {a.th + a.s[0]/a.r, a.s[1]/a.r, a.s[2]/a.r, a.th + a.s[3]/a.r, a.s[4]/a.r, a.th + a.s[5]/a.r};
                 double l[6];
@@ -244,6 +267,11 @@ private:
     std::vector<std::vector<double>> perThread;
     std::vector<double> gmax;
     std::vector<Moments> keep;
+    std::vector<Collisions::Local> local, atWall;       // of the step of second order: of the cells, of the gas at the boundary faces
+    std::vector<double> gasAtWall;                      // running means there: 1, v (3), v^2, over |v_n|
+    std::vector<Vec> centre;                            // of the mass in the cells, over time
+    std::vector<std::array<double, 4>> above;           // what velocity and temperature there have above the mean of the cell
+    std::vector<int> wallStart, walls;                  // boundary faces of a cell that are walls
     double extent = 0, mass0 = 0, tGather = 0, bias = 1, norm = 1, passed = 0; // passed: mass that enters cells with another w in a step
     bool closed = false;
     static constexpr int CHUNK = 8192;
@@ -287,6 +315,60 @@ private:
     std::vector<std::vector<Pending>> waiting, copies;  // by the step in which they go on; of the chunks
     struct Local { std::vector<Pending>* copies = nullptr; std::vector<int> slow; double* L = nullptr; long gone = 0; double passed = 0; };       // of a thread
 
+    // the side through which a way from x with the velocity v leaves the cell c within the time first, which becomes the time until then; null: none
+    inline __attribute__((always_inline)) const Geometry::Side* next(int c, const double x[3], const double v[3], double& first) const
+    {
+        if (!g.exact.empty() && g.exact[c] >= 0) return g.leave(c, x, v, first);
+        const Geometry::Side* hit = nullptr;
+        for (int k = g.start[c], k1 = g.start[c + 1]; k < k1; ++k)
+        {
+            const Geometry::Side& s = g.side[k];                                   // planar: the third part of the normal is zero
+            const double vn = s.n[0]*v[0] + s.n[1]*v[1] + s.n[2]*v[2], y = s.d - s.n[0]*x[0] - s.n[1]*x[1] - s.n[2]*x[2];
+            if (bool(vn > 0) & bool(y < first*vn)) { first = y > 0 ? y/vn : 0; hit = &s; }
+        }
+        return hit;
+    }
+
+    // the gas that a particle at x in the cell c meets in the step of second order. The mean values of a cell belong to the centre of its mass. From there to a wall the chance to meet the gas at the
+    // wall grows from 0 to 1. Else it is the gas of the cell at the point which is as far from x as a random point of the cell is from the centre of its mass; mirrors turn the way round,
+    // walls and openings end it
+    Collisions::Met beside(int c, const double x[3], Rng& r) const
+    {
+        Collisions::Met m;
+        const Vec& o = centre[c];
+        for (int k = wallStart[c]; k < wallStart[c + 1]; ++k)
+        {
+            const int b = walls[k];
+            const Vec &n = g.bn[b], &y = g.bx[b];
+            const double a = n[0]*(y[0] - x[0]) + n[1]*(y[1] - x[1]) + n[2]*(y[2] - x[2]), h = n[0]*(y[0] - o[0]) + n[1]*(y[1] - o[1]) + n[2]*(y[2] - o[2]);
+            if (a < h*r.u()) { m.q = &atWall[b]; return m; }
+        }
+        const Vec z = g.pointInCell(c, r);
+        double y[3] = {x[0], x[1], x[2]}, d[3] = {0, 0, 0}, t = 1;
+        for (int k = 0; k < g.dim; ++k) d[k] = z[k] - o[k];
+        for (int guard = 0; guard < 1000; ++guard)
+        {
+            double first = t;
+            const Geometry::Side* hit = next(c, y, d, first);
+            m.q = &local[c];
+            if (!hit) break;
+            for (int k = 0; k < g.dim; ++k) y[k] += first*d[k];
+            t -= first;
+            if (hit->kind == 3) hit = &g.part(hit->to, y);
+            if (hit->kind == 2 || (hit->kind == 1 && m.n == 4)) break;
+            if (hit->kind == 1)
+            {
+                m.mirror[m.n++] = hit->n;
+                const double vn = hit->n[0]*d[0] + hit->n[1]*d[1] + hit->n[2]*d[2];
+                for (int k = 0; k < 3; ++k) d[k] -= 2*vn*hit->n[k];
+                continue;
+            }
+            for (int k = 0; k < g.dim; ++k) y[k] += hit->shift[k];
+            c = hit->to;
+        }
+        return m;
+    }
+
     // flight of one particle for the time t; what is left of it goes to out
     void flight(Particle a, double t, std::vector<Particle>& out, Rng& r, Local& o) const
     {
@@ -295,22 +377,13 @@ private:
         for (int guard = 0; ; ++guard)
         {
             if (guard > 10000) { ++o.gone; return; }
-            const int k0 = g.start[a.cell], k1 = g.start[a.cell + 1];
             double first = t;
-            const Geometry::Side* hit = nullptr;
-            const bool exact = !g.exact.empty() && g.exact[a.cell] >= 0;
-            if (exact) hit = g.leave(a.cell, a.x, a.v, first);
-            else for (int k = k0; k < k1; ++k)
-            {
-                const Geometry::Side& s = g.side[k];                               // planar: the third part of the normal is zero
-                const double vn = s.n[0]*a.v[0] + s.n[1]*a.v[1] + s.n[2]*a.v[2], y = s.d - s.n[0]*a.x[0] - s.n[1]*a.x[1] - s.n[2]*a.x[2];
-                if (bool(vn > 0) & bool(y < first*vn)) { first = y > 0 ? y/vn : 0; hit = &s; }
-            }
+            const Geometry::Side* hit = next(a.cell, a.x, a.v, first);
             for (int d = 0; d < dim; ++d) a.x[d] += first*a.v[d];
             t -= first;
             if (!hit)
             {
-                if (exact)                              // through a gap that rounding left at an edge
+                if (!g.exact.empty() && g.exact[a.cell] >= 0)                      // through a gap that rounding left at an edge
                 {
                     const Vec& c = g.simplex[g.sStart[a.cell]][0];
                     if (std::fabs(a.x[0] - c[0]) + std::fabs(a.x[1] - c[1]) + std::fabs(a.x[2] - c[2]) > 4*g.size[a.cell]) { ++o.gone; return; }
@@ -449,7 +522,7 @@ private:
         #pragma omp parallel num_threads(nt) reduction(+ : gone, turned)
         {
             Local own;
-            if (loads) { auto& a = L[omp_get_thread_num()]; a.assign(size_t(g.NB)*NL, 0.0); own.L = a.data(); }
+            if (loads || col.order == 2) { auto& a = L[omp_get_thread_num()]; a.assign(size_t(g.NB)*NL, 0.0); own.L = a.data(); }
             #pragma omp for schedule(dynamic)
             for (size_t k = 0; k < all; ++k)
             {
@@ -537,6 +610,14 @@ private:
             #pragma omp parallel for
             for (long i = 0; i < long(load.size()); ++i) for (int t = 0; t < nt; ++t) load[i] += L[t][i];
         }
+        if (col.order == 2)
+            for (int i = 0; i < g.NB; ++i)
+            {
+                if (patch[g.bPatch[i]].type != r13::WALL) continue;
+                double y[5] = {0, 0, 0, 0, 0};
+                for (int t = 0; t < nt; ++t) { const double* l = &L[t][size_t(i)*NL]; for (int k = 0; k < 4; ++k) y[k] += l[5 + k]; y[4] += l[9] + l[12] + l[14]; }
+                for (int k = 0; k < 5; ++k) gasAtWall[size_t(i)*5 + k] += share(stateMean, stateMean/4)*(y[k] - gasAtWall[size_t(i)*5 + k]);
+            }
         lost += gone;
         gather(all);
     }
@@ -555,36 +636,98 @@ private:
         for (int k = 0; k < NM; ++k) o[k] += f*t[k];
     }
 
+    // of this step in a mean over n steps, the first ones over fewer
+    double share(int n, int more = 0) const { return 1.0/std::max(1l, std::min(long(n), step + 1 + more)); }
+
+    // sums of the particles before their collisions, and the running means of density, momentum and energy
+    void before(int c, bool moments, double slow)
+    {
+        const Particle* a = p.data() + start[c];
+        const size_t m = start[c + 1] - start[c];
+        const double r1 = w[c]/g.V[c];
+        if (moments) add(&sum[size_t(c)*NM], a, m, 0.5*r1);
+        GasState& s = state[c];
+        double e = s.r*(3*s.th + s.u[0]*s.u[0] + s.u[1]*s.u[1] + s.u[2]*s.u[2]), u[3] = {s.r*s.u[0], s.r*s.u[1], s.r*s.u[2]}, t[4] = {0, 0, 0, 0};
+        for (size_t i = 0; i < m; ++i) for (int d = 0; d < 3; ++d) { t[d] += a[i].v[d]; t[3] += a[i].v[d]*a[i].v[d]; }
+        const double r = s.r + slow*(m*r1 - s.r);
+        e += slow*(r1*t[3] - e);
+        double k = 0;
+        if (r > 1e-12)
+        {
+            for (int d = 0; d < 3; ++d) { u[d] += slow*(r1*t[d] - u[d]); s.u[d] = u[d]/r; k += s.u[d]*s.u[d]; }
+            s.th = std::max((e/r - k)/3, 1e-6);
+        }
+        s.r = r;
+    }
+
     void collide(bool moments)
     {
         Counters all;
-        const double share = 1.0/std::max(1l, std::min(long(coefficientMean), step + 1)), slow = 1.0/std::max(1l, std::min(long(stateMean), step + 1 + stateMean/4));
+        const double part = share(coefficientMean), slow = share(stateMean, stateMean/4);
+        const bool second = col.order == 2;
+        if (second && step == 0)
+        {
+            for (int i = 0; i < g.NB; ++i) if (patch[g.bPatch[i]].type == r13::WALL) ++wallStart[g.bCell[i] + 1];
+            for (int c = 0; c < g.N; ++c) wallStart[c + 1] += wallStart[c];
+            walls.resize(wallStart[g.N]);
+            std::vector<int> n(wallStart.begin(), wallStart.end() - 1);
+            for (int i = 0; i < g.NB; ++i) if (patch[g.bPatch[i]].type == r13::WALL) walls[n[g.bCell[i]]++] = i;
+        }
         #pragma omp parallel
         {
             Counters n;
+            if (second)
+            {
+                #pragma omp for schedule(dynamic, 256)
+                for (int c = 0; c < g.N; ++c)
+                {
+                    before(c, moments, slow);
+                    if (start[c + 1] > start[c])
+                    {
+                        double m[3] = {0, 0, 0};
+                        for (size_t i = start[c]; i < start[c + 1]; ++i) for (int d = 0; d < g.dim; ++d) m[d] += p[i].x[d];
+                        for (int d = 0; d < g.dim; ++d) centre[c][d] += slow*(m[d]/double(start[c + 1] - start[c]) - centre[c][d]);
+                    }
+                    for (int d = 0; d < 3; ++d) local[c].u[d] = state[c].u[d] + above[c][d];
+                    local[c].th = state[c].th + above[c][3];
+                    col.local(p.data() + start[c], int(start[c + 1] - start[c]), state[c].r*state[c].th, dt, keep[c], part, local[c], n);
+                }
+                #pragma omp for
+                for (int i = 0; i < g.NB; ++i)
+                {
+                    const int c = g.bCell[i];
+                    const double* a = &gasAtWall[size_t(i)*5];
+                    Collisions::Local& o = atWall[i];
+                    o = local[c];
+                    if (!(a[0] > 0)) continue;
+                    // the gas right at the wall, and from it the straight profile outside of the Knudsen layer carried on to the wall: Kramers' problem and that of the
+                    // temperature jump, for velocity 1.016 - 0.707 and for temperature (1.303 - 0.854)/Pr in units of sqrt(2 theta) tau
+                    const Vec &m = centre[c], &nb = g.bn[i];
+                    double u2 = 0, u[3], h = nb[0]*(g.bx[i][0] - m[0]) + nb[1]*(g.bx[i][1] - m[1]) + nb[2]*(g.bx[i][2] - m[2]);
+                    for (int d = 0; d < 3; ++d) { u[d] = a[1 + d]/a[0]; u2 += u[d]*u[d]; }
+                    const double th = std::max((a[4]/a[0] - u2)/3, 1e-6), way = std::sqrt(2*th)*col.gas.mu(th)/(std::max(state[c].r*state[c].th, 1e-12)*h), fu = std::min(0.5, 0.309*way), ft = std::min(0.5, 0.674*way);
+                    for (int d = 0; d < 3; ++d) o.u[d] = u[d] + fu*(o.u[d] - u[d]);
+                    o.th = th + ft*(o.th - th);
+                    col.shape(keep[c], int(start[c + 1] - start[c]), state[c].r*state[c].th, dt, o, n);
+                }
+            }
             #pragma omp for schedule(dynamic, 256)
             for (int c = 0; c < g.N; ++c)
             {
                 Particle* a = p.data() + start[c];
                 const size_t m = start[c + 1] - start[c];
                 const double r1 = w[c]/g.V[c];
-                if (moments) add(&sum[size_t(c)*NM], a, m, 0.5*r1);
+                if (!second) before(c, moments, slow);
+                Rng r(seed, step, 0x200000000ull + c);
+                if (m > 1 && second)
                 {
-                    // running means: density, momentum and energy
-                    GasState& s = state[c];
-                    double e = s.r*(3*s.th + s.u[0]*s.u[0] + s.u[1]*s.u[1] + s.u[2]*s.u[2]), u[3] = {s.r*s.u[0], s.r*s.u[1], s.r*s.u[2]}, t[4] = {0, 0, 0, 0};
-                    for (size_t i = 0; i < m; ++i) for (int d = 0; d < 3; ++d) { t[d] += a[i].v[d]; t[3] += a[i].v[d]*a[i].v[d]; }
-                    const double r = s.r + slow*(m*r1 - s.r);
-                    e += slow*(r1*t[3] - e);
-                    double k = 0;
-                    if (r > 1e-12)
-                    {
-                        for (int d = 0; d < 3; ++d) { u[d] += slow*(r1*t[d] - u[d]); s.u[d] = u[d]/r; k += s.u[d]*s.u[d]; }
-                        s.th = std::max((e/r - k)/3, 1e-6);
-                    }
-                    s.r = r;
+                    // the mean of the gas that the particles of a cell meet is made the mean of the cell
+                    double met[4] = {0, 0, 0, 0};
+                    col.second(a, int(m), state[c].u, state[c].th, r, [&](const double x[3]) { return beside(c, x, r); }, met, n);
+                    const double most[2] = {0.3*std::sqrt(state[c].th), 0.3*state[c].th};
+                    for (int d = 0; d < 4; ++d) above[c][d] = std::max(-most[d == 3], std::min(most[d == 3], above[c][d] + 0.02*((d < 3 ? state[c].u[d] : state[c].th) - met[d]/double(m))));
                 }
-                if (m > 1) { Rng r(seed, step, 0x200000000ull + c); col(a, int(m), r1, dt, r, gmax[c], keep.empty() ? nullptr : &keep[c], share, n); }
+                else if (m > 1) col(a, int(m), r1, dt, r, gmax[c], keep.empty() ? nullptr : &keep[c], part, n);
                 if (moments) add(&sum[size_t(c)*NM], a, m, 0.5*r1);
             }
             #pragma omp critical

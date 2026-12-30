@@ -227,6 +227,8 @@ BGK is no Fokker-Planck model: there a molecule loses its velocity at once, here
 | entry of `kinetic` | meaning | default |
 |---|---|---|
 | `particlesPerCell` | in a cell of medium volume at the density of `reference`. The mass of a particle follows the volume of its cell in steps of two | 100 |
+| `weights` | `mass`: the mass of a particle follows the mass of the gas in its cell in the fields that the run begins from. All cells then hold about `particlesPerCell`, also where the gas is much denser than elsewhere, as in front of a body in a fast stream | `volume` |
+| `order` | 2, with `ESFP`: the step of second order for cells and time steps longer than the mean free path and the collision time (below) | 1 |
 | `startSteps`, `steps` | time steps before the means, and for them | 2000, 10000 |
 | `blocks` | parts of `steps`, whose scatter gives the standard errors | 10 |
 | `timeStep` | fixed time step; without it `relaxationShare` of the shortest mu/p and `cellShare` of the shortest time through a cell or a third of a mean free path, whichever of these two is longer; at most 3 % of the way through the domain | 0.2; 0.3 |
@@ -243,7 +245,7 @@ Cells may have any shape. Those with warped faces or a re-entrant corner, as sna
 |---|---|---|---|---|---|---|---|
 | `DSMC` | +0.6, +0.5, +0.7 | -0.1, +0.2 | -0.4, -1.0 | 0.0 | -0.4 | -0.5, +0.9, +0.4 | -0.3, +1.0, +0.4 |
 | `ESFP` | -1.9, -3.5, +1.1 | -0.2, -1.4 | +0.3, -1.4 | -0.5 | +2.5 | +2.5, -2.4, +0.7 | +2.2, -2.1, -1.2 |
-| `cubicFP` | -1.0, -1.5, -0.2 | 0.0, +1.1 | -1.6, -3.1 | -0.5 | +1.1 | -21.8, -2.9, +4.8 | -29.3, -2.0, +4.4 |
+| `cubicFP` | -1.3, -1.9, -0.2 | +1.2, +1.5 | -1.9, -3.2 | -0.6 | +0.8 | -21.1, -3.1, +4.7 | -28.8, -1.6, +4.0 |
 | `quadraticEFP` | -1.7, -2.8, +0.5 | -0.4, -0.3 | -1.7, -1.1 | +0.4 | +1.9 | -5.7, -3.3, +6.4 | -9.2, -1.8, +5.9 |
 | `linearFP` | +0.3, +7.4, -13.2 | +0.5, -11.5 |  | -30.1 |  | -25.1, +32.8, -28.8 | -27.4, +35.3, -26.2 |
 | `SBGK` | +0.1, -0.4, +1.1 | +0.6, +0.6 | +0.6, +1.0 | +0.1 | -0.1 | -4.1, -0.6, +1.1 | -6.4, +1.9, -1.6 |
@@ -268,15 +270,93 @@ In slow flow along a channel (body force 0.1 RT/L) the flow rate agrees with the
 
 Without collisions (`cylinderFree`) drag and heat of the cylinder at Mach 2 are 0.2 % above the exact values.
 
+**Against the short course of E. Jun** (KAIST; "Kinetic modeling", DSMC25, Santa Fe 2025 [28]): argon at Kn 0.01 across a cylinder of 0.3048 m at Mach 2, 10 and 25 and along a flat plate at Mach 5. The slides show loads, lines and pictures from [27, 30, 31, 33, 34]; the numbers and the points read from the pictures are in
+`validation/reference/jun_*.csv`, the flows in `validation/jun_flows.py`. The slides do not name pressure, temperatures and molecules. For the cylinder they are taken from Lofthouse, Boyd and Wright [29], whose case it is: 200 K, 2.818e-5 kg/m^3, wall at 500 K (at Mach 25 1500 K, at Mach 2 300 K after
+the colours), variable hard spheres of 3.595e-10 m at 1000 K with omega 0.734. For the plate, 300 K for stream and plate and the argon of SPARTA's file `ar.vhs` give the loads that the slide has for DSMC within 0.2 %; with the molecules of the cylinder both are 7 % lower.
+
+Cylinder at Mach 10 on 22 400 cells with 30 particles in each, loads per metre with both halves; slide 98 has 39.42 N/m and 37.88 kW/m^2 for DSMC. Last columns: how far ahead of DSMC the temperature on the line in front of the cylinder passes a value, in mm, here and on the slides (122 for the BGK models, 68 for the others, 74 for G26):
+
+| model | drag, % | heat flux in front, % | heat, % | 440 K | 1000 K | 3000 K |
+|---|---|---|---|---|---|---|
+| `DSMC` | 40.0 N/m | 38.2 kW/m^2 | 11.59 kW/m | | | |
+| `ESFP` | +0.2 | +5.2 | +1.2 | -1.2 (-2.2) | -0.9 (0.0) | -0.6 (0.0) |
+| `cubicFP` | +0.9 | -0.6 | -3.7 | +3.2 (+55.6) | +8.9 (+14.8) | -2.0 (-2.2) |
+| `quadraticEFP` | -0.1 | +1.0 | +1.2 | +8.8 (+9.1) | +4.3 (+4.5) | +0.2 (0.0) |
+| `quadraticEFP`, `production G26` | -0.4 | +5.4 | +0.6 | -6.2 (-2.6) | -1.1 (+0.7) | +0.2 (+0.8) |
+| `linearFP` | +1.3 | -30.5 | -27.9 | -4.8 | -1.4 | +1.9 |
+| `SBGK` | +1.0 | -2.1 | -0.6 | +2.1 (+2.4) | +1.5 (+0.9) | +0.9 (-0.1) |
+| `ESBGK` | +0.1 | +0.6 | +0.9 | +6.5 (+14.5) | +4.0 (+6.0) | -0.6 (-1.5) |
+| `BGK` | +1.1 | -18.6 | -17.0 | -0.7 (+5.8) | +0.5 (+2.2) | +0.5 (+0.7) |
+
+- DSMC has the drag of the slide within 1.5 %, the heat flux in front within 1 %, and shear stress and heat flux along the surface within 3.2 and 1.3 % of their largest values. The temperature passes 1000 K 116 mm in front of the cylinder; for the same case the slides have 114 mm (slide 74), 119 (122), 120 and 125 (68). The models are therefore compared with the DSMC of the same picture.
+- The Fokker-Planck models stand as on the slides: `ESFP` lies on DSMC, `quadraticEFP` warms up too early by the same length, and `production G26` takes that away. The 5 % too much heat flux in front with `ESFP` come from the cells at the wall: with `order 2` it is within 1 % even on cells of 4 mm (below). Of the BGK models `ESBGK` warms up first, and `BGK` has a boundary layer 300 K too hot, here as there.
+- `cubicFP` has a band of warm gas ahead of the shock that ends abruptly, on slide 68 0.60 diameters in front of the cylinder at Mach 10 and 25. Here it ends as abruptly, but at 0.42 diameters at Mach 10 and 0.45 at Mach 25: its length grows with the number of particles in a cell (below).
+- With the BGK models and `cubicFP` the warm gas ahead of the shock depends on the number of particles in a cell, which the slides do not name. Plane shock at Mach 10 in the same gas (`jun10plane30`, `jun10plane200`, `jun10plane800`), distance from 440 K to 3000 K in mm:
+
+| model | 30 in a cell | 200 | 800 | slides 68 and 122 |
+|---|---|---|---|---|
+| `DSMC` | 18 | 18 |  | 18 |
+| `ESFP` | 18 | 20 |  | 15 |
+| `quadraticEFP` | 25 | 28 |  | 29 |
+| `SBGK` | 19 | 28 |  | 21 |
+| `BGK` | 17 | 31 | 35 | 23 |
+| `ESBGK` | 26 | 48 | 54 | 34 |
+| `cubicFP` | 24 | 49 | 58 | 75 |
+
+For the BGK models the slides lie between 30 and 200 particles, and with 200 the models stand in the order of slide 122; for `cubicFP` the slide lies beyond 800. A step of the BGK models keeps the energy of a cell by scaling its velocities; a fast molecule among few others thereby slows down 1.4 times too fast, with 30 or 200 particles. With 800 the rate is right. Ahead of strong shocks take several hundred. DSMC, `ESFP` and `quadraticEFP` do not need that.
+
+Cylinder at Mach 25, 30 particles in a cell, against slide 68: loads relative to DSMC (253 N/m, 776 kW/m^2 in front, 226 kW/m), and how far ahead of DSMC the temperature on the line in front of the cylinder passes two values, in diameters, here and on the slide, where one pixel is 0.007:
+
+| model | drag, % | heat flux in front, % | heat, % | 2667 K | 10667 K |
+|---|---|---|---|---|---|
+| `ESFP` | -0.3 | -2.0 | -0.7 | -0.004 (-0.007) | +0.002 (-0.007) |
+| `cubicFP` | -0.8 | -5.8 | -5.2 | +0.030 (+0.175) | +0.025 (+0.007) |
+| `quadraticEFP` | -1.2 | -4.7 | -1.7 | +0.042 (+0.037) | +0.018 (+0.015) |
+
+At Mach 2 the temperature of all three models passes 240 to 380 K within 0.01 diameters of DSMC, on the slide within one pixel. The slide shows pictures only; those of Cubic-FP and ES-FP at Mach 10 and 25 stand in each other's place, as the scales of the temperature tell.
+
+Flat plate at Mach 5, both sides, against slide 61:
+
+| model | drag, N/m | slide 61 | heat, W/m | slide 61 |
+|---|---|---|---|---|
+| `DSMC` | 1.453 | 1.452 | 1171 | 1169 |
+| `ESBGK` | 1.487 | 1.497 | 1196 | 1204 |
+| `ESFP` | 1.458 | 1.472 | 1168 | 1175 |
+
+The slide prints 1.4 % as the difference between ES-BGK and DSMC in the heat; from its own numbers it is 3.0 %.
+
+Slide 98 also has a coarse grid, cells of 4 mm and steps of 1e-6 s (`jun10coarse`). At the wall that is 50 mean free paths and 5 collision times:
+
+| method | drag, N/m | on the slide | heat flux in front, kW/m^2 | on the slide |
+|---|---|---|---|---|
+| `ESFP` with `order 2` | 39.98 | 39.50 | 37.9 | 37.95 |
+| `ESFP` | 40.77 | 39.12 | 51.1 | 43.68 |
+| `DSMC` | 41.67 | 39.80 | 53.5 | 40.87 |
+
+The step of second order gives the loads of the fine grid, and for the same time of flow it needs 4.8 times less computing time than `DSMC` there; slide 98 has 3.6 times. The two methods of first order put more heat into the cylinder here than on the slide, which does not say how its cells lie at the wall.
+
+![Cylinder at Mach 10 against slides 98 and 122: temperature in front of it, shock of the BGK models, heat flux and shear stress](validation/jun_mach10.png)
+
+![Temperature around the cylinder at Mach 2, 10 and 25 with three Fokker-Planck models below and DSMC above, as on slide 68](validation/jun_slide68.png)
+
+Not compared: the slides on mixtures, diatomic gases, the hybrid of DSMC and Fokker-Planck and the cavity at Reynolds number 1000 with reconstruction by polynomials (78 to 89, 105 to 115, 127, 128), for which the program has no models.
+
 **Few particles.** Every step keeps momentum and energy of a cell to rounding. That is not enough: with the usual algorithms a gas at rest between walls of temperature 1 does not have the temperature 1. With 25 particles in a cell it was 1.024 with `ESFP`, 0.982 with `cubicFP`, 0.984 with `quadraticEFP` and 1.006 with `BGK`,
 with 100 particles 1.007, 0.991, 0.995 and 1.003. In a cavity whose lid moves at Mach 0.3 the temperature varies by 2 % in all. Here the steps are built so that the equilibrium of any number of particles stays what it is (`src/collide.H` says how), and the temperature is 1 within 0.003 for all models with 25 particles. Small cells hold lighter particles: one that enters is doubled, and its copy goes on up to 50 steps later, since two side by side
 with the same velocity change the temperature around them too.
 The rates at which stress and heat flux decay are right within 1 % with 100 particles in a cell; with 25 the heat flux of the BGK models decays 5 to 8 % too fast, that of the others within 2 % of its rate.
+The drift of `cubicFP` grows with the square and the cube of the velocity. In the usual step it throws molecules that are much faster than the others beyond their aim, and with 30 to 100 particles in a cell these warm the undisturbed stream ahead of a strong shock (230 to 270 K instead of 200 K in front of a cylinder at Mach 10). Here that drift is bounded.
 
-**Tests.** `tests/kinetic/Alltest` (no OpenFOAM, three minutes): decay of stress and heat flux with every model, gas at rest with every model, exact solutions without collisions (heat and friction between two plates, streams through openings, a vacuum), moments up to the fourth order.
-`python3 validation/run.py cavity0.1_Ma1 shock8 --models DSMC ESFP SBGK` compares with DSMC: `cavity0.1_Ma1`, `cylinder0.25`, `cylinder0.25_Ma5`, `heated`, `duct`, `shock4`, `shock8`, `spheres8`, `channelForce`, `cylinderFree`. The numbers of these runs are in `validation/kinetic.csv`.
+**Large cells and long steps.** `kinetic { model ESFP; order 2; }` with a `timeStep` or a larger `relaxationShare` takes the scheme of Kim, Park and Jun [31]: stress and heat flux fall in a step x = p dt/mu by (2 - x)/(2 + x) and (2 - Pr x)/(2 + Pr x), and a particle
+meets the gas of the cell in which a random point beside it lies [32]. Added here: next to a wall it also meets the gas at the wall, and velocity and temperature at the centre of mass of a cell are such that the mean over its particles is that of the cell. In a channel with a body
+force on ten cells of 5.6 mean free paths, with steps of 1.5 mu/p, the mean velocity is within 2 % of the solution on fine cells, and so is the heat between two plates; first order has 43 % less velocity and 51 % more heat. For the cylinder at Mach 10 see `jun10coarse` above.
 
-**What it does not do.** Wedge meshes, more than one node, mixtures and molecules that rotate. The cells have to be smaller than the mean free path and the time step shorter than the collision time, as in DSMC: second-order steps for large cells are not in yet.
+**Tests.** `tests/kinetic/Alltest` (no OpenFOAM, three minutes): decay of stress and heat flux with every model, gas at rest with every model, exact solutions without collisions (heat and friction between two plates, streams through openings, a vacuum), moments up to the fourth order,
+the step of second order on large cells.
+`python3 validation/run.py cavity0.1_Ma1 shock8 --models DSMC ESFP SBGK` compares with DSMC: `cavity0.1_Ma1`, `cylinder0.25`, `cylinder0.25_Ma5`, `heated`, `duct`, `shock4`, `shock8`, `spheres8`, `channelForce`, `cylinderFree`. The flows of the short course are `jun10`, `jun25` (run with `--effort 0.5`), `jun2` (`--effort 0.3`), `jun10coarse`, `junplate` and the plane shocks;
+`validation/jun_figures.py` draws the two figures. The numbers of all these runs are in `validation/kinetic.csv`.
+
+**What it does not do.** Wedge meshes, more than one node, mixtures and molecules that rotate. The cells have to be smaller than the mean free path and the time step shorter than the collision time, as in DSMC, but for `ESFP` with `order 2`.
 Flow much slower than the molecules is lost in noise; take R13 or R26 there.
 
 ## Equations
@@ -838,3 +918,10 @@ endorsed by OpenCFD Limited.
 25. J. Mathiaud, L. Mieussens, A Fokker-Planck model of the Boltzmann equation with correct Prandtl number, J. Stat. Phys. 162 (2016) 397.
 26. M. H. Gorji, M. Torrilhon, Entropic Fokker-Planck kinetic model, J. Comput. Phys. 430 (2021) 110034.
 27. S. Kim, E. Jun, A stochastic particle Fokker-Planck method with nonlinear production terms for a variable hard-sphere gas, Phys. Fluids 34 (2022) 086111.
+28. E. Jun, Kinetic modeling, short course at DSMC25, Santa Fe 2025.
+29. A. J. Lofthouse, I. D. Boyd, M. J. Wright, Effects of continuum breakdown on hypersonic aerothermodynamics, Phys. Fluids 19 (2007) 027105.
+30. S. Kim, M. H. Gorji, E. Jun, Critical assessment of various particle Fokker-Planck models for monatomic rarefied gas flows, Phys. Fluids 35 (2023) 046117.
+31. S. Kim, W. Park, E. Jun, A second-order particle Fokker-Planck model for rarefied gas flows, Comput. Phys. Commun. 304 (2024) 109323.
+32. F. Fei, Y. Ma, J. Wu, J. Zhang, An efficient algorithm of the unified stochastic particle Bhatnagar-Gross-Krook method for the simulation of multi-scale gas flows, Adv. Aerodyn. 3 (2021) 18.
+33. W. Park, S. Kim, M. Pfeiffer, E. Jun, Evaluation of stochastic particle Bhatnagar-Gross-Krook methods with a focus on velocity distribution function, Phys. Fluids 36 (2024) 027113.
+34. S. Kim, W. Park, E. Jun, A comparative study of CFD and kinetic models for rarefied gas flows, J. Korean Soc. Aeronaut. Space Sci. 51 (2023) 849.

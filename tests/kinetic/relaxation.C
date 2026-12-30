@@ -36,6 +36,28 @@ static Sums sums(const std::vector<Particle>& p, int cells, int N)
     return t;
 }
 
+// two streams and a skewed part; the same mean and energy in every cell
+static std::vector<Particle> skewed(int cells, int N)
+{
+    std::vector<Particle> p(size_t(cells)*N);
+    #pragma omp parallel for
+    for (int k = 0; k < cells; ++k)
+    {
+        Rng g(7, 1, k);
+        Particle* a = &p[size_t(k)*N];
+        double u[3] = {0, 0, 0}, e = 0;
+        for (int i = 0; i < N; ++i)
+        {
+            const double b = g.u() < 0.2 ? 1.6 : -0.4;
+            a[i].v[0] = b + std::sqrt(0.4)*g.n(); a[i].v[1] = 0.35*b + std::sqrt(0.7)*g.n(); a[i].v[2] = std::sqrt(0.5)*g.n();
+            for (int d = 0; d < 3; ++d) u[d] += a[i].v[d]/N;
+        }
+        for (int i = 0; i < N; ++i) for (int d = 0; d < 3; ++d) { a[i].v[d] -= u[d]; e += a[i].v[d]*a[i].v[d]; }
+        for (int i = 0; i < N; ++i) for (int d = 0; d < 3; ++d) a[i].v[d] *= std::sqrt(3.0*N/e);
+    }
+    return p;
+}
+
 int main(int argc, char** argv)
 {
     const int cells = argc > 1 ? atoi(argv[1]) : 20000, N = argc > 2 ? atoi(argv[2]) : 200;
@@ -51,23 +73,8 @@ int main(int argc, char** argv)
         Gas gas; gas.mu0 = 1; gas.omega = c.omega;
         const Collisions col(modelOf(c.model), productionOf(c.production), gas);
         if (col.model == Model::DSMC && x > 0.1) continue;
-        std::vector<Particle> p(size_t(cells)*N);
+        std::vector<Particle> p = skewed(cells, N);
         std::vector<double> gmax(cells, 0.0);
-        #pragma omp parallel for
-        for (int k = 0; k < cells; ++k)
-        {
-            Rng g(7, 1, k);
-            Particle* a = &p[size_t(k)*N];
-            double u[3] = {0, 0, 0}, e = 0;                      // two streams and a skewed part; the same mean and energy in every cell
-            for (int i = 0; i < N; ++i)
-            {
-                const double b = g.u() < 0.2 ? 1.6 : -0.4;
-                a[i].v[0] = b + std::sqrt(0.4)*g.n(); a[i].v[1] = 0.35*b + std::sqrt(0.7)*g.n(); a[i].v[2] = std::sqrt(0.5)*g.n();
-                for (int d = 0; d < 3; ++d) u[d] += a[i].v[d]/N;
-            }
-            for (int i = 0; i < N; ++i) for (int d = 0; d < 3; ++d) { a[i].v[d] -= u[d]; e += a[i].v[d]*a[i].v[d]; }
-            for (int i = 0; i < N; ++i) for (int d = 0; d < 3; ++d) a[i].v[d] *= std::sqrt(3.0*N/e);
-        }
         const Sums a = sums(p, cells, N);
         const int steps = int(std::lround(1/x));
         Counters n;
@@ -94,6 +101,31 @@ int main(int argc, char** argv)
         else printf("                      ");
         const bool kept = std::fabs(b.e - a.e) < 1e-12 && std::fabs(b.m - a.m) < 1e-12;
         printf(" | %.1e %.1e %s  few %ld limited %ld\n", std::fabs(b.e - a.e), std::fabs(b.m - a.m), kept ? "ok" : "BAD", n.few, n.limited); bad += !kept;
+    }
+    printf("ESFP of second order: what one step x leaves of stress s11, s12 and heat flux (exact)\n");
+    for (const double x : {0.5, 1.5, 4.0})
+    {
+        const Collisions col(Model::ESFP, Production::Maxwell, Gas(), 2);
+        std::vector<Particle> p = skewed(cells, N);
+        const Sums a = sums(p, cells, N);
+        #pragma omp parallel for
+        for (int j = 0; j < cells; ++j)
+        {
+            Rng g(13, 1, j);
+            Counters n;
+            Moments keep = {};
+            Collisions::Local o = {};
+            Collisions::Met m;
+            double met[4] = {0, 0, 0, 0};
+            o.th = 1;
+            col.local(&p[size_t(j)*N], N, 1, x, keep, 1, o, n);
+            m.q = &o;
+            col.second(&p[size_t(j)*N], N, o.u, o.th, g, [&](const double*) { return m; }, met, n);
+        }
+        const Sums b = sums(p, cells, N);
+        const double s = (2 - x)/(2 + x), q = (2 - 2*x/3)/(2 + 2*x/3), r1 = b.s11/a.s11, r2 = b.s12/a.s12, r3 = b.q/a.q;
+        const bool ok = std::fabs(r1 - s) < 0.015 && std::fabs(r2 - s) < 0.015 && std::fabs(r3 - q) < 0.015 && std::fabs(b.e - a.e) < 1e-12 && std::fabs(b.m - a.m) < 1e-12;
+        printf("  x %.2f: %.4f %.4f %.4f (%.4f %.4f) | energy, momentum %.1e %.1e %s\n", x, r1, r2, r3, s, q, std::fabs(b.e - a.e), std::fabs(b.m - a.m), ok ? "ok" : "BAD"); bad += !ok;
     }
     printf(bad ? "%d checks FAILED\n" : "all checks passed\n", bad);
     return bad;
