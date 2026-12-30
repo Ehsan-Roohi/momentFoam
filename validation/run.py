@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
-"""Runs momentFoamR13 and momentFoamR26 and compares them with DSMC (square cavity with a moving lid, cavity heated from below, lid-driven cube, square duct, backward step, grain),
+"""Runs momentFoamR13, momentFoamR26 and momentFoamKinetic and compares them with DSMC (square cavity with a moving lid, cavity heated from below, lid-driven cube, square duct, backward step, grain),
 with a discrete-velocity solution (channel) and with exact solutions of the linear equations (channel, Couette flow), and momentFoamR13 with the published R13 code fenicsR13. The flows of yang_flows.py
 are compared with solutions of kinetic models by discrete velocities.
 
     . <OpenFOAM>/etc/bashrc
     python3 validation/run.py [flow ...] [--models R13 R26 R26g] [--cells n] [--threads 2] [--keep folder [--reuse]] [--csv file]
+    python3 validation/run.py cavity0.1_Ma1 shock4 shock8 cylinder0.25 cylinder0.25_Ma5 heated duct --models DSMC BGK ESBGK SBGK linearFP ESFP cubicFP quadraticEFP quadraticEFP-G26 [--effort 1]
 
-flows: cavity0.05 cavity0.1 cavity0.2 cavity0.4 cavity0.7 cavity1 cavity2 cavity5 cavity0.1_Ma1 cavity0.4_Ma1 cavity1_Ma1 cylinder0.25 cylinder0.4 cylinder0.5 cylinder1 cylinder0.25_Ma5 subsonic0.05 subsonic0.07 slow heated cube duct step grain grain_slow grain_Ma2 yang0.01 yang0.1 channel couette heatedLinear stepLinear
+flows: cavity0.05 cavity0.1 cavity0.2 cavity0.4 cavity0.7 cavity1 cavity2 cavity5 cavity0.1_Ma1 cavity0.4_Ma1 cavity1_Ma1 cylinder0.25 cylinder0.4 cylinder0.5 cylinder1 cylinder0.25_Ma5 subsonic0.05 subsonic0.07 cylinderFree slow shock2 shock4 shock6 shock8 spheres8 heated cube duct step grain grain_slow grain_Ma2 yang0.01 yang0.1 channel channelForce couette heatedLinear stepLinear
        and in yang_flows.py pressure lid0.1 lid0.3 lid0.5 lid1 gradient0.01 gradient0.1 gradient0.5 beam0.1 beam0.5 beam1 radiometer0.1 radiometer0.5 radiometer1 square squares0.02 squares0.04 squares0.06 squares0.09  (all: about an hour and a half on two cores, 33 minutes of them for grain_Ma2 with R26)
 
 Units of all results: length L, density rho0, temperature T0, velocity sqrt(R T0), pressure and stress p0, heat flux p0 sqrt(R T0).
@@ -61,12 +62,20 @@ mergeTolerance 1e-6;
 """
 
 
+# models of momentFoamKinetic: entries of the sub-dictionary kinetic; quadraticEFP also with the production terms of Grad's 13 and 26 moments for variable hard spheres
+KINETIC = dict({m: 'model %s;' % m for m in ('DSMC', 'BGK', 'ESBGK', 'SBGK', 'linearFP', 'ESFP', 'cubicFP', 'quadraticEFP')}, **{'quadraticEFP-' + g: 'model quadraticEFP; production %s;' % g for g in ('G13', 'G26')})
+def particles(perCell, start, steps):
+    """numbers of particles per cell and of time steps before and during the means, the latter times --effort"""
+    return 'particlesPerCell %d; startSteps %d; steps %d; blocks 10;' % (perCell, start, max(int(steps*OPT.effort), 100))
+
+
 SOLVED = {}
-def solve(name, model, mesh, properties, stl=None, inside=None, solution='', start=None, snappy=None):
+def solve(name, model, mesh, properties, stl=None, inside=None, solution='', start=None, snappy=None, kinetic=None):
     """makes the case, the mesh, runs the program; returns the fields and the loads of the patches, None if it does not converge. stl: a body that snappyHexMesh cuts out of the
     block mesh, with cells of half the size at its surface (or as snappy says); inside: a point in the gas; solution: entries of system/momentSolution;
-    start: a solution on the same mesh to begin with"""
-    exe = 'momentFoam' + model.rstrip('g'); case = os.path.join(OPT.keep, name + '_' + model); done = r'%s converged: ([\d.eE+-]+) s, max\|r\| ([\d.eE+-]+)' % exe
+    start: a solution on the same mesh to begin with; kinetic: numbers of particles and steps for the models of momentFoamKinetic"""
+    if model in KINETIC: properties += 'kinetic { %s %s }\n' % (KINETIC[model], kinetic or particles(100, 4000, 10000))
+    exe = 'momentFoam' + ('Kinetic' if model in KINETIC else model.rstrip('g')); case = os.path.join(OPT.keep, name + '_' + model); done = r'%s converged: ([\d.eE+-]+) s, max\|r\| ([\d.eE+-]+)' % exe
     if case in SOLVED: return SOLVED[case]
     if OPT.reuse and os.path.exists(case + '/log.' + exe):
         m = re.search(done, open(case + '/log.' + exe).read())
@@ -90,7 +99,7 @@ def solve(name, model, mesh, properties, stl=None, inside=None, solution='', sta
 
 def read_case(case, exe):
     """fields and loads of the patches of a finished case"""
-    t = last(case); f = {k: read(os.path.join(case, t, k)) for k in ('rho', 'T', 'U', 'q', 'sigma')}
+    t = last(case); f = {k: read(os.path.join(case, t, k)) for k in ('rho', 'T', 'U', 'q', 'sigma') + (('rhoError', 'TError', 'UError', 'qError', 'sigmaError') if exe.endswith('Kinetic') else ())}
     d = os.path.join(case, 'postProcessing', exe); d = os.path.join(d, max(os.listdir(d), key=float), 'patches.csv')
     return dict(f=f, case=case, patches={r['patch']: {k: float(v) for k, v in r.items() if k != 'patch'} for r in csv.DictReader(open(d))})
 
@@ -160,13 +169,13 @@ def cavity(model, Kn, Ma=None):
     R26g is R26 with the gradients alone in its last closures (closureProducts 0). With their products of moments and gradients no solution is found here beyond Kn 0.5 or with a fast lid.
     The fast lid is reached in steps, each from the solution before it"""
     if model == 'R26' and (Kn > 0.5 or Ma): return
-    N = OPT.cells or 64; tag = '_Ma%g' % Ma if Ma else ''; name, flow = 'cavity%g' % Kn + tag, 'cavity Kn %g' % Kn + (' Mach %g' % Ma if Ma else ''); x = centres(N)
+    own = model in KINETIC; N = OPT.cells or (40 if own else 64); tag = '_Ma%g' % Ma if Ma else ''; name, flow = 'cavity%g' % Kn + tag, 'cavity Kn %g' % Kn + (' Mach %g' % Ma if Ma else ''); x = centres(N)
     names = ('ux', 'uy', 'T', 'rho', 'sxy', 'sxx', 'syy', 'qx', 'qy'); P = cavity_lines(Kn, tag); o = []
-    r = None; done = OPT.reuse and os.path.exists(os.path.join(OPT.keep, name + '_' + model, 'log.momentFoam' + model.rstrip('g')))
+    r = None; done = own or OPT.reuse and os.path.exists(os.path.join(OPT.keep, name + '_' + model, 'log.momentFoam' + model.rstrip('g')))
     for M in (() if done else STEPS) + (Ma,) if Ma else (None,):                                                       # lu: several times faster than the incomplete factorization from Kn 0.2 on
         r = solve(name if M == Ma else 'cavity%g_Ma%g' % (Kn, M), model, box(N, N, 1, 1, 1, 0.1, dict(lid=('wall', 'y1'), walls=('wall', 'x0 x1 y0'), frontAndBack=('empty', 'z0 z1'))),
                   'gas { viscosity %.12g; }\nmeanDensity 1; %s\nboundary { lid { type wall; T 1; U (%.12g 0 0); } walls { type wall; T 1; } }\n' % (mu(Kn), 'closureProducts 0;' if model == 'R26g' else '', M*np.sqrt(5/3) if M else 0.40019264),
-                  solution='preconditioner lu;\n', start=r)
+                  solution='preconditioner lu;\n', start=r, kinetic=particles(100, 4000, 10000) if Ma else particles(400, 4000, 40000))
         if not r: return
     for c in names if P else ():
         s, v, h = P[c]; o.append((c, difference(linear((x, x), cells(r, c, (N, N)), (np.where(h, 0.5, s), np.where(h, s, 0.5))), v))); result(flow, model, N, r, c + ', center lines', o[-1][1], unit='% of range, DSMC')
@@ -250,14 +259,14 @@ def cylinder(model, Kn, Ma):
     R26 at Mach 2 is reached at Kn 0.4 in steps from Kn 0.25, on 96 cells along the radius and with the boundary at ten diameters: with 48 the solution ends at Kn 0.355, and what is found beyond belongs to a branch that finer meshes
     do not have. At Kn 0.45 no solution without first-order dissipation was found; at Kn 0.5 and 1 15 % of it is kept, with the boundary at ten diameters. At Mach 5 and Kn 0.25 there was none with 15 or 30 %"""
     if model == 'R26' and Ma > 2: return
-    n = OPT.cells or 48; r = None; rest = model == 'R26' and Kn > 0.4; far = (10, 80); way = [((n, n//3, *(far if Kn == 1 or Ma > 2 or rest else (5, 40))), Kn)]
+    n = OPT.cells or 48; r = None; rest = model == 'R26' and Kn > 0.4; far = (10, 80); way = [((n, n//3, *(far if (Kn == 1 or Ma > 2 or rest) and model not in KINETIC else (5, 40))), Kn)]
     if model == 'R26' and Kn == 0.4 and not OPT.cells:
         way = [((48, 16, 5, 40), .25)] + [((48, 16, *far), k) for k in (.25, .3, .33, .35)] + [((i, max(16, round(i/3)), *far), .35) for i in (51, 54, 57, 60, 66, 72, 78, 84, 96)] + [((96, 32, *far), k) for k in (.36, .37, .38, .4)]; n = 96
     for i, (M, k) in enumerate(way):
         name = 'cylinder%g%s' % (k, '' if Ma == 2 else '_Ma%g' % Ma) + ('' if i in (0, len(way) - 1) else '_%d_%g' % (M[0], M[2])); s = r
         if r and M != way[i-1][0]: s = dict(case=tempfile.mkdtemp(), seconds=r['seconds']); on_ring(r['case'], way[i-1][0], M, Ma, s['case'] + '/1')
         r = solve(name, model, ring(*M), 'gas { viscosity %.12g; }\nboundary { cylinder { type wall; T 1; } stream { type freeStream; p 1; T 1; U (%.12g 0 0); } }\n' % (mu(k), Ma*np.sqrt(5/3)),
-                  solution='tolerance 1e-7; preconditioner lu;%s\n' % (' dissipationStages (8 4 1 0.3 0.15);' if rest else ' startMach 100; dissipationStages (0);' if r else ''), start=s)
+                  solution='tolerance 1e-7; preconditioner lu;%s\n' % (' dissipationStages (8 4 1 0.3 0.15);' if rest else ' startMach 100; dissipationStages (0);' if r else ''), start=s, kinetic=particles(100, 5000, 5000))
         if not r: return
     g = r['patches']['cylinder']; k = np.pi/g['area']; flow = 'cylinder Mach %g Kn %g' % (Ma, Kn); D = [d for d in csv.DictReader(l for l in open(REF + '/cylinder.csv') if l[0] != '#') if (float(d['Kn']), float(d['Mach'])) == (Kn, Ma)][0]; o = []
     for q, v, e in (('drag', g['Fx']*k, 'p D, DSMC'), ('heat', g['heat']*k, 'p sqrt(RT) D, DSMC')): d = float(D[q]); result(flow, model, 4*n*(n//3), r, q, v, d, e + (', with 15 % of the first-order dissipation' if rest else '')); o.append('%s %.4f (DSMC %.4f, %+.1f %%)' % (q, v, d, 100*(v/d - 1)))
@@ -319,17 +328,94 @@ def slow(model):
         line('slow', model, n*m, r, 'Kn %g Re 0.5: drag coefficient %.2f%s' % (Kn, c, ''.join(' (%s %.2f)' % ('DSMC' if M == 'DSMC' else 'their ' + M, y) for M, y in ref.items())))
 
 
+def noise(r, c, ref):
+    """standard error of the means over the particles, root of the mean square over the cells, in the units of difference()"""
+    f, i = COMP[c]; return 100*np.sqrt(np.mean(r['f'][f + 'Error'][''][:, i]**2))/np.ptp(ref[np.isfinite(ref)])
 def fields(flow, model, N, r, axes, G, R, points, names):
     o = []
-    for c in names: o.append((c, difference(linear(axes, G(c), points), R[c]))); result(flow, model, N, r, c, o[-1][1], unit='% of range, DSMC')
-    return ' '.join('%s %.2f' % a for a in o)
+    for c in names:
+        o.append('%s %.2f' % (c, difference(linear(axes, G(c), points), R[c]))); result(flow, model, N, r, c, float(o[-1].split()[1]), unit='% of range, DSMC')
+        if model in KINETIC: e = noise(r, c, R[c]); o[-1] += ' (%.2f)' % e; result(flow, model, N, r, c + ', standard error of the particles', e, unit='% of range, DSMC')
+    return ' '.join(o) + ('; in brackets the standard error of the particles' if model in KINETIC else '')
 def reference(name): z = np.load(REF + '/%s.npz' % name); return {k: z[k].astype(float) for k in z.files}
+
+
+def channel_particles(model):
+    """body force 0.1 RT/L along a plane channel, only for BGK and SBGK: flow rate and heat along the channel per unit of the force against the linearised kinetic equation of the same model
+    (results/kinetic; BGK: Cercignani and Pagani 1966, reduced flow rate 1.5389 at delta = 1, that is at the viscosity 0.70711)"""
+    if model not in ('BGK', 'SBGK'): return
+    N = OPT.cells or 40; S = np.genfromtxt(os.path.join(HERE, '..', 'results', 'kinetic', 'channel_shakhov.csv'), delimiter=',', names=True)
+    for v, G, Q in ((np.sqrt(.5), 1.5389*np.sqrt(.5), np.nan),) if model == 'BGK' else [(k, *(float(np.interp(k, S['Kn'], S[c])) for c in ('flow_rate', 'heat_flow'))) for k in (0.1, 0.4)]:
+        r = solve('channelForce%g' % v, model, box(2, N, 1, 2/N, 1, 0.1, SLAB), 'gas { viscosity %.12g; }\nmeanDensity 1; acceleration (0.1 0 0);\nboundary { top { type wall; T 1; } bottom { type wall; T 1; } }\n' % v, kinetic=particles(400, 4000, 40000))
+        if not r: continue
+        g, h = 10*(cells(r, 'rho', (N, 2))*cells(r, 'ux', (N, 2))).mean(), 10*cells(r, 'qx', (N, 2)).mean(); flow = 'channel, viscosity %.4g' % v
+        result(flow, model, N, r, 'flow rate', g, G, 'per unit of the force, kinetic equation'); result(flow, model, N, r, 'heat along the channel', h, Q, 'per unit of the force, kinetic equation')
+        line('channel', model, N, r, 'viscosity %.4g: flow rate per unit of the force %.4f (kinetic equation %.4f, %+.1f %%)' % (v, g, G, 100*(g/G - 1)) + (', heat %.4f (%.4f, %+.1f %%)' % (h, Q, 100*(h/Q - 1)) if np.isfinite(Q) else ''))
+
+
+def shock_spheres(model, M=8):
+    """normal shock at Mach 8 in hard spheres (viscosity in proportion to the root of the temperature), where the production terms G13 and G26 are not those of Maxwell molecules. Reference: the model DSMC
+    of the same program on the same mesh, so that only the collisions differ"""
+    if model not in KINETIC: return
+    n = 320; r2, p2 = 4*M*M/(M*M + 3), (5*M*M - 1)/4; T2 = p2/r2; q2 = p2*np.sqrt(T2); x = -25 + (np.arange(n) + .5)*40/n; smooth = lambda y: np.convolve(np.pad(y, 2, 'edge'), np.ones(5)/5, 'valid'); o = []
+    get = lambda m: solve('shockSpheres%g' % M, m, box(n, 1, 1, 40, 0.125, 0.125, dict(inlet=('patch', 'x0'), outlet=('patch', 'x1'), sides=('symmetryPlane', 'y0'), top=('symmetryPlane', 'y1'), frontAndBack=('empty', 'z0 z1')), (-25, 0, 0)),
+              'gas { viscosity %.12g; viscosityExponent 0.5; }\ninitial { shock { position (0 0 0); thickness 4; } }\nfixedMass on;\nboundary { inlet { type freeStream; p 1; T 1; U (%.12g 0 0); } outlet { type pressureOutlet; p %.12g; } }\n' % (mu(1), M*np.sqrt(5/3), p2), kinetic=particles(300, 5000, 10000))
+    r, d = get(model), get('DSMC')
+    if not r or not d: return
+    def shape(r):
+        P = {c: cells(r, c, n) for c in ('rho', 'ux', 'T', 'sxx', 'qx')}; y = (smooth(P['rho']) - 1)/(r2 - 1); i = int(np.argmax(y > .5)); P['x'] = x - np.interp(.5, y[i-1:i+1], x[i-1:i+1]); return P
+    P, R = shape(r), shape(d); k = (R['x'] > -20) & (R['x'] < 8)
+    for q, f, e in (('thickness', lambda p: (r2 - 1)/np.gradient(smooth(p['rho']), p['x']).max(), 'lambda of the stream'), ('largest stress', lambda p: smooth(p['sxx']).max()/p2, 'p2'), ('largest heat flux', lambda p: -smooth(p['qx']).min()/q2, 'p2 sqrt(R T2)')):
+        result('normal shock Mach %g, hard spheres' % M, model, n, r, q, f(P), f(R), e + ', DSMC of momentFoamKinetic'); o.append('%s %.4f (DSMC %.4f, %+.1f %%)' % (q, f(P), f(R), 100*(f(P)/f(R) - 1)))
+    f = []
+    for c in ('rho', 'ux', 'T', 'sxx', 'qx'): f.append('%s %.2f (%.2f)' % (c, difference(np.interp(R['x'][k], P['x'], P[c]), R[c][k]), noise(r, c, R[c]))); result('normal shock Mach %g, hard spheres' % M, model, n, r, c, float(f[-1].split()[1]), unit='% of range, DSMC of momentFoamKinetic')
+    line('spheres%g' % M, model, n, r, ', '.join(o) + '; profiles, %: ' + ' '.join(f) + '; in brackets the standard error of the particles')
+
+
+def free_cylinder(model):
+    """the cylinder at Mach 2 without collisions, only DSMC (with a viscosity of 1e6 every model is the same): drag and heat against the closed formulas of free-molecular flow, integrated around the polygon of the mesh"""
+    if model != 'DSMC': return
+    from math import erf
+    n, U = OPT.cells or 48, 2*np.sqrt(5/3); r = solve('cylinderFree', model, ring(n, n//3, 5, 40), 'gas { viscosity 1e6; }\nboundary { cylinder { type wall; T 1; } stream { type freeStream; p 1; T 1; U (%.12g 0 0); } }\n' % U, kinetic=particles(100, 3000, 6000))
+    if not r: return
+    g = r['patches']['cylinder']; a = (np.arange(4*n) + .5)*2*np.pi/(4*n); A = g['area']/(4*n); s = -U*np.cos(a)/np.sqrt(2); E = np.array([erf(z) for z in s])      # normal (cos a, sin a) out of the cylinder; s: speed towards the wall
+    J = (np.exp(-s*s) + np.sqrt(np.pi)*s*(1 + E))/np.sqrt(2*np.pi); P = s*np.exp(-s*s)/np.sqrt(np.pi) + (s*s + .5)*(1 + E) + J*np.sqrt(np.pi/2); drag = A*(-P*np.cos(a) + J*U*np.sin(a)**2).sum()
+    heat = A*(J*(U*U/2 + 2.5) - np.exp(-s*s)/(2*np.sqrt(2*np.pi)) - 2*J).sum(); o = []
+    for q, v, d in (('drag', g['Fx'], drag), ('heat', g['heat'], heat)): result('cylinder Mach 2 without collisions', model, 4*n*(n//3), r, q, v, d, 'exact'); o.append('%s %.4f (exact %.4f, %+.2f %%)' % (q, v, d, 100*(v/d - 1)))
+    line('free', model, 4*n*(n//3), r, ', '.join(o))
+
+
+def shock(model, M):
+    """normal shock at Mach M in Maxwell molecules, domain of the DSMC, four cells per mean free path of the stream, only for the models of momentFoamKinetic (R13 and R26: README): thickness from the largest slope of the
+    density (means over five cells), largest stress and heat flux, profiles against the DSMC of results/dsmc. The profiles are laid upon each other at half of the density jump"""
+    if model not in KINETIC: return
+    a, b = (-20, 15) if M == 2 else (-40, 25); n = 4*(b - a); r2, p2 = 4*M*M/(M*M + 3), (5*M*M - 1)/4; x = a + (np.arange(n) + .5)*(b - a)/n
+    r = solve('shock%g' % M, model, box(n, 1, 1, b - a, 0.25, 0.25, dict(inlet=('patch', 'x0'), outlet=('patch', 'x1'), sides=('symmetryPlane', 'y0'), top=('symmetryPlane', 'y1'), frontAndBack=('empty', 'z0 z1')), (a, 0, 0)),
+              'gas { viscosity %.12g; }\ninitial { shock { position (0 0 0); thickness %g; } }\nfixedMass on;\nboundary { inlet { type freeStream; p 1; T 1; U (%.12g 0 0); } outlet { type pressureOutlet; p %.12g; } }\n' % (mu(1), 5 + M/2, M*np.sqrt(5/3), p2),
+              kinetic=particles(300, 5000, 10000))
+    if not r: return
+    D = np.genfromtxt(os.path.join(HERE, '..', 'results', 'dsmc', 'shock_M%g.csv' % M), delimiter=',', names=True); T2 = p2/r2; smooth = lambda y: np.convolve(np.pad(y, 2, 'edge'), np.ones(5)/5, 'valid'); q2 = p2*np.sqrt(T2)
+    def at(x, y): y = (smooth(y) - 1)/(r2 - 1); i = int(np.argmax(y > .5)); return x - np.interp(.5, y[i-1:i+1], x[i-1:i+1])
+    P = dict(rho=cells(r, 'rho', n), ux=cells(r, 'ux', n), T=cells(r, 'T', n), sxx=cells(r, 'sxx', n), qx=cells(r, 'qx', n)); R = dict(zip(P, (D[k] for k in ('rho', 'u', 'T', 'sigma_xx', 'q_x')))); x, X = at(x, P['rho']), at(D['xlambda'], R['rho'])
+    three = lambda x, p: ((r2 - 1)/np.gradient(smooth(p['rho']), x).max(), smooth(p['sxx']).max()/p2, -smooth(p['qx']).min()/q2); o = []; k = (X > -4*M - 5) & (X < 12)
+    for q, v, d, e in zip(('thickness', 'largest stress', 'largest heat flux'), three(x, P), three(X, R), ('lambda of the stream', 'p2', 'p2 sqrt(R T2)')): result('normal shock Mach %g' % M, model, n, r, q, v, d, e + ', DSMC'); o.append('%s %.4f (DSMC %.4f, %+.1f %%)' % (q, v, d, 100*(v/d - 1)))
+    f = []
+    for c in P: f.append('%s %.2f (%.2f)' % (c, difference(np.interp(X[k], x, P[c]), R[c][k]), noise(r, c, R[c]))); result('normal shock Mach %g' % M, model, n, r, c, float(f[-1].split()[1]), unit='% of range, DSMC')
+    line('shock%g' % M, model, n, r, ', '.join(o) + '; profiles, %: ' + ' '.join(f) + '; in brackets the standard error of the particles')
+    if M != 8 or model not in ('BGK', 'SBGK'): return
+    Z = reference('shock_kinetic'); t = last(r['case']); more = lambda c: read(os.path.join(r['case'], t, c))[''][:, 0]; P = dict(rho=P['rho'], u=P['ux'], T=P['T'], sigma=P['sxx'], q=P['qx'], m=more('mx'), R=more('R'), Delta=more('Delta'))
+    X = Z['x'] - Z['x'][0]; X = X - np.interp(.5*(1 + r2), Z[model + '_rho'], X); R = {c: np.interp(x, X, Z[model + '_' + c]) for c in P}; k = (x > -37) & (x < 12); o = []
+    for q, c, s in (('thickness', 'rho', 0), ('largest stress', 'sigma', 1), ('largest heat flux', 'q', -1)):
+        v, d = ((r2 - 1)/np.gradient(smooth(y[c]), x).max() if not s else (s*smooth(y[c])).max() for y in (P, R)); result('normal shock Mach 8, the same model', model, n, r, q, v, d, 'discrete velocities'); o.append('%s %+.1f %%' % (q, 100*(v/d - 1)))
+    f = []
+    for c in P: f.append('%s %.2f' % (c, difference(P[c][k], R[c][k]))); result('normal shock Mach 8, the same model', model, n, r, c, float(f[-1].split()[1]), unit='% of range, discrete velocities')
+    line('shock8', model, n, r, 'against the same model solved with discrete velocities: ' + ', '.join(o) + '; profiles, %: ' + ' '.join(f))
 
 
 def heated(model):
     """square cavity, Kn 0.1, bottom at 4/3 of the temperature of the other walls"""
-    N = OPT.cells or 64; r = solve('heated', model, box(N, N, 1, 1, 1, 0.1, dict(hot=('wall', 'y0'), cold=('wall', 'x0 x1 y1'), frontAndBack=('empty', 'z0 z1'))),
-                                   'gas { viscosity %.12g; }\nmeanDensity 1;\nboundary { hot { type wall; T 1.3333333333333333; } cold { type wall; T 1; } }\n' % mu(0.1))
+    N = OPT.cells or (40 if model in KINETIC else 64); r = solve('heated', model, box(N, N, 1, 1, 1, 0.1, dict(hot=('wall', 'y0'), cold=('wall', 'x0 x1 y1'), frontAndBack=('empty', 'z0 z1'))),
+                                   'gas { viscosity %.12g; }\nmeanDensity 1;\nboundary { hot { type wall; T 1.3333333333333333; } cold { type wall; T 1; } }\n' % mu(0.1), kinetic=particles(150, 4000, 12000))
     if not r: return
     R = reference('heated'); x = centres(N); X, Y = np.meshgrid(R['x'], R['y']); q = -r['patches']['hot']['heat']
     t = fields('heated cavity', model, N, r, (x, x), lambda c: cells(r, c, (N, N)), R, (Y, X), ('rho', 'T', 'qx', 'qy', 'sxx', 'sxy', 'syy', 'ux', 'uy'))
@@ -339,7 +425,7 @@ def heated(model):
 def duct(model):
     """square duct, Kn 0.1, body force 0.3 RT/L along the axis; three-dimensional equations, cyclic ends"""
     N = OPT.cells or 32; r = solve('duct', model, box(N, N, 2, 1, 1, 2.0/N, dict(walls=('wall', 'x0 x1 y0 y1'), back=('cyclic; neighbourPatch front', 'z0'), front=('cyclic; neighbourPatch back', 'z1'))),
-                                   'gas { viscosity %.12g; }\nmeanDensity 1; acceleration (0 0 0.3);\nboundary { walls { type wall; T 1; } }\n' % mu(0.1))
+                                   'gas { viscosity %.12g; }\nmeanDensity 1; acceleration (0 0 0.3);\nboundary { walls { type wall; T 1; } }\n' % mu(0.1), kinetic=particles(100, 6000, 10000))
     if not r: return
     R = reference('duct'); x = centres(N); X, Y = np.meshgrid(R['x'], R['y']); G = lambda c: cells(r, c, (2, N, N))[0]; m = (G('rho')*G('uz')).mean(); ref = (R['rho']*R['uz']).mean()
     t = fields('square duct', model, N, r, (x, x), G, R, (Y, X), ('uz', 'rho', 'T', 'qx', 'qz', 'sxz', 'szz'))
@@ -491,12 +577,13 @@ def step_linear(model):
     line('step lin', model, N, r, 'against fenicsR13: slope of the pressure over the flow, inlet channel %.4f (%.4f), outlet channel %.4f (%.4f); fields, %%: %s' % (g[0], g[2], g[1], g[3], ' '.join('%s %.2f' % a for a in o)))
 
 
-FLOWS = {**{'cavity%g' % k: (lambda m, k=k: cavity(m, k)) for k in CAVITY}, **{'cavity%g_Ma%g' % k: (lambda m, k=k: cavity(m, *k)) for k in FAST}, **{'cylinder%g' % k + ('' if M == 2 else '_Ma%g' % M): (lambda m, k=k, M=M: cylinder(m, k, M)) for k, M in CYLINDER}, **{'subsonic%g' % k: (lambda m, k=k: subsonic(m, k)) for k in SUBSONIC}, 'slow': slow, 'heated': heated, 'cube': cube, 'duct': duct, 'step': step, 'grain': grain, 'grain_slow': grain_slow, 'grain_Ma2': grain_fast, 'yang0.01': lambda m: yang(m, 0.01), 'yang0.1': lambda m: yang(m, 0.1), 'channel': channel, 'couette': couette, 'heatedLinear': heated_linear, 'stepLinear': step_linear}
+FLOWS = {**{'cavity%g' % k: (lambda m, k=k: cavity(m, k)) for k in CAVITY}, **{'cavity%g_Ma%g' % k: (lambda m, k=k: cavity(m, *k)) for k in FAST}, **{'cylinder%g' % k + ('' if M == 2 else '_Ma%g' % M): (lambda m, k=k, M=M: cylinder(m, k, M)) for k, M in CYLINDER}, **{'subsonic%g' % k: (lambda m, k=k: subsonic(m, k)) for k in SUBSONIC}, 'slow': slow, **{'shock%d' % M: (lambda m, M=M: shock(m, M)) for M in (2, 4, 6, 8)}, 'spheres8': shock_spheres, 'cylinderFree': free_cylinder, 'heated': heated, 'cube': cube, 'duct': duct, 'step': step, 'grain': grain, 'grain_slow': grain_slow, 'grain_Ma2': grain_fast, 'yang0.01': lambda m: yang(m, 0.01), 'yang0.1': lambda m: yang(m, 0.1), 'channel': channel, 'channelForce': channel_particles, 'couette': couette, 'heatedLinear': heated_linear, 'stepLinear': step_linear}
 import yang_flows
 FLOWS.update(yang_flows.flows(sys.modules[__name__]))                                                                         # against the kinetic solutions of W. Yang and others
 if __name__ == '__main__':
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter); p.add_argument('flows', nargs='*')
     p.add_argument('--models', nargs='+', default=['R13', 'R26', 'R26g']); p.add_argument('--cells', type=int); p.add_argument('--threads', type=int, default=2); p.add_argument('--keep', help='folder for the cases; without it they go to a temporary one')
+    p.add_argument('--effort', type=float, default=1, help='steps in the means of momentFoamKinetic over those given here for every flow')
     p.add_argument('--reuse', action='store_true', help='with --keep: do not solve again what has converged in that folder'); p.add_argument('--csv', default='validation.csv')
     OPT = p.parse_args(); unknown = [f for f in OPT.flows if f not in FLOWS]
     if unknown: sys.exit('no such flow: %s; there are %s' % (' '.join(unknown), ' '.join(FLOWS)))

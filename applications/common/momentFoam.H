@@ -23,24 +23,9 @@
 #include "realizability.H"
 #include "patchWave.H"
 #include "convertMesh.H"
+#include "fields.H"
 
 using namespace Foam;
-
-struct Scales { scalar L, p, T, R, rho, a, q; };
-
-template<class Type>
-autoPtr<GeometricField<Type, fvPatchField, volMesh>> field(const fvMesh& mesh, const word& name, const dimensionSet& dims, const Type& init, const wordList& types, bool& found)
-{
-    typedef GeometricField<Type, fvPatchField, volMesh> F;
-    IOobject io(name, mesh.time().timeName(), mesh, IOobject::MUST_READ, IOobject::NO_WRITE);
-    if (io.typeHeaderOk<F>(true)) { found = true; return autoPtr<F>::New(io, mesh); }
-#if OPENFOAM < 2006
-    io.readOpt() = IOobject::NO_READ;
-#else
-    io.readOpt(IOobject::NO_READ);
-#endif
-    return autoPtr<F>::New(io, mesh, dimensioned<Type>("init", dims, init), types);
-}
 
 // what the start state is. shockMach: of a normal shock, else 0; startMach, bodyMach: where the way of a shock and of a body begins
 // (bodyMach: not above the speed asked for, unless exactly is set). stronger: the first stage has that many times the first-order
@@ -242,20 +227,6 @@ public:
         return ok;
     }
 };
-
-// ---- fields of the moments
-template<class Type>
-autoPtr<GeometricField<Type, fvPatchField, volMesh>> newField(const fvMesh& mesh, const word& name, const dimensionSet& dims, const wordList& types)
-{
-    typedef GeometricField<Type, fvPatchField, volMesh> F;
-    return autoPtr<F>::New(IOobject(name, mesh.time().timeName(), mesh, IOobject::NO_READ, IOobject::NO_WRITE, false), mesh, dimensioned<Type>("0", dims, Zero), types);
-}
-template<class Type>
-void finish(GeometricField<Type, fvPatchField, volMesh>& f, const polyBoundaryMesh& pbm)
-{
-    forAll(pbm, pi) if (polyPatch::constraintType(pbm[pi].type())) f.boundaryFieldRef()[pi].evaluate();
-    f.write();
-}
 
 // The moments beyond stress and heat flux: R, Delta, and m as three symmetric tensors, mx = m_xjk, my = m_yjk, mz = m_zjk
 template<int DIM> struct Higher

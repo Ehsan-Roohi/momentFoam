@@ -1,0 +1,679 @@
+flow,model,cells,quantity,value,reference,unit,seconds,residual
+cavity Kn 0.1 Mach 1,DSMC,40,"ux, center lines",0.223615,,"% of range, DSMC",38.0,7.8e-04
+cavity Kn 0.1 Mach 1,DSMC,40,"uy, center lines",0.639965,,"% of range, DSMC",38.0,7.8e-04
+cavity Kn 0.1 Mach 1,DSMC,40,"T, center lines",1.4426,,"% of range, DSMC",38.0,7.8e-04
+cavity Kn 0.1 Mach 1,DSMC,40,"rho, center lines",1.45093,,"% of range, DSMC",38.0,7.8e-04
+cavity Kn 0.1 Mach 1,DSMC,40,"sxy, center lines",0.633016,,"% of range, DSMC",38.0,7.8e-04
+cavity Kn 0.1 Mach 1,DSMC,40,"sxx, center lines",1.60292,,"% of range, DSMC",38.0,7.8e-04
+cavity Kn 0.1 Mach 1,DSMC,40,"syy, center lines",2.44854,,"% of range, DSMC",38.0,7.8e-04
+cavity Kn 0.1 Mach 1,DSMC,40,"qx, center lines",1.96525,,"% of range, DSMC",38.0,7.8e-04
+cavity Kn 0.1 Mach 1,DSMC,40,"qy, center lines",1.75896,,"% of range, DSMC",38.0,7.8e-04
+cavity Kn 0.1 Mach 1,DSMC,40,force on the lid,-0.455635,-0.452903,"p L, DSMC",38.0,7.8e-04
+cavity Kn 0.1 Mach 1,DSMC,40,heat into the lid,0.383489,0.38155,"p sqrt(RT) L, DSMC",38.0,7.8e-04
+cavity Kn 0.1 Mach 1,DSMC,40,heat into the other walls,0.204625,0.20313,"p sqrt(RT) L, DSMC",38.0,7.8e-04
+cavity Kn 0.1 Mach 1,DSMC,40,ux,0.29,,"% of range, DSMC",38.0,7.8e-04
+cavity Kn 0.1 Mach 1,DSMC,40,"ux, standard error of the particles",0.253571,,"% of range, DSMC",38.0,7.8e-04
+cavity Kn 0.1 Mach 1,DSMC,40,uy,0.46,,"% of range, DSMC",38.0,7.8e-04
+cavity Kn 0.1 Mach 1,DSMC,40,"uy, standard error of the particles",0.394305,,"% of range, DSMC",38.0,7.8e-04
+cavity Kn 0.1 Mach 1,DSMC,40,T,1.16,,"% of range, DSMC",38.0,7.8e-04
+cavity Kn 0.1 Mach 1,DSMC,40,"T, standard error of the particles",0.987871,,"% of range, DSMC",38.0,7.8e-04
+cavity Kn 0.1 Mach 1,DSMC,40,rho,0.17,,"% of range, DSMC",38.0,7.8e-04
+cavity Kn 0.1 Mach 1,DSMC,40,"rho, standard error of the particles",0.144921,,"% of range, DSMC",38.0,7.8e-04
+cavity Kn 0.1 Mach 1,DSMC,40,sxy,0.49,,"% of range, DSMC",38.0,7.8e-04
+cavity Kn 0.1 Mach 1,DSMC,40,"sxy, standard error of the particles",0.363435,,"% of range, DSMC",38.0,7.8e-04
+cavity Kn 0.1 Mach 1,DSMC,40,sxx,0.44,,"% of range, DSMC",38.0,7.8e-04
+cavity Kn 0.1 Mach 1,DSMC,40,"sxx, standard error of the particles",0.303849,,"% of range, DSMC",38.0,7.8e-04
+cavity Kn 0.1 Mach 1,DSMC,40,syy,0.52,,"% of range, DSMC",38.0,7.8e-04
+cavity Kn 0.1 Mach 1,DSMC,40,"syy, standard error of the particles",0.399248,,"% of range, DSMC",38.0,7.8e-04
+cavity Kn 0.1 Mach 1,DSMC,40,qx,0.5,,"% of range, DSMC",38.0,7.8e-04
+cavity Kn 0.1 Mach 1,DSMC,40,"qx, standard error of the particles",0.39544,,"% of range, DSMC",38.0,7.8e-04
+cavity Kn 0.1 Mach 1,DSMC,40,qy,1.5,,"% of range, DSMC",38.0,7.8e-04
+cavity Kn 0.1 Mach 1,DSMC,40,"qy, standard error of the particles",1.2315,,"% of range, DSMC",38.0,7.8e-04
+cavity Kn 0.1 Mach 1,SBGK,40,"ux, center lines",0.225778,,"% of range, DSMC",57.1,9.1e-04
+cavity Kn 0.1 Mach 1,SBGK,40,"uy, center lines",0.667834,,"% of range, DSMC",57.1,9.1e-04
+cavity Kn 0.1 Mach 1,SBGK,40,"T, center lines",1.45202,,"% of range, DSMC",57.1,9.1e-04
+cavity Kn 0.1 Mach 1,SBGK,40,"rho, center lines",1.22865,,"% of range, DSMC",57.1,9.1e-04
+cavity Kn 0.1 Mach 1,SBGK,40,"sxy, center lines",0.607556,,"% of range, DSMC",57.1,9.1e-04
+cavity Kn 0.1 Mach 1,SBGK,40,"sxx, center lines",1.6014,,"% of range, DSMC",57.1,9.1e-04
+cavity Kn 0.1 Mach 1,SBGK,40,"syy, center lines",2.1035,,"% of range, DSMC",57.1,9.1e-04
+cavity Kn 0.1 Mach 1,SBGK,40,"qx, center lines",1.86104,,"% of range, DSMC",57.1,9.1e-04
+cavity Kn 0.1 Mach 1,SBGK,40,"qy, center lines",1.79351,,"% of range, DSMC",57.1,9.1e-04
+cavity Kn 0.1 Mach 1,SBGK,40,force on the lid,-0.453291,-0.452903,"p L, DSMC",57.1,9.1e-04
+cavity Kn 0.1 Mach 1,SBGK,40,heat into the lid,0.379993,0.38155,"p sqrt(RT) L, DSMC",57.1,9.1e-04
+cavity Kn 0.1 Mach 1,SBGK,40,heat into the other walls,0.205318,0.20313,"p sqrt(RT) L, DSMC",57.1,9.1e-04
+cavity Kn 0.1 Mach 1,SBGK,40,ux,0.3,,"% of range, DSMC",57.1,9.1e-04
+cavity Kn 0.1 Mach 1,SBGK,40,"ux, standard error of the particles",0.253951,,"% of range, DSMC",57.1,9.1e-04
+cavity Kn 0.1 Mach 1,SBGK,40,uy,0.44,,"% of range, DSMC",57.1,9.1e-04
+cavity Kn 0.1 Mach 1,SBGK,40,"uy, standard error of the particles",0.387334,,"% of range, DSMC",57.1,9.1e-04
+cavity Kn 0.1 Mach 1,SBGK,40,T,1.42,,"% of range, DSMC",57.1,9.1e-04
+cavity Kn 0.1 Mach 1,SBGK,40,"T, standard error of the particles",1.00337,,"% of range, DSMC",57.1,9.1e-04
+cavity Kn 0.1 Mach 1,SBGK,40,rho,0.18,,"% of range, DSMC",57.1,9.1e-04
+cavity Kn 0.1 Mach 1,SBGK,40,"rho, standard error of the particles",0.147273,,"% of range, DSMC",57.1,9.1e-04
+cavity Kn 0.1 Mach 1,SBGK,40,sxy,0.57,,"% of range, DSMC",57.1,9.1e-04
+cavity Kn 0.1 Mach 1,SBGK,40,"sxy, standard error of the particles",0.35952,,"% of range, DSMC",57.1,9.1e-04
+cavity Kn 0.1 Mach 1,SBGK,40,sxx,0.4,,"% of range, DSMC",57.1,9.1e-04
+cavity Kn 0.1 Mach 1,SBGK,40,"sxx, standard error of the particles",0.306114,,"% of range, DSMC",57.1,9.1e-04
+cavity Kn 0.1 Mach 1,SBGK,40,syy,0.49,,"% of range, DSMC",57.1,9.1e-04
+cavity Kn 0.1 Mach 1,SBGK,40,"syy, standard error of the particles",0.398123,,"% of range, DSMC",57.1,9.1e-04
+cavity Kn 0.1 Mach 1,SBGK,40,qx,0.47,,"% of range, DSMC",57.1,9.1e-04
+cavity Kn 0.1 Mach 1,SBGK,40,"qx, standard error of the particles",0.41175,,"% of range, DSMC",57.1,9.1e-04
+cavity Kn 0.1 Mach 1,SBGK,40,qy,1.69,,"% of range, DSMC",57.1,9.1e-04
+cavity Kn 0.1 Mach 1,SBGK,40,"qy, standard error of the particles",1.2583,,"% of range, DSMC",57.1,9.1e-04
+cavity Kn 0.1 Mach 1,ESBGK,40,"ux, center lines",0.404026,,"% of range, DSMC",65.1,6.9e-04
+cavity Kn 0.1 Mach 1,ESBGK,40,"uy, center lines",0.871459,,"% of range, DSMC",65.1,6.9e-04
+cavity Kn 0.1 Mach 1,ESBGK,40,"T, center lines",1.79168,,"% of range, DSMC",65.1,6.9e-04
+cavity Kn 0.1 Mach 1,ESBGK,40,"rho, center lines",1.26594,,"% of range, DSMC",65.1,6.9e-04
+cavity Kn 0.1 Mach 1,ESBGK,40,"sxy, center lines",0.855607,,"% of range, DSMC",65.1,6.9e-04
+cavity Kn 0.1 Mach 1,ESBGK,40,"sxx, center lines",2.38004,,"% of range, DSMC",65.1,6.9e-04
+cavity Kn 0.1 Mach 1,ESBGK,40,"syy, center lines",3.06767,,"% of range, DSMC",65.1,6.9e-04
+cavity Kn 0.1 Mach 1,ESBGK,40,"qx, center lines",2.45232,,"% of range, DSMC",65.1,6.9e-04
+cavity Kn 0.1 Mach 1,ESBGK,40,"qy, center lines",2.07372,,"% of range, DSMC",65.1,6.9e-04
+cavity Kn 0.1 Mach 1,ESBGK,40,force on the lid,-0.448254,-0.452903,"p L, DSMC",65.1,6.9e-04
+cavity Kn 0.1 Mach 1,ESBGK,40,heat into the lid,0.375674,0.38155,"p sqrt(RT) L, DSMC",65.1,6.9e-04
+cavity Kn 0.1 Mach 1,ESBGK,40,heat into the other walls,0.202991,0.20313,"p sqrt(RT) L, DSMC",65.1,6.9e-04
+cavity Kn 0.1 Mach 1,ESBGK,40,ux,0.46,,"% of range, DSMC",65.1,6.9e-04
+cavity Kn 0.1 Mach 1,ESBGK,40,"ux, standard error of the particles",0.254971,,"% of range, DSMC",65.1,6.9e-04
+cavity Kn 0.1 Mach 1,ESBGK,40,uy,0.58,,"% of range, DSMC",65.1,6.9e-04
+cavity Kn 0.1 Mach 1,ESBGK,40,"uy, standard error of the particles",0.387263,,"% of range, DSMC",65.1,6.9e-04
+cavity Kn 0.1 Mach 1,ESBGK,40,T,1.73,,"% of range, DSMC",65.1,6.9e-04
+cavity Kn 0.1 Mach 1,ESBGK,40,"T, standard error of the particles",0.968459,,"% of range, DSMC",65.1,6.9e-04
+cavity Kn 0.1 Mach 1,ESBGK,40,rho,0.19,,"% of range, DSMC",65.1,6.9e-04
+cavity Kn 0.1 Mach 1,ESBGK,40,"rho, standard error of the particles",0.142997,,"% of range, DSMC",65.1,6.9e-04
+cavity Kn 0.1 Mach 1,ESBGK,40,sxy,0.73,,"% of range, DSMC",65.1,6.9e-04
+cavity Kn 0.1 Mach 1,ESBGK,40,"sxy, standard error of the particles",0.35367,,"% of range, DSMC",65.1,6.9e-04
+cavity Kn 0.1 Mach 1,ESBGK,40,sxx,0.62,,"% of range, DSMC",65.1,6.9e-04
+cavity Kn 0.1 Mach 1,ESBGK,40,"sxx, standard error of the particles",0.295838,,"% of range, DSMC",65.1,6.9e-04
+cavity Kn 0.1 Mach 1,ESBGK,40,syy,0.65,,"% of range, DSMC",65.1,6.9e-04
+cavity Kn 0.1 Mach 1,ESBGK,40,"syy, standard error of the particles",0.391532,,"% of range, DSMC",65.1,6.9e-04
+cavity Kn 0.1 Mach 1,ESBGK,40,qx,0.73,,"% of range, DSMC",65.1,6.9e-04
+cavity Kn 0.1 Mach 1,ESBGK,40,"qx, standard error of the particles",0.400026,,"% of range, DSMC",65.1,6.9e-04
+cavity Kn 0.1 Mach 1,ESBGK,40,qy,2.08,,"% of range, DSMC",65.1,6.9e-04
+cavity Kn 0.1 Mach 1,ESBGK,40,"qy, standard error of the particles",1.22849,,"% of range, DSMC",65.1,6.9e-04
+cavity Kn 0.1 Mach 1,BGK,40,"ux, center lines",0.279949,,"% of range, DSMC",76.8,8.9e-04
+cavity Kn 0.1 Mach 1,BGK,40,"uy, center lines",0.739219,,"% of range, DSMC",76.8,8.9e-04
+cavity Kn 0.1 Mach 1,BGK,40,"T, center lines",4.67381,,"% of range, DSMC",76.8,8.9e-04
+cavity Kn 0.1 Mach 1,BGK,40,"rho, center lines",2.42514,,"% of range, DSMC",76.8,8.9e-04
+cavity Kn 0.1 Mach 1,BGK,40,"sxy, center lines",0.711039,,"% of range, DSMC",76.8,8.9e-04
+cavity Kn 0.1 Mach 1,BGK,40,"sxx, center lines",1.69233,,"% of range, DSMC",76.8,8.9e-04
+cavity Kn 0.1 Mach 1,BGK,40,"syy, center lines",2.31931,,"% of range, DSMC",76.8,8.9e-04
+cavity Kn 0.1 Mach 1,BGK,40,"qx, center lines",5.46732,,"% of range, DSMC",76.8,8.9e-04
+cavity Kn 0.1 Mach 1,BGK,40,"qy, center lines",4.02546,,"% of range, DSMC",76.8,8.9e-04
+cavity Kn 0.1 Mach 1,BGK,40,force on the lid,-0.454636,-0.452903,"p L, DSMC",76.8,8.9e-04
+cavity Kn 0.1 Mach 1,BGK,40,heat into the lid,0.397502,0.38155,"p sqrt(RT) L, DSMC",76.8,8.9e-04
+cavity Kn 0.1 Mach 1,BGK,40,heat into the other walls,0.189341,0.20313,"p sqrt(RT) L, DSMC",76.8,8.9e-04
+cavity Kn 0.1 Mach 1,BGK,40,ux,0.35,,"% of range, DSMC",76.8,8.9e-04
+cavity Kn 0.1 Mach 1,BGK,40,"ux, standard error of the particles",0.255146,,"% of range, DSMC",76.8,8.9e-04
+cavity Kn 0.1 Mach 1,BGK,40,uy,0.47,,"% of range, DSMC",76.8,8.9e-04
+cavity Kn 0.1 Mach 1,BGK,40,"uy, standard error of the particles",0.396345,,"% of range, DSMC",76.8,8.9e-04
+cavity Kn 0.1 Mach 1,BGK,40,T,3.24,,"% of range, DSMC",76.8,8.9e-04
+cavity Kn 0.1 Mach 1,BGK,40,"T, standard error of the particles",1.00151,,"% of range, DSMC",76.8,8.9e-04
+cavity Kn 0.1 Mach 1,BGK,40,rho,0.31,,"% of range, DSMC",76.8,8.9e-04
+cavity Kn 0.1 Mach 1,BGK,40,"rho, standard error of the particles",0.146497,,"% of range, DSMC",76.8,8.9e-04
+cavity Kn 0.1 Mach 1,BGK,40,sxy,0.59,,"% of range, DSMC",76.8,8.9e-04
+cavity Kn 0.1 Mach 1,BGK,40,"sxy, standard error of the particles",0.362237,,"% of range, DSMC",76.8,8.9e-04
+cavity Kn 0.1 Mach 1,BGK,40,sxx,0.43,,"% of range, DSMC",76.8,8.9e-04
+cavity Kn 0.1 Mach 1,BGK,40,"sxx, standard error of the particles",0.307764,,"% of range, DSMC",76.8,8.9e-04
+cavity Kn 0.1 Mach 1,BGK,40,syy,0.52,,"% of range, DSMC",76.8,8.9e-04
+cavity Kn 0.1 Mach 1,BGK,40,"syy, standard error of the particles",0.40048,,"% of range, DSMC",76.8,8.9e-04
+cavity Kn 0.1 Mach 1,BGK,40,qx,1.21,,"% of range, DSMC",76.8,8.9e-04
+cavity Kn 0.1 Mach 1,BGK,40,"qx, standard error of the particles",0.392419,,"% of range, DSMC",76.8,8.9e-04
+cavity Kn 0.1 Mach 1,BGK,40,qy,2.72,,"% of range, DSMC",76.8,8.9e-04
+cavity Kn 0.1 Mach 1,BGK,40,"qy, standard error of the particles",1.20647,,"% of range, DSMC",76.8,8.9e-04
+cavity Kn 0.1 Mach 1,linearFP,40,"ux, center lines",0.425333,,"% of range, DSMC",77.6,7.9e-04
+cavity Kn 0.1 Mach 1,linearFP,40,"uy, center lines",0.83412,,"% of range, DSMC",77.6,7.9e-04
+cavity Kn 0.1 Mach 1,linearFP,40,"T, center lines",10.3459,,"% of range, DSMC",77.6,7.9e-04
+cavity Kn 0.1 Mach 1,linearFP,40,"rho, center lines",4.05669,,"% of range, DSMC",77.6,7.9e-04
+cavity Kn 0.1 Mach 1,linearFP,40,"sxy, center lines",0.735243,,"% of range, DSMC",77.6,7.9e-04
+cavity Kn 0.1 Mach 1,linearFP,40,"sxx, center lines",1.75213,,"% of range, DSMC",77.6,7.9e-04
+cavity Kn 0.1 Mach 1,linearFP,40,"syy, center lines",2.34294,,"% of range, DSMC",77.6,7.9e-04
+cavity Kn 0.1 Mach 1,linearFP,40,"qx, center lines",8.76421,,"% of range, DSMC",77.6,7.9e-04
+cavity Kn 0.1 Mach 1,linearFP,40,"qy, center lines",7.23742,,"% of range, DSMC",77.6,7.9e-04
+cavity Kn 0.1 Mach 1,linearFP,40,force on the lid,-0.454046,-0.452903,"p L, DSMC",77.6,7.9e-04
+cavity Kn 0.1 Mach 1,linearFP,40,heat into the lid,0.409726,0.38155,"p sqrt(RT) L, DSMC",77.6,7.9e-04
+cavity Kn 0.1 Mach 1,linearFP,40,heat into the other walls,0.1763,0.20313,"p sqrt(RT) L, DSMC",77.6,7.9e-04
+cavity Kn 0.1 Mach 1,linearFP,40,ux,0.4,,"% of range, DSMC",77.6,7.9e-04
+cavity Kn 0.1 Mach 1,linearFP,40,"ux, standard error of the particles",0.255371,,"% of range, DSMC",77.6,7.9e-04
+cavity Kn 0.1 Mach 1,linearFP,40,uy,0.58,,"% of range, DSMC",77.6,7.9e-04
+cavity Kn 0.1 Mach 1,linearFP,40,"uy, standard error of the particles",0.391936,,"% of range, DSMC",77.6,7.9e-04
+cavity Kn 0.1 Mach 1,linearFP,40,T,7.16,,"% of range, DSMC",77.6,7.9e-04
+cavity Kn 0.1 Mach 1,linearFP,40,"T, standard error of the particles",1.05319,,"% of range, DSMC",77.6,7.9e-04
+cavity Kn 0.1 Mach 1,linearFP,40,rho,0.55,,"% of range, DSMC",77.6,7.9e-04
+cavity Kn 0.1 Mach 1,linearFP,40,"rho, standard error of the particles",0.146207,,"% of range, DSMC",77.6,7.9e-04
+cavity Kn 0.1 Mach 1,linearFP,40,sxy,0.51,,"% of range, DSMC",77.6,7.9e-04
+cavity Kn 0.1 Mach 1,linearFP,40,"sxy, standard error of the particles",0.367894,,"% of range, DSMC",77.6,7.9e-04
+cavity Kn 0.1 Mach 1,linearFP,40,sxx,0.53,,"% of range, DSMC",77.6,7.9e-04
+cavity Kn 0.1 Mach 1,linearFP,40,"sxx, standard error of the particles",0.309916,,"% of range, DSMC",77.6,7.9e-04
+cavity Kn 0.1 Mach 1,linearFP,40,syy,0.62,,"% of range, DSMC",77.6,7.9e-04
+cavity Kn 0.1 Mach 1,linearFP,40,"syy, standard error of the particles",0.402644,,"% of range, DSMC",77.6,7.9e-04
+cavity Kn 0.1 Mach 1,linearFP,40,qx,1.83,,"% of range, DSMC",77.6,7.9e-04
+cavity Kn 0.1 Mach 1,linearFP,40,"qx, standard error of the particles",0.392104,,"% of range, DSMC",77.6,7.9e-04
+cavity Kn 0.1 Mach 1,linearFP,40,qy,4.61,,"% of range, DSMC",77.6,7.9e-04
+cavity Kn 0.1 Mach 1,linearFP,40,"qy, standard error of the particles",1.20215,,"% of range, DSMC",77.6,7.9e-04
+cavity Kn 0.1 Mach 1,ESFP,40,"ux, center lines",0.377094,,"% of range, DSMC",60.4,8.7e-04
+cavity Kn 0.1 Mach 1,ESFP,40,"uy, center lines",0.854996,,"% of range, DSMC",60.4,8.7e-04
+cavity Kn 0.1 Mach 1,ESFP,40,"T, center lines",2.44944,,"% of range, DSMC",60.4,8.7e-04
+cavity Kn 0.1 Mach 1,ESFP,40,"rho, center lines",1.81407,,"% of range, DSMC",60.4,8.7e-04
+cavity Kn 0.1 Mach 1,ESFP,40,"sxy, center lines",1.24338,,"% of range, DSMC",60.4,8.7e-04
+cavity Kn 0.1 Mach 1,ESFP,40,"sxx, center lines",2.45526,,"% of range, DSMC",60.4,8.7e-04
+cavity Kn 0.1 Mach 1,ESFP,40,"syy, center lines",2.8452,,"% of range, DSMC",60.4,8.7e-04
+cavity Kn 0.1 Mach 1,ESFP,40,"qx, center lines",2.74077,,"% of range, DSMC",60.4,8.7e-04
+cavity Kn 0.1 Mach 1,ESFP,40,"qy, center lines",1.95273,,"% of range, DSMC",60.4,8.7e-04
+cavity Kn 0.1 Mach 1,ESFP,40,force on the lid,-0.444241,-0.452903,"p L, DSMC",60.4,8.7e-04
+cavity Kn 0.1 Mach 1,ESFP,40,heat into the lid,0.368099,0.38155,"p sqrt(RT) L, DSMC",60.4,8.7e-04
+cavity Kn 0.1 Mach 1,ESFP,40,heat into the other walls,0.205459,0.20313,"p sqrt(RT) L, DSMC",60.4,8.7e-04
+cavity Kn 0.1 Mach 1,ESFP,40,ux,0.38,,"% of range, DSMC",60.4,8.7e-04
+cavity Kn 0.1 Mach 1,ESFP,40,"ux, standard error of the particles",0.248403,,"% of range, DSMC",60.4,8.7e-04
+cavity Kn 0.1 Mach 1,ESFP,40,uy,0.57,,"% of range, DSMC",60.4,8.7e-04
+cavity Kn 0.1 Mach 1,ESFP,40,"uy, standard error of the particles",0.377791,,"% of range, DSMC",60.4,8.7e-04
+cavity Kn 0.1 Mach 1,ESFP,40,T,2.43,,"% of range, DSMC",60.4,8.7e-04
+cavity Kn 0.1 Mach 1,ESFP,40,"T, standard error of the particles",0.984696,,"% of range, DSMC",60.4,8.7e-04
+cavity Kn 0.1 Mach 1,ESFP,40,rho,0.34,,"% of range, DSMC",60.4,8.7e-04
+cavity Kn 0.1 Mach 1,ESFP,40,"rho, standard error of the particles",0.141381,,"% of range, DSMC",60.4,8.7e-04
+cavity Kn 0.1 Mach 1,ESFP,40,sxy,0.78,,"% of range, DSMC",60.4,8.7e-04
+cavity Kn 0.1 Mach 1,ESFP,40,"sxy, standard error of the particles",0.346993,,"% of range, DSMC",60.4,8.7e-04
+cavity Kn 0.1 Mach 1,ESFP,40,sxx,0.56,,"% of range, DSMC",60.4,8.7e-04
+cavity Kn 0.1 Mach 1,ESFP,40,"sxx, standard error of the particles",0.293552,,"% of range, DSMC",60.4,8.7e-04
+cavity Kn 0.1 Mach 1,ESFP,40,syy,0.62,,"% of range, DSMC",60.4,8.7e-04
+cavity Kn 0.1 Mach 1,ESFP,40,"syy, standard error of the particles",0.384721,,"% of range, DSMC",60.4,8.7e-04
+cavity Kn 0.1 Mach 1,ESFP,40,qx,0.73,,"% of range, DSMC",60.4,8.7e-04
+cavity Kn 0.1 Mach 1,ESFP,40,"qx, standard error of the particles",0.3907,,"% of range, DSMC",60.4,8.7e-04
+cavity Kn 0.1 Mach 1,ESFP,40,qy,1.8,,"% of range, DSMC",60.4,8.7e-04
+cavity Kn 0.1 Mach 1,ESFP,40,"qy, standard error of the particles",1.22664,,"% of range, DSMC",60.4,8.7e-04
+cavity Kn 0.1 Mach 1,cubicFP,40,"ux, center lines",0.292482,,"% of range, DSMC",86.5,8.7e-04
+cavity Kn 0.1 Mach 1,cubicFP,40,"uy, center lines",0.641025,,"% of range, DSMC",86.5,8.7e-04
+cavity Kn 0.1 Mach 1,cubicFP,40,"T, center lines",1.36677,,"% of range, DSMC",86.5,8.7e-04
+cavity Kn 0.1 Mach 1,cubicFP,40,"rho, center lines",1.45137,,"% of range, DSMC",86.5,8.7e-04
+cavity Kn 0.1 Mach 1,cubicFP,40,"sxy, center lines",0.591814,,"% of range, DSMC",86.5,8.7e-04
+cavity Kn 0.1 Mach 1,cubicFP,40,"sxx, center lines",1.4322,,"% of range, DSMC",86.5,8.7e-04
+cavity Kn 0.1 Mach 1,cubicFP,40,"syy, center lines",2.36283,,"% of range, DSMC",86.5,8.7e-04
+cavity Kn 0.1 Mach 1,cubicFP,40,"qx, center lines",2.4354,,"% of range, DSMC",86.5,8.7e-04
+cavity Kn 0.1 Mach 1,cubicFP,40,"qy, center lines",1.9165,,"% of range, DSMC",86.5,8.7e-04
+cavity Kn 0.1 Mach 1,cubicFP,40,force on the lid,-0.448194,-0.452903,"p L, DSMC",86.5,8.7e-04
+cavity Kn 0.1 Mach 1,cubicFP,40,heat into the lid,0.375778,0.38155,"p sqrt(RT) L, DSMC",86.5,8.7e-04
+cavity Kn 0.1 Mach 1,cubicFP,40,heat into the other walls,0.202801,0.20313,"p sqrt(RT) L, DSMC",86.5,8.7e-04
+cavity Kn 0.1 Mach 1,cubicFP,40,ux,0.38,,"% of range, DSMC",86.5,8.7e-04
+cavity Kn 0.1 Mach 1,cubicFP,40,"ux, standard error of the particles",0.258292,,"% of range, DSMC",86.5,8.7e-04
+cavity Kn 0.1 Mach 1,cubicFP,40,uy,0.47,,"% of range, DSMC",86.5,8.7e-04
+cavity Kn 0.1 Mach 1,cubicFP,40,"uy, standard error of the particles",0.390649,,"% of range, DSMC",86.5,8.7e-04
+cavity Kn 0.1 Mach 1,cubicFP,40,T,1.26,,"% of range, DSMC",86.5,8.7e-04
+cavity Kn 0.1 Mach 1,cubicFP,40,"T, standard error of the particles",1.05515,,"% of range, DSMC",86.5,8.7e-04
+cavity Kn 0.1 Mach 1,cubicFP,40,rho,0.2,,"% of range, DSMC",86.5,8.7e-04
+cavity Kn 0.1 Mach 1,cubicFP,40,"rho, standard error of the particles",0.151381,,"% of range, DSMC",86.5,8.7e-04
+cavity Kn 0.1 Mach 1,cubicFP,40,sxy,0.42,,"% of range, DSMC",86.5,8.7e-04
+cavity Kn 0.1 Mach 1,cubicFP,40,"sxy, standard error of the particles",0.364745,,"% of range, DSMC",86.5,8.7e-04
+cavity Kn 0.1 Mach 1,cubicFP,40,sxx,0.38,,"% of range, DSMC",86.5,8.7e-04
+cavity Kn 0.1 Mach 1,cubicFP,40,"sxx, standard error of the particles",0.305288,,"% of range, DSMC",86.5,8.7e-04
+cavity Kn 0.1 Mach 1,cubicFP,40,syy,0.5,,"% of range, DSMC",86.5,8.7e-04
+cavity Kn 0.1 Mach 1,cubicFP,40,"syy, standard error of the particles",0.405097,,"% of range, DSMC",86.5,8.7e-04
+cavity Kn 0.1 Mach 1,cubicFP,40,qx,0.56,,"% of range, DSMC",86.5,8.7e-04
+cavity Kn 0.1 Mach 1,cubicFP,40,"qx, standard error of the particles",0.420195,,"% of range, DSMC",86.5,8.7e-04
+cavity Kn 0.1 Mach 1,cubicFP,40,qy,1.56,,"% of range, DSMC",86.5,8.7e-04
+cavity Kn 0.1 Mach 1,cubicFP,40,"qy, standard error of the particles",1.29476,,"% of range, DSMC",86.5,8.7e-04
+cavity Kn 0.1 Mach 1,quadraticEFP,40,"ux, center lines",0.301895,,"% of range, DSMC",87.0,1.0e-03
+cavity Kn 0.1 Mach 1,quadraticEFP,40,"uy, center lines",0.833203,,"% of range, DSMC",87.0,1.0e-03
+cavity Kn 0.1 Mach 1,quadraticEFP,40,"T, center lines",2.57074,,"% of range, DSMC",87.0,1.0e-03
+cavity Kn 0.1 Mach 1,quadraticEFP,40,"rho, center lines",1.79182,,"% of range, DSMC",87.0,1.0e-03
+cavity Kn 0.1 Mach 1,quadraticEFP,40,"sxy, center lines",0.757516,,"% of range, DSMC",87.0,1.0e-03
+cavity Kn 0.1 Mach 1,quadraticEFP,40,"sxx, center lines",1.99836,,"% of range, DSMC",87.0,1.0e-03
+cavity Kn 0.1 Mach 1,quadraticEFP,40,"syy, center lines",1.87194,,"% of range, DSMC",87.0,1.0e-03
+cavity Kn 0.1 Mach 1,quadraticEFP,40,"qx, center lines",2.70521,,"% of range, DSMC",87.0,1.0e-03
+cavity Kn 0.1 Mach 1,quadraticEFP,40,"qy, center lines",1.95905,,"% of range, DSMC",87.0,1.0e-03
+cavity Kn 0.1 Mach 1,quadraticEFP,40,force on the lid,-0.445287,-0.452903,"p L, DSMC",87.0,1.0e-03
+cavity Kn 0.1 Mach 1,quadraticEFP,40,heat into the lid,0.370752,0.38155,"p sqrt(RT) L, DSMC",87.0,1.0e-03
+cavity Kn 0.1 Mach 1,quadraticEFP,40,heat into the other walls,0.204212,0.20313,"p sqrt(RT) L, DSMC",87.0,1.0e-03
+cavity Kn 0.1 Mach 1,quadraticEFP,40,ux,0.41,,"% of range, DSMC",87.0,1.0e-03
+cavity Kn 0.1 Mach 1,quadraticEFP,40,"ux, standard error of the particles",0.252287,,"% of range, DSMC",87.0,1.0e-03
+cavity Kn 0.1 Mach 1,quadraticEFP,40,uy,0.51,,"% of range, DSMC",87.0,1.0e-03
+cavity Kn 0.1 Mach 1,quadraticEFP,40,"uy, standard error of the particles",0.391374,,"% of range, DSMC",87.0,1.0e-03
+cavity Kn 0.1 Mach 1,quadraticEFP,40,T,1.93,,"% of range, DSMC",87.0,1.0e-03
+cavity Kn 0.1 Mach 1,quadraticEFP,40,"T, standard error of the particles",1.00807,,"% of range, DSMC",87.0,1.0e-03
+cavity Kn 0.1 Mach 1,quadraticEFP,40,rho,0.25,,"% of range, DSMC",87.0,1.0e-03
+cavity Kn 0.1 Mach 1,quadraticEFP,40,"rho, standard error of the particles",0.146448,,"% of range, DSMC",87.0,1.0e-03
+cavity Kn 0.1 Mach 1,quadraticEFP,40,sxy,0.51,,"% of range, DSMC",87.0,1.0e-03
+cavity Kn 0.1 Mach 1,quadraticEFP,40,"sxy, standard error of the particles",0.35567,,"% of range, DSMC",87.0,1.0e-03
+cavity Kn 0.1 Mach 1,quadraticEFP,40,sxx,0.4,,"% of range, DSMC",87.0,1.0e-03
+cavity Kn 0.1 Mach 1,quadraticEFP,40,"sxx, standard error of the particles",0.304174,,"% of range, DSMC",87.0,1.0e-03
+cavity Kn 0.1 Mach 1,quadraticEFP,40,syy,0.49,,"% of range, DSMC",87.0,1.0e-03
+cavity Kn 0.1 Mach 1,quadraticEFP,40,"syy, standard error of the particles",0.389035,,"% of range, DSMC",87.0,1.0e-03
+cavity Kn 0.1 Mach 1,quadraticEFP,40,qx,0.6,,"% of range, DSMC",87.0,1.0e-03
+cavity Kn 0.1 Mach 1,quadraticEFP,40,"qx, standard error of the particles",0.414074,,"% of range, DSMC",87.0,1.0e-03
+cavity Kn 0.1 Mach 1,quadraticEFP,40,qy,1.6,,"% of range, DSMC",87.0,1.0e-03
+cavity Kn 0.1 Mach 1,quadraticEFP,40,"qy, standard error of the particles",1.26885,,"% of range, DSMC",87.0,1.0e-03
+cylinder Mach 2 Kn 0.25,DSMC,3072,drag,6.68451,6.691,"p D, DSMC",424.5,4.1e-03
+cylinder Mach 2 Kn 0.25,DSMC,3072,heat,4.39551,4.3874,"p sqrt(RT) D, DSMC",424.5,4.1e-03
+cylinder Mach 2 Kn 0.25,SBGK,3072,drag,6.73037,6.691,"p D, DSMC",651.5,5.9e-03
+cylinder Mach 2 Kn 0.25,SBGK,3072,heat,4.41479,4.3874,"p sqrt(RT) D, DSMC",651.5,5.9e-03
+cylinder Mach 2 Kn 0.25,ESFP,3072,drag,6.67743,6.691,"p D, DSMC",169.2,4.7e-03
+cylinder Mach 2 Kn 0.25,ESFP,3072,heat,4.32723,4.3874,"p sqrt(RT) D, DSMC",169.2,4.7e-03
+cylinder Mach 2 Kn 0.25,cubicFP,3072,drag,6.69079,6.691,"p D, DSMC",204.3,4.3e-03
+cylinder Mach 2 Kn 0.25,cubicFP,3072,heat,4.43388,4.3874,"p sqrt(RT) D, DSMC",204.3,4.3e-03
+cylinder Mach 2 Kn 0.25,quadraticEFP,3072,drag,6.66127,6.691,"p D, DSMC",204.8,4.4e-03
+cylinder Mach 2 Kn 0.25,quadraticEFP,3072,heat,4.37487,4.3874,"p sqrt(RT) D, DSMC",204.8,4.4e-03
+cylinder Mach 2 Kn 0.25,ESBGK,3072,drag,6.68192,6.691,"p D, DSMC",174.1,4.9e-03
+cylinder Mach 2 Kn 0.25,ESBGK,3072,heat,4.36656,4.3874,"p sqrt(RT) D, DSMC",174.1,4.9e-03
+cylinder Mach 2 Kn 0.25,BGK,3072,drag,6.72491,6.691,"p D, DSMC",176.2,4.0e-03
+cylinder Mach 2 Kn 0.25,BGK,3072,heat,4.16728,4.3874,"p sqrt(RT) D, DSMC",176.2,4.0e-03
+cylinder Mach 2 Kn 0.25,linearFP,3072,drag,6.72612,6.691,"p D, DSMC",194.0,3.1e-03
+cylinder Mach 2 Kn 0.25,linearFP,3072,heat,3.88105,4.3874,"p sqrt(RT) D, DSMC",194.0,3.1e-03
+cylinder Mach 5 Kn 0.25,DSMC,3072,drag,37.6302,37.7729,"p D, DSMC",189.1,6.6e-03
+cylinder Mach 5 Kn 0.25,DSMC,3072,heat,78.4636,79.2786,"p sqrt(RT) D, DSMC",189.1,6.6e-03
+cylinder Mach 5 Kn 0.25,SBGK,3072,drag,38.0066,37.7729,"p D, DSMC",278.1,5.9e-03
+cylinder Mach 5 Kn 0.25,SBGK,3072,heat,80.0514,79.2786,"p sqrt(RT) D, DSMC",278.1,5.9e-03
+cylinder Mach 5 Kn 0.25,ESFP,3072,drag,37.8741,37.7729,"p D, DSMC",271.8,6.1e-03
+cylinder Mach 5 Kn 0.25,ESFP,3072,heat,78.1621,79.2786,"p sqrt(RT) D, DSMC",271.8,6.1e-03
+cylinder Mach 5 Kn 0.25,cubicFP,3072,drag,37.1833,37.7729,"p D, DSMC",319.0,6.1e-03
+cylinder Mach 5 Kn 0.25,cubicFP,3072,heat,76.8422,79.2786,"p sqrt(RT) D, DSMC",319.0,6.1e-03
+cylinder Mach 5 Kn 0.25,quadraticEFP,3072,drag,37.1122,37.7729,"p D, DSMC",387.9,5.4e-03
+cylinder Mach 5 Kn 0.25,quadraticEFP,3072,heat,78.4049,79.2786,"p sqrt(RT) D, DSMC",387.9,5.4e-03
+cylinder Mach 5 Kn 0.25,ESBGK,3072,drag,37.5477,37.7729,"p D, DSMC",273.6,5.9e-03
+cylinder Mach 5 Kn 0.25,ESBGK,3072,heat,78.1954,79.2786,"p sqrt(RT) D, DSMC",273.6,5.9e-03
+cylinder Mach 2 without collisions,DSMC,3072,drag,10.6646,10.6415,exact,326.0,1.5e-03
+cylinder Mach 2 without collisions,DSMC,3072,heat,10.4829,10.4582,exact,326.0,1.5e-03
+heated cavity,DSMC,40,rho,1.03,,"% of range, DSMC",143.2,4.0e-04
+heated cavity,DSMC,40,"rho, standard error of the particles",0.955786,,"% of range, DSMC",143.2,4.0e-04
+heated cavity,DSMC,40,T,0.83,,"% of range, DSMC",143.2,4.0e-04
+heated cavity,DSMC,40,"T, standard error of the particles",0.703825,,"% of range, DSMC",143.2,4.0e-04
+heated cavity,DSMC,40,qx,1.07,,"% of range, DSMC",143.2,4.0e-04
+heated cavity,DSMC,40,"qx, standard error of the particles",1.00255,,"% of range, DSMC",143.2,4.0e-04
+heated cavity,DSMC,40,qy,2.06,,"% of range, DSMC",143.2,4.0e-04
+heated cavity,DSMC,40,"qy, standard error of the particles",1.78387,,"% of range, DSMC",143.2,4.0e-04
+heated cavity,DSMC,40,sxx,14.71,,"% of range, DSMC",143.2,4.0e-04
+heated cavity,DSMC,40,"sxx, standard error of the particles",14.1685,,"% of range, DSMC",143.2,4.0e-04
+heated cavity,DSMC,40,sxy,8.15,,"% of range, DSMC",143.2,4.0e-04
+heated cavity,DSMC,40,"sxy, standard error of the particles",7.71824,,"% of range, DSMC",143.2,4.0e-04
+heated cavity,DSMC,40,syy,14.83,,"% of range, DSMC",143.2,4.0e-04
+heated cavity,DSMC,40,"syy, standard error of the particles",13.7246,,"% of range, DSMC",143.2,4.0e-04
+heated cavity,DSMC,40,ux,37.86,,"% of range, DSMC",143.2,4.0e-04
+heated cavity,DSMC,40,"ux, standard error of the particles",35.4257,,"% of range, DSMC",143.2,4.0e-04
+heated cavity,DSMC,40,uy,37.53,,"% of range, DSMC",143.2,4.0e-04
+heated cavity,DSMC,40,"uy, standard error of the particles",35.5822,,"% of range, DSMC",143.2,4.0e-04
+heated cavity,DSMC,40,heat from the hot wall,0.151764,0.151721,"p sqrt(RT) L, DSMC",143.2,4.0e-04
+heated cavity,SBGK,40,rho,1.03,,"% of range, DSMC",185.8,4.3e-04
+heated cavity,SBGK,40,"rho, standard error of the particles",0.961154,,"% of range, DSMC",185.8,4.3e-04
+heated cavity,SBGK,40,T,0.76,,"% of range, DSMC",185.8,4.3e-04
+heated cavity,SBGK,40,"T, standard error of the particles",0.712375,,"% of range, DSMC",185.8,4.3e-04
+heated cavity,SBGK,40,qx,1.07,,"% of range, DSMC",185.8,4.3e-04
+heated cavity,SBGK,40,"qx, standard error of the particles",1.01414,,"% of range, DSMC",185.8,4.3e-04
+heated cavity,SBGK,40,qy,2.09,,"% of range, DSMC",185.8,4.3e-04
+heated cavity,SBGK,40,"qy, standard error of the particles",1.80533,,"% of range, DSMC",185.8,4.3e-04
+heated cavity,SBGK,40,sxx,14.96,,"% of range, DSMC",185.8,4.3e-04
+heated cavity,SBGK,40,"sxx, standard error of the particles",14.0439,,"% of range, DSMC",185.8,4.3e-04
+heated cavity,SBGK,40,sxy,8.07,,"% of range, DSMC",185.8,4.3e-04
+heated cavity,SBGK,40,"sxy, standard error of the particles",7.73223,,"% of range, DSMC",185.8,4.3e-04
+heated cavity,SBGK,40,syy,14.69,,"% of range, DSMC",185.8,4.3e-04
+heated cavity,SBGK,40,"syy, standard error of the particles",13.6557,,"% of range, DSMC",185.8,4.3e-04
+heated cavity,SBGK,40,ux,38.27,,"% of range, DSMC",185.8,4.3e-04
+heated cavity,SBGK,40,"ux, standard error of the particles",36.0983,,"% of range, DSMC",185.8,4.3e-04
+heated cavity,SBGK,40,uy,40.61,,"% of range, DSMC",185.8,4.3e-04
+heated cavity,SBGK,40,"uy, standard error of the particles",35.9942,,"% of range, DSMC",185.8,4.3e-04
+heated cavity,SBGK,40,heat from the hot wall,0.151831,0.151721,"p sqrt(RT) L, DSMC",185.8,4.3e-04
+heated cavity,ESFP,40,rho,1.04,,"% of range, DSMC",213.3,4.5e-04
+heated cavity,ESFP,40,"rho, standard error of the particles",0.927893,,"% of range, DSMC",213.3,4.5e-04
+heated cavity,ESFP,40,T,0.76,,"% of range, DSMC",213.3,4.5e-04
+heated cavity,ESFP,40,"T, standard error of the particles",0.705931,,"% of range, DSMC",213.3,4.5e-04
+heated cavity,ESFP,40,qx,1.06,,"% of range, DSMC",213.3,4.5e-04
+heated cavity,ESFP,40,"qx, standard error of the particles",0.9883,,"% of range, DSMC",213.3,4.5e-04
+heated cavity,ESFP,40,qy,2.06,,"% of range, DSMC",213.3,4.5e-04
+heated cavity,ESFP,40,"qy, standard error of the particles",1.75647,,"% of range, DSMC",213.3,4.5e-04
+heated cavity,ESFP,40,sxx,15.68,,"% of range, DSMC",213.3,4.5e-04
+heated cavity,ESFP,40,"sxx, standard error of the particles",13.6139,,"% of range, DSMC",213.3,4.5e-04
+heated cavity,ESFP,40,sxy,8.04,,"% of range, DSMC",213.3,4.5e-04
+heated cavity,ESFP,40,"sxy, standard error of the particles",7.52239,,"% of range, DSMC",213.3,4.5e-04
+heated cavity,ESFP,40,syy,15.35,,"% of range, DSMC",213.3,4.5e-04
+heated cavity,ESFP,40,"syy, standard error of the particles",13.427,,"% of range, DSMC",213.3,4.5e-04
+heated cavity,ESFP,40,ux,36.19,,"% of range, DSMC",213.3,4.5e-04
+heated cavity,ESFP,40,"ux, standard error of the particles",35.0824,,"% of range, DSMC",213.3,4.5e-04
+heated cavity,ESFP,40,uy,37.19,,"% of range, DSMC",213.3,4.5e-04
+heated cavity,ESFP,40,"uy, standard error of the particles",35.3541,,"% of range, DSMC",213.3,4.5e-04
+heated cavity,ESFP,40,heat from the hot wall,0.150937,0.151721,"p sqrt(RT) L, DSMC",213.3,4.5e-04
+heated cavity,quadraticEFP,40,rho,1.08,,"% of range, DSMC",199.6,4.6e-04
+heated cavity,quadraticEFP,40,"rho, standard error of the particles",0.938838,,"% of range, DSMC",199.6,4.6e-04
+heated cavity,quadraticEFP,40,T,0.75,,"% of range, DSMC",199.6,4.6e-04
+heated cavity,quadraticEFP,40,"T, standard error of the particles",0.706564,,"% of range, DSMC",199.6,4.6e-04
+heated cavity,quadraticEFP,40,qx,1.05,,"% of range, DSMC",199.6,4.6e-04
+heated cavity,quadraticEFP,40,"qx, standard error of the particles",1.00375,,"% of range, DSMC",199.6,4.6e-04
+heated cavity,quadraticEFP,40,qy,2.23,,"% of range, DSMC",199.6,4.6e-04
+heated cavity,quadraticEFP,40,"qy, standard error of the particles",1.79926,,"% of range, DSMC",199.6,4.6e-04
+heated cavity,quadraticEFP,40,sxx,14.89,,"% of range, DSMC",199.6,4.6e-04
+heated cavity,quadraticEFP,40,"sxx, standard error of the particles",13.5666,,"% of range, DSMC",199.6,4.6e-04
+heated cavity,quadraticEFP,40,sxy,8.03,,"% of range, DSMC",199.6,4.6e-04
+heated cavity,quadraticEFP,40,"sxy, standard error of the particles",7.55586,,"% of range, DSMC",199.6,4.6e-04
+heated cavity,quadraticEFP,40,syy,14.6,,"% of range, DSMC",199.6,4.6e-04
+heated cavity,quadraticEFP,40,"syy, standard error of the particles",13.3657,,"% of range, DSMC",199.6,4.6e-04
+heated cavity,quadraticEFP,40,ux,37.92,,"% of range, DSMC",199.6,4.6e-04
+heated cavity,quadraticEFP,40,"ux, standard error of the particles",35.9103,,"% of range, DSMC",199.6,4.6e-04
+heated cavity,quadraticEFP,40,uy,38.7,,"% of range, DSMC",199.6,4.6e-04
+heated cavity,quadraticEFP,40,"uy, standard error of the particles",35.1326,,"% of range, DSMC",199.6,4.6e-04
+heated cavity,quadraticEFP,40,heat from the hot wall,0.152387,0.151721,"p sqrt(RT) L, DSMC",199.6,4.6e-04
+heated cavity,cubicFP,40,rho,1.29,,"% of range, DSMC",206.2,4.3e-04
+heated cavity,cubicFP,40,"rho, standard error of the particles",0.960265,,"% of range, DSMC",206.2,4.3e-04
+heated cavity,cubicFP,40,T,1.07,,"% of range, DSMC",206.2,4.3e-04
+heated cavity,cubicFP,40,"T, standard error of the particles",0.719879,,"% of range, DSMC",206.2,4.3e-04
+heated cavity,cubicFP,40,qx,1.05,,"% of range, DSMC",206.2,4.3e-04
+heated cavity,cubicFP,40,"qx, standard error of the particles",1.02755,,"% of range, DSMC",206.2,4.3e-04
+heated cavity,cubicFP,40,qy,2.04,,"% of range, DSMC",206.2,4.3e-04
+heated cavity,cubicFP,40,"qy, standard error of the particles",1.8324,,"% of range, DSMC",206.2,4.3e-04
+heated cavity,cubicFP,40,sxx,14.78,,"% of range, DSMC",206.2,4.3e-04
+heated cavity,cubicFP,40,"sxx, standard error of the particles",14.0775,,"% of range, DSMC",206.2,4.3e-04
+heated cavity,cubicFP,40,sxy,7.87,,"% of range, DSMC",206.2,4.3e-04
+heated cavity,cubicFP,40,"sxy, standard error of the particles",7.71468,,"% of range, DSMC",206.2,4.3e-04
+heated cavity,cubicFP,40,syy,14.75,,"% of range, DSMC",206.2,4.3e-04
+heated cavity,cubicFP,40,"syy, standard error of the particles",13.5401,,"% of range, DSMC",206.2,4.3e-04
+heated cavity,cubicFP,40,ux,38.19,,"% of range, DSMC",206.2,4.3e-04
+heated cavity,cubicFP,40,"ux, standard error of the particles",35.8703,,"% of range, DSMC",206.2,4.3e-04
+heated cavity,cubicFP,40,uy,39.37,,"% of range, DSMC",206.2,4.3e-04
+heated cavity,cubicFP,40,"uy, standard error of the particles",35.7059,,"% of range, DSMC",206.2,4.3e-04
+heated cavity,cubicFP,40,heat from the hot wall,0.151027,0.151721,"p sqrt(RT) L, DSMC",206.2,4.3e-04
+heated cavity,ESBGK,40,rho,1.08,,"% of range, DSMC",311.7,4.4e-04
+heated cavity,ESBGK,40,"rho, standard error of the particles",0.942568,,"% of range, DSMC",311.7,4.4e-04
+heated cavity,ESBGK,40,T,0.82,,"% of range, DSMC",311.7,4.4e-04
+heated cavity,ESBGK,40,"T, standard error of the particles",0.705739,,"% of range, DSMC",311.7,4.4e-04
+heated cavity,ESBGK,40,qx,1.08,,"% of range, DSMC",311.7,4.4e-04
+heated cavity,ESBGK,40,"qx, standard error of the particles",0.998705,,"% of range, DSMC",311.7,4.4e-04
+heated cavity,ESBGK,40,qy,2.14,,"% of range, DSMC",311.7,4.4e-04
+heated cavity,ESBGK,40,"qy, standard error of the particles",1.7852,,"% of range, DSMC",311.7,4.4e-04
+heated cavity,ESBGK,40,sxx,15.3,,"% of range, DSMC",311.7,4.4e-04
+heated cavity,ESBGK,40,"sxx, standard error of the particles",13.7096,,"% of range, DSMC",311.7,4.4e-04
+heated cavity,ESBGK,40,sxy,8.16,,"% of range, DSMC",311.7,4.4e-04
+heated cavity,ESBGK,40,"sxy, standard error of the particles",7.53691,,"% of range, DSMC",311.7,4.4e-04
+heated cavity,ESBGK,40,syy,15.23,,"% of range, DSMC",311.7,4.4e-04
+heated cavity,ESBGK,40,"syy, standard error of the particles",13.4016,,"% of range, DSMC",311.7,4.4e-04
+heated cavity,ESBGK,40,ux,36.34,,"% of range, DSMC",311.7,4.4e-04
+heated cavity,ESBGK,40,"ux, standard error of the particles",35.8487,,"% of range, DSMC",311.7,4.4e-04
+heated cavity,ESBGK,40,uy,37.44,,"% of range, DSMC",311.7,4.4e-04
+heated cavity,ESBGK,40,"uy, standard error of the particles",35.3969,,"% of range, DSMC",311.7,4.4e-04
+heated cavity,ESBGK,40,heat from the hot wall,0.151667,0.151721,"p sqrt(RT) L, DSMC",311.7,4.4e-04
+heated cavity,BGK,40,rho,2.94,,"% of range, DSMC",171.7,4.9e-04
+heated cavity,BGK,40,"rho, standard error of the particles",0.968025,,"% of range, DSMC",171.7,4.9e-04
+heated cavity,BGK,40,T,2.42,,"% of range, DSMC",171.7,4.9e-04
+heated cavity,BGK,40,"T, standard error of the particles",0.713904,,"% of range, DSMC",171.7,4.9e-04
+heated cavity,BGK,40,qx,1.98,,"% of range, DSMC",171.7,4.9e-04
+heated cavity,BGK,40,"qx, standard error of the particles",0.979966,,"% of range, DSMC",171.7,4.9e-04
+heated cavity,BGK,40,qy,8.72,,"% of range, DSMC",171.7,4.9e-04
+heated cavity,BGK,40,"qy, standard error of the particles",1.75488,,"% of range, DSMC",171.7,4.9e-04
+heated cavity,BGK,40,sxx,15.3,,"% of range, DSMC",171.7,4.9e-04
+heated cavity,BGK,40,"sxx, standard error of the particles",14.1169,,"% of range, DSMC",171.7,4.9e-04
+heated cavity,BGK,40,sxy,8.45,,"% of range, DSMC",171.7,4.9e-04
+heated cavity,BGK,40,"sxy, standard error of the particles",7.6489,,"% of range, DSMC",171.7,4.9e-04
+heated cavity,BGK,40,syy,15.88,,"% of range, DSMC",171.7,4.9e-04
+heated cavity,BGK,40,"syy, standard error of the particles",13.6587,,"% of range, DSMC",171.7,4.9e-04
+heated cavity,BGK,40,ux,38.3,,"% of range, DSMC",171.7,4.9e-04
+heated cavity,BGK,40,"ux, standard error of the particles",35.9752,,"% of range, DSMC",171.7,4.9e-04
+heated cavity,BGK,40,uy,37.43,,"% of range, DSMC",171.7,4.9e-04
+heated cavity,BGK,40,"uy, standard error of the particles",35.7364,,"% of range, DSMC",171.7,4.9e-04
+heated cavity,BGK,40,heat from the hot wall,0.128434,0.151721,"p sqrt(RT) L, DSMC",171.7,4.9e-04
+heated cavity,linearFP,40,rho,4.83,,"% of range, DSMC",152.5,4.0e-04
+heated cavity,linearFP,40,"rho, standard error of the particles",0.948381,,"% of range, DSMC",152.5,4.0e-04
+heated cavity,linearFP,40,T,4.22,,"% of range, DSMC",152.5,4.0e-04
+heated cavity,linearFP,40,"T, standard error of the particles",0.715614,,"% of range, DSMC",152.5,4.0e-04
+heated cavity,linearFP,40,qx,3.7,,"% of range, DSMC",152.5,4.0e-04
+heated cavity,linearFP,40,"qx, standard error of the particles",0.979681,,"% of range, DSMC",152.5,4.0e-04
+heated cavity,linearFP,40,qy,16.53,,"% of range, DSMC",152.5,4.0e-04
+heated cavity,linearFP,40,"qy, standard error of the particles",1.72722,,"% of range, DSMC",152.5,4.0e-04
+heated cavity,linearFP,40,sxx,17.47,,"% of range, DSMC",152.5,4.0e-04
+heated cavity,linearFP,40,"sxx, standard error of the particles",13.9533,,"% of range, DSMC",152.5,4.0e-04
+heated cavity,linearFP,40,sxy,9.21,,"% of range, DSMC",152.5,4.0e-04
+heated cavity,linearFP,40,"sxy, standard error of the particles",7.68312,,"% of range, DSMC",152.5,4.0e-04
+heated cavity,linearFP,40,syy,16.46,,"% of range, DSMC",152.5,4.0e-04
+heated cavity,linearFP,40,"syy, standard error of the particles",13.6229,,"% of range, DSMC",152.5,4.0e-04
+heated cavity,linearFP,40,ux,39.01,,"% of range, DSMC",152.5,4.0e-04
+heated cavity,linearFP,40,"ux, standard error of the particles",35.8335,,"% of range, DSMC",152.5,4.0e-04
+heated cavity,linearFP,40,uy,38.8,,"% of range, DSMC",152.5,4.0e-04
+heated cavity,linearFP,40,"uy, standard error of the particles",35.5542,,"% of range, DSMC",152.5,4.0e-04
+heated cavity,linearFP,40,heat from the hot wall,0.106075,0.151721,"p sqrt(RT) L, DSMC",152.5,4.0e-04
+square duct,DSMC,32,uz,0.76,,"% of range, DSMC",187.8,1.2e-03
+square duct,DSMC,32,"uz, standard error of the particles",0.714427,,"% of range, DSMC",187.8,1.2e-03
+square duct,DSMC,32,rho,15.9,,"% of range, DSMC",187.8,1.2e-03
+square duct,DSMC,32,"rho, standard error of the particles",20.7675,,"% of range, DSMC",187.8,1.2e-03
+square duct,DSMC,32,T,14.22,,"% of range, DSMC",187.8,1.2e-03
+square duct,DSMC,32,"T, standard error of the particles",17.1897,,"% of range, DSMC",187.8,1.2e-03
+square duct,DSMC,32,qx,9.39,,"% of range, DSMC",187.8,1.2e-03
+square duct,DSMC,32,"qx, standard error of the particles",13.0357,,"% of range, DSMC",187.8,1.2e-03
+square duct,DSMC,32,qz,8.25,,"% of range, DSMC",187.8,1.2e-03
+square duct,DSMC,32,"qz, standard error of the particles",11.134,,"% of range, DSMC",187.8,1.2e-03
+square duct,DSMC,32,sxz,1.03,,"% of range, DSMC",187.8,1.2e-03
+square duct,DSMC,32,"sxz, standard error of the particles",1.29023,,"% of range, DSMC",187.8,1.2e-03
+square duct,DSMC,32,szz,23.42,,"% of range, DSMC",187.8,1.2e-03
+square duct,DSMC,32,"szz, standard error of the particles",32.1691,,"% of range, DSMC",187.8,1.2e-03
+square duct,DSMC,32,mass flow,0.25754,0.258447,"rho sqrt(RT) L^2, DSMC",187.8,1.2e-03
+square duct,SBGK,32,uz,0.62,,"% of range, DSMC",221.3,1.3e-03
+square duct,SBGK,32,"uz, standard error of the particles",0.727792,,"% of range, DSMC",221.3,1.3e-03
+square duct,SBGK,32,rho,16.72,,"% of range, DSMC",221.3,1.3e-03
+square duct,SBGK,32,"rho, standard error of the particles",20.7073,,"% of range, DSMC",221.3,1.3e-03
+square duct,SBGK,32,T,14.44,,"% of range, DSMC",221.3,1.3e-03
+square duct,SBGK,32,"T, standard error of the particles",17.1293,,"% of range, DSMC",221.3,1.3e-03
+square duct,SBGK,32,qx,9.2,,"% of range, DSMC",221.3,1.3e-03
+square duct,SBGK,32,"qx, standard error of the particles",13.2062,,"% of range, DSMC",221.3,1.3e-03
+square duct,SBGK,32,qz,9.07,,"% of range, DSMC",221.3,1.3e-03
+square duct,SBGK,32,"qz, standard error of the particles",11.3155,,"% of range, DSMC",221.3,1.3e-03
+square duct,SBGK,32,sxz,1.02,,"% of range, DSMC",221.3,1.3e-03
+square duct,SBGK,32,"sxz, standard error of the particles",1.27861,,"% of range, DSMC",221.3,1.3e-03
+square duct,SBGK,32,szz,24.75,,"% of range, DSMC",221.3,1.3e-03
+square duct,SBGK,32,"szz, standard error of the particles",32.4163,,"% of range, DSMC",221.3,1.3e-03
+square duct,SBGK,32,mass flow,0.258288,0.258447,"rho sqrt(RT) L^2, DSMC",221.3,1.3e-03
+square duct,ESFP,32,uz,1.89,,"% of range, DSMC",177.5,1.0e-03
+square duct,ESFP,32,"uz, standard error of the particles",0.703088,,"% of range, DSMC",177.5,1.0e-03
+square duct,ESFP,32,rho,15.86,,"% of range, DSMC",177.5,1.0e-03
+square duct,ESFP,32,"rho, standard error of the particles",20.074,,"% of range, DSMC",177.5,1.0e-03
+square duct,ESFP,32,T,14.16,,"% of range, DSMC",177.5,1.0e-03
+square duct,ESFP,32,"T, standard error of the particles",17.0595,,"% of range, DSMC",177.5,1.0e-03
+square duct,ESFP,32,qx,9.7,,"% of range, DSMC",177.5,1.0e-03
+square duct,ESFP,32,"qx, standard error of the particles",13.0564,,"% of range, DSMC",177.5,1.0e-03
+square duct,ESFP,32,qz,8.62,,"% of range, DSMC",177.5,1.0e-03
+square duct,ESFP,32,"qz, standard error of the particles",10.9699,,"% of range, DSMC",177.5,1.0e-03
+square duct,ESFP,32,sxz,1.15,,"% of range, DSMC",177.5,1.0e-03
+square duct,ESFP,32,"sxz, standard error of the particles",1.25787,,"% of range, DSMC",177.5,1.0e-03
+square duct,ESFP,32,szz,24.77,,"% of range, DSMC",177.5,1.0e-03
+square duct,ESFP,32,"szz, standard error of the particles",31.4208,,"% of range, DSMC",177.5,1.0e-03
+square duct,ESFP,32,mass flow,0.264882,0.258447,"rho sqrt(RT) L^2, DSMC",177.5,1.0e-03
+square duct,quadraticEFP,32,uz,1.38,,"% of range, DSMC",202.4,9.5e-04
+square duct,quadraticEFP,32,"uz, standard error of the particles",0.720832,,"% of range, DSMC",202.4,9.5e-04
+square duct,quadraticEFP,32,rho,15.87,,"% of range, DSMC",202.4,9.5e-04
+square duct,quadraticEFP,32,"rho, standard error of the particles",20.499,,"% of range, DSMC",202.4,9.5e-04
+square duct,quadraticEFP,32,T,13.79,,"% of range, DSMC",202.4,9.5e-04
+square duct,quadraticEFP,32,"T, standard error of the particles",17.2274,,"% of range, DSMC",202.4,9.5e-04
+square duct,quadraticEFP,32,qx,9.74,,"% of range, DSMC",202.4,9.5e-04
+square duct,quadraticEFP,32,"qx, standard error of the particles",13.4377,,"% of range, DSMC",202.4,9.5e-04
+square duct,quadraticEFP,32,qz,10.8,,"% of range, DSMC",202.4,9.5e-04
+square duct,quadraticEFP,32,"qz, standard error of the particles",11.5701,,"% of range, DSMC",202.4,9.5e-04
+square duct,quadraticEFP,32,sxz,1.08,,"% of range, DSMC",202.4,9.5e-04
+square duct,quadraticEFP,32,"sxz, standard error of the particles",1.28257,,"% of range, DSMC",202.4,9.5e-04
+square duct,quadraticEFP,32,szz,23.61,,"% of range, DSMC",202.4,9.5e-04
+square duct,quadraticEFP,32,"szz, standard error of the particles",32.1872,,"% of range, DSMC",202.4,9.5e-04
+square duct,quadraticEFP,32,mass flow,0.263304,0.258447,"rho sqrt(RT) L^2, DSMC",202.4,9.5e-04
+square duct,cubicFP,32,uz,0.84,,"% of range, DSMC",198.0,1.6e-03
+square duct,cubicFP,32,"uz, standard error of the particles",0.723193,,"% of range, DSMC",198.0,1.6e-03
+square duct,cubicFP,32,rho,16.82,,"% of range, DSMC",198.0,1.6e-03
+square duct,cubicFP,32,"rho, standard error of the particles",20.9539,,"% of range, DSMC",198.0,1.6e-03
+square duct,cubicFP,32,T,14.23,,"% of range, DSMC",198.0,1.6e-03
+square duct,cubicFP,32,"T, standard error of the particles",17.6994,,"% of range, DSMC",198.0,1.6e-03
+square duct,cubicFP,32,qx,10.11,,"% of range, DSMC",198.0,1.6e-03
+square duct,cubicFP,32,"qx, standard error of the particles",13.4653,,"% of range, DSMC",198.0,1.6e-03
+square duct,cubicFP,32,qz,10.21,,"% of range, DSMC",198.0,1.6e-03
+square duct,cubicFP,32,"qz, standard error of the particles",11.7701,,"% of range, DSMC",198.0,1.6e-03
+square duct,cubicFP,32,sxz,1.11,,"% of range, DSMC",198.0,1.6e-03
+square duct,cubicFP,32,"sxz, standard error of the particles",1.28681,,"% of range, DSMC",198.0,1.6e-03
+square duct,cubicFP,32,szz,25.24,,"% of range, DSMC",198.0,1.6e-03
+square duct,cubicFP,32,"szz, standard error of the particles",32.2457,,"% of range, DSMC",198.0,1.6e-03
+square duct,cubicFP,32,mass flow,0.261259,0.258447,"rho sqrt(RT) L^2, DSMC",198.0,1.6e-03
+square duct,ESBGK,32,uz,0.8,,"% of range, DSMC",188.6,1.1e-03
+square duct,ESBGK,32,"uz, standard error of the particles",0.704387,,"% of range, DSMC",188.6,1.1e-03
+square duct,ESBGK,32,rho,15.57,,"% of range, DSMC",188.6,1.1e-03
+square duct,ESBGK,32,"rho, standard error of the particles",20.5745,,"% of range, DSMC",188.6,1.1e-03
+square duct,ESBGK,32,T,13.98,,"% of range, DSMC",188.6,1.1e-03
+square duct,ESBGK,32,"T, standard error of the particles",17.1623,,"% of range, DSMC",188.6,1.1e-03
+square duct,ESBGK,32,qx,9.55,,"% of range, DSMC",188.6,1.1e-03
+square duct,ESBGK,32,"qx, standard error of the particles",12.9371,,"% of range, DSMC",188.6,1.1e-03
+square duct,ESBGK,32,qz,10.45,,"% of range, DSMC",188.6,1.1e-03
+square duct,ESBGK,32,"qz, standard error of the particles",11.1302,,"% of range, DSMC",188.6,1.1e-03
+square duct,ESBGK,32,sxz,1.13,,"% of range, DSMC",188.6,1.1e-03
+square duct,ESBGK,32,"sxz, standard error of the particles",1.26117,,"% of range, DSMC",188.6,1.1e-03
+square duct,ESBGK,32,szz,24.47,,"% of range, DSMC",188.6,1.1e-03
+square duct,ESBGK,32,"szz, standard error of the particles",31.6215,,"% of range, DSMC",188.6,1.1e-03
+square duct,ESBGK,32,mass flow,0.260091,0.258447,"rho sqrt(RT) L^2, DSMC",188.6,1.1e-03
+"channel, viscosity 0.7071",BGK,40,flow rate,1.08546,1.08817,"per unit of the force, kinetic equation",127.1,2.1e-04
+"channel, viscosity 0.7071",BGK,40,heat along the channel,-0.205183,,"per unit of the force, kinetic equation",127.1,2.1e-04
+"channel, viscosity 0.1",SBGK,40,flow rate,1.61986,1.6398,"per unit of the force, kinetic equation",75.4,3.7e-04
+"channel, viscosity 0.1",SBGK,40,heat along the channel,-0.0912077,-0.09089,"per unit of the force, kinetic equation",75.4,3.7e-04
+"channel, viscosity 0.4",SBGK,40,flow rate,1.11924,1.12406,"per unit of the force, kinetic equation",101.4,2.0e-04
+"channel, viscosity 0.4",SBGK,40,heat along the channel,-0.202045,-0.20505,"per unit of the force, kinetic equation",101.4,2.0e-04
+normal shock Mach 4,DSMC,260,thickness,5.36615,5.39499,"lambda of the stream, DSMC",71.5,0.0e+00
+normal shock Mach 4,DSMC,260,largest stress,0.175215,0.173619,"p2, DSMC",71.5,0.0e+00
+normal shock Mach 4,DSMC,260,largest heat flux,0.367579,0.366283,"p2 sqrt(R T2), DSMC",71.5,0.0e+00
+normal shock Mach 4,DSMC,260,rho,0.18,,"% of range, DSMC",71.5,0.0e+00
+normal shock Mach 4,DSMC,260,ux,0.1,,"% of range, DSMC",71.5,0.0e+00
+normal shock Mach 4,DSMC,260,T,0.14,,"% of range, DSMC",71.5,0.0e+00
+normal shock Mach 4,DSMC,260,sxx,0.47,,"% of range, DSMC",71.5,0.0e+00
+normal shock Mach 4,DSMC,260,qx,0.43,,"% of range, DSMC",71.5,0.0e+00
+normal shock Mach 4,SBGK,260,thickness,5.17249,5.39499,"lambda of the stream, DSMC",142.5,0.0e+00
+normal shock Mach 4,SBGK,260,largest stress,0.172556,0.173619,"p2, DSMC",142.5,0.0e+00
+normal shock Mach 4,SBGK,260,largest heat flux,0.370337,0.366283,"p2 sqrt(R T2), DSMC",142.5,0.0e+00
+normal shock Mach 4,SBGK,260,rho,0.33,,"% of range, DSMC",142.5,0.0e+00
+normal shock Mach 4,SBGK,260,ux,0.59,,"% of range, DSMC",142.5,0.0e+00
+normal shock Mach 4,SBGK,260,T,0.39,,"% of range, DSMC",142.5,0.0e+00
+normal shock Mach 4,SBGK,260,sxx,2.6,,"% of range, DSMC",142.5,0.0e+00
+normal shock Mach 4,SBGK,260,qx,0.94,,"% of range, DSMC",142.5,0.0e+00
+normal shock Mach 4,ESFP,260,thickness,5.52977,5.39499,"lambda of the stream, DSMC",148.4,0.0e+00
+normal shock Mach 4,ESFP,260,largest stress,0.169487,0.173619,"p2, DSMC",148.4,0.0e+00
+normal shock Mach 4,ESFP,260,largest heat flux,0.368943,0.366283,"p2 sqrt(R T2), DSMC",148.4,0.0e+00
+normal shock Mach 4,ESFP,260,rho,0.78,,"% of range, DSMC",148.4,0.0e+00
+normal shock Mach 4,ESFP,260,ux,1.39,,"% of range, DSMC",148.4,0.0e+00
+normal shock Mach 4,ESFP,260,T,1.91,,"% of range, DSMC",148.4,0.0e+00
+normal shock Mach 4,ESFP,260,sxx,3.99,,"% of range, DSMC",148.4,0.0e+00
+normal shock Mach 4,ESFP,260,qx,3.21,,"% of range, DSMC",148.4,0.0e+00
+normal shock Mach 4,quadraticEFP,260,thickness,5.08735,5.39499,"lambda of the stream, DSMC",182.8,0.0e+00
+normal shock Mach 4,quadraticEFP,260,largest stress,0.167837,0.173619,"p2, DSMC",182.8,0.0e+00
+normal shock Mach 4,quadraticEFP,260,largest heat flux,0.389616,0.366283,"p2 sqrt(R T2), DSMC",182.8,0.0e+00
+normal shock Mach 4,quadraticEFP,260,rho,0.69,,"% of range, DSMC",182.8,0.0e+00
+normal shock Mach 4,quadraticEFP,260,ux,0.78,,"% of range, DSMC",182.8,0.0e+00
+normal shock Mach 4,quadraticEFP,260,T,1.73,,"% of range, DSMC",182.8,0.0e+00
+normal shock Mach 4,quadraticEFP,260,sxx,1.77,,"% of range, DSMC",182.8,0.0e+00
+normal shock Mach 4,quadraticEFP,260,qx,3.49,,"% of range, DSMC",182.8,0.0e+00
+normal shock Mach 4,cubicFP,260,thickness,4.2214,5.39499,"lambda of the stream, DSMC",175.8,0.0e+00
+normal shock Mach 4,cubicFP,260,largest stress,0.168601,0.173619,"p2, DSMC",175.8,0.0e+00
+normal shock Mach 4,cubicFP,260,largest heat flux,0.383868,0.366283,"p2 sqrt(R T2), DSMC",175.8,0.0e+00
+normal shock Mach 4,cubicFP,260,rho,1.88,,"% of range, DSMC",175.8,0.0e+00
+normal shock Mach 4,cubicFP,260,ux,2.6,,"% of range, DSMC",175.8,0.0e+00
+normal shock Mach 4,cubicFP,260,T,4.03,,"% of range, DSMC",175.8,0.0e+00
+normal shock Mach 4,cubicFP,260,sxx,5.94,,"% of range, DSMC",175.8,0.0e+00
+normal shock Mach 4,cubicFP,260,qx,7.91,,"% of range, DSMC",175.8,0.0e+00
+normal shock Mach 4,ESBGK,260,thickness,4.60134,5.39499,"lambda of the stream, DSMC",129.0,0.0e+00
+normal shock Mach 4,ESBGK,260,largest stress,0.179946,0.173619,"p2, DSMC",129.0,0.0e+00
+normal shock Mach 4,ESBGK,260,largest heat flux,0.353011,0.366283,"p2 sqrt(R T2), DSMC",129.0,0.0e+00
+normal shock Mach 4,ESBGK,260,rho,1.42,,"% of range, DSMC",129.0,0.0e+00
+normal shock Mach 4,ESBGK,260,ux,2.3,,"% of range, DSMC",129.0,0.0e+00
+normal shock Mach 4,ESBGK,260,T,3.34,,"% of range, DSMC",129.0,0.0e+00
+normal shock Mach 4,ESBGK,260,sxx,3.52,,"% of range, DSMC",129.0,0.0e+00
+normal shock Mach 4,ESBGK,260,qx,4.29,,"% of range, DSMC",129.0,0.0e+00
+normal shock Mach 4,BGK,260,thickness,4.17584,5.39499,"lambda of the stream, DSMC",142.4,0.0e+00
+normal shock Mach 4,BGK,260,largest stress,0.208876,0.173619,"p2, DSMC",142.4,0.0e+00
+normal shock Mach 4,BGK,260,largest heat flux,0.298017,0.366283,"p2 sqrt(R T2), DSMC",142.4,0.0e+00
+normal shock Mach 4,BGK,260,rho,2.33,,"% of range, DSMC",142.4,0.0e+00
+normal shock Mach 4,BGK,260,ux,4.33,,"% of range, DSMC",142.4,0.0e+00
+normal shock Mach 4,BGK,260,T,7.93,,"% of range, DSMC",142.4,0.0e+00
+normal shock Mach 4,BGK,260,sxx,7.7,,"% of range, DSMC",142.4,0.0e+00
+normal shock Mach 4,BGK,260,qx,11.79,,"% of range, DSMC",142.4,0.0e+00
+normal shock Mach 4,linearFP,260,thickness,4.04297,5.39499,"lambda of the stream, DSMC",121.1,0.0e+00
+normal shock Mach 4,linearFP,260,largest stress,0.230543,0.173619,"p2, DSMC",121.1,0.0e+00
+normal shock Mach 4,linearFP,260,largest heat flux,0.260976,0.366283,"p2 sqrt(R T2), DSMC",121.1,0.0e+00
+normal shock Mach 4,linearFP,260,rho,3.01,,"% of range, DSMC",121.1,0.0e+00
+normal shock Mach 4,linearFP,260,ux,5.83,,"% of range, DSMC",121.1,0.0e+00
+normal shock Mach 4,linearFP,260,T,11.67,,"% of range, DSMC",121.1,0.0e+00
+normal shock Mach 4,linearFP,260,sxx,12.41,,"% of range, DSMC",121.1,0.0e+00
+normal shock Mach 4,linearFP,260,qx,19.39,,"% of range, DSMC",121.1,0.0e+00
+normal shock Mach 8,DSMC,260,thickness,8.795,8.82004,"lambda of the stream, DSMC",386.6,0.0e+00
+normal shock Mach 8,DSMC,260,largest stress,0.195218,0.193196,"p2, DSMC",386.6,0.0e+00
+normal shock Mach 8,DSMC,260,largest heat flux,0.444575,0.44288,"p2 sqrt(R T2), DSMC",386.6,0.0e+00
+normal shock Mach 8,DSMC,260,rho,0.1,,"% of range, DSMC",386.6,0.0e+00
+normal shock Mach 8,DSMC,260,ux,0.12,,"% of range, DSMC",386.6,0.0e+00
+normal shock Mach 8,DSMC,260,T,0.25,,"% of range, DSMC",386.6,0.0e+00
+normal shock Mach 8,DSMC,260,sxx,0.46,,"% of range, DSMC",386.6,0.0e+00
+normal shock Mach 8,DSMC,260,qx,0.5,,"% of range, DSMC",386.6,0.0e+00
+normal shock Mach 8,SBGK,260,thickness,8.25939,8.82004,"lambda of the stream, DSMC",266.3,0.0e+00
+normal shock Mach 8,SBGK,260,largest stress,0.196954,0.193196,"p2, DSMC",266.3,0.0e+00
+normal shock Mach 8,SBGK,260,largest heat flux,0.435928,0.44288,"p2 sqrt(R T2), DSMC",266.3,0.0e+00
+normal shock Mach 8,SBGK,260,rho,0.58,,"% of range, DSMC",266.3,0.0e+00
+normal shock Mach 8,SBGK,260,ux,1.17,,"% of range, DSMC",266.3,0.0e+00
+normal shock Mach 8,SBGK,260,T,1.31,,"% of range, DSMC",266.3,0.0e+00
+normal shock Mach 8,SBGK,260,sxx,5.87,,"% of range, DSMC",266.3,0.0e+00
+normal shock Mach 8,SBGK,260,qx,2.78,,"% of range, DSMC",266.3,0.0e+00
+normal shock Mach 8,ESFP,260,thickness,9.01848,8.82004,"lambda of the stream, DSMC",167.9,0.0e+00
+normal shock Mach 8,ESFP,260,largest stress,0.189066,0.193196,"p2, DSMC",167.9,0.0e+00
+normal shock Mach 8,ESFP,260,largest heat flux,0.437508,0.44288,"p2 sqrt(R T2), DSMC",167.9,0.0e+00
+normal shock Mach 8,ESFP,260,rho,1.49,,"% of range, DSMC",167.9,0.0e+00
+normal shock Mach 8,ESFP,260,ux,2.58,,"% of range, DSMC",167.9,0.0e+00
+normal shock Mach 8,ESFP,260,T,3.22,,"% of range, DSMC",167.9,0.0e+00
+normal shock Mach 8,ESFP,260,sxx,5.91,,"% of range, DSMC",167.9,0.0e+00
+normal shock Mach 8,ESFP,260,qx,4.38,,"% of range, DSMC",167.9,0.0e+00
+normal shock Mach 8,quadraticEFP,260,thickness,8.00792,8.82004,"lambda of the stream, DSMC",203.9,0.0e+00
+normal shock Mach 8,quadraticEFP,260,largest stress,0.189668,0.193196,"p2, DSMC",203.9,0.0e+00
+normal shock Mach 8,quadraticEFP,260,largest heat flux,0.468895,0.44288,"p2 sqrt(R T2), DSMC",203.9,0.0e+00
+normal shock Mach 8,quadraticEFP,260,rho,0.85,,"% of range, DSMC",203.9,0.0e+00
+normal shock Mach 8,quadraticEFP,260,ux,0.83,,"% of range, DSMC",203.9,0.0e+00
+normal shock Mach 8,quadraticEFP,260,T,2.27,,"% of range, DSMC",203.9,0.0e+00
+normal shock Mach 8,quadraticEFP,260,sxx,1.36,,"% of range, DSMC",203.9,0.0e+00
+normal shock Mach 8,quadraticEFP,260,qx,4.12,,"% of range, DSMC",203.9,0.0e+00
+normal shock Mach 8,cubicFP,260,thickness,6.23506,8.82004,"lambda of the stream, DSMC",205.1,0.0e+00
+normal shock Mach 8,cubicFP,260,largest stress,0.189281,0.193196,"p2, DSMC",205.1,0.0e+00
+normal shock Mach 8,cubicFP,260,largest heat flux,0.462547,0.44288,"p2 sqrt(R T2), DSMC",205.1,0.0e+00
+normal shock Mach 8,cubicFP,260,rho,2.7,,"% of range, DSMC",205.1,0.0e+00
+normal shock Mach 8,cubicFP,260,ux,4.37,,"% of range, DSMC",205.1,0.0e+00
+normal shock Mach 8,cubicFP,260,T,6.9,,"% of range, DSMC",205.1,0.0e+00
+normal shock Mach 8,cubicFP,260,sxx,10.29,,"% of range, DSMC",205.1,0.0e+00
+normal shock Mach 8,cubicFP,260,qx,12.34,,"% of range, DSMC",205.1,0.0e+00
+normal shock Mach 8,ESBGK,260,thickness,7.34638,8.82004,"lambda of the stream, DSMC",165.0,0.0e+00
+normal shock Mach 8,ESBGK,260,largest stress,0.203728,0.193196,"p2, DSMC",165.0,0.0e+00
+normal shock Mach 8,ESBGK,260,largest heat flux,0.425079,0.44288,"p2 sqrt(R T2), DSMC",165.0,0.0e+00
+normal shock Mach 8,ESBGK,260,rho,1.78,,"% of range, DSMC",165.0,0.0e+00
+normal shock Mach 8,ESBGK,260,ux,3.05,,"% of range, DSMC",165.0,0.0e+00
+normal shock Mach 8,ESBGK,260,T,4.4,,"% of range, DSMC",165.0,0.0e+00
+normal shock Mach 8,ESBGK,260,sxx,4.77,,"% of range, DSMC",165.0,0.0e+00
+normal shock Mach 8,ESBGK,260,qx,5.24,,"% of range, DSMC",165.0,0.0e+00
+normal shock Mach 8,BGK,260,thickness,6.72253,8.82004,"lambda of the stream, DSMC",149.0,0.0e+00
+normal shock Mach 8,BGK,260,largest stress,0.238538,0.193196,"p2, DSMC",149.0,0.0e+00
+normal shock Mach 8,BGK,260,largest heat flux,0.363359,0.44288,"p2 sqrt(R T2), DSMC",149.0,0.0e+00
+normal shock Mach 8,BGK,260,rho,2.68,,"% of range, DSMC",149.0,0.0e+00
+normal shock Mach 8,BGK,260,ux,5.29,,"% of range, DSMC",149.0,0.0e+00
+normal shock Mach 8,BGK,260,T,9.79,,"% of range, DSMC",149.0,0.0e+00
+normal shock Mach 8,BGK,260,sxx,9.1,,"% of range, DSMC",149.0,0.0e+00
+normal shock Mach 8,BGK,260,qx,13.37,,"% of range, DSMC",149.0,0.0e+00
+normal shock Mach 8,linearFP,260,thickness,6.40247,8.82004,"lambda of the stream, DSMC",153.6,0.0e+00
+normal shock Mach 8,linearFP,260,largest stress,0.261466,0.193196,"p2, DSMC",153.6,0.0e+00
+normal shock Mach 8,linearFP,260,largest heat flux,0.326645,0.44288,"p2 sqrt(R T2), DSMC",153.6,0.0e+00
+normal shock Mach 8,linearFP,260,rho,3.3,,"% of range, DSMC",153.6,0.0e+00
+normal shock Mach 8,linearFP,260,ux,6.8,,"% of range, DSMC",153.6,0.0e+00
+normal shock Mach 8,linearFP,260,T,14,,"% of range, DSMC",153.6,0.0e+00
+normal shock Mach 8,linearFP,260,sxx,14.2,,"% of range, DSMC",153.6,0.0e+00
+normal shock Mach 8,linearFP,260,qx,21.76,,"% of range, DSMC",153.6,0.0e+00
+"normal shock Mach 8, hard spheres",DSMC,320,thickness,2.42136,2.42136,"lambda of the stream, DSMC of momentFoamKinetic",53.7,0.0e+00
+"normal shock Mach 8, hard spheres",DSMC,320,largest stress,0.19484,0.19484,"p2, DSMC of momentFoamKinetic",53.7,0.0e+00
+"normal shock Mach 8, hard spheres",DSMC,320,largest heat flux,0.423864,0.423864,"p2 sqrt(R T2), DSMC of momentFoamKinetic",53.7,0.0e+00
+"normal shock Mach 8, hard spheres",DSMC,320,rho,0,,"% of range, DSMC of momentFoamKinetic",53.7,0.0e+00
+"normal shock Mach 8, hard spheres",DSMC,320,ux,0,,"% of range, DSMC of momentFoamKinetic",53.7,0.0e+00
+"normal shock Mach 8, hard spheres",DSMC,320,T,0,,"% of range, DSMC of momentFoamKinetic",53.7,0.0e+00
+"normal shock Mach 8, hard spheres",DSMC,320,sxx,0,,"% of range, DSMC of momentFoamKinetic",53.7,0.0e+00
+"normal shock Mach 8, hard spheres",DSMC,320,qx,0,,"% of range, DSMC of momentFoamKinetic",53.7,0.0e+00
+"normal shock Mach 8, hard spheres",quadraticEFP,320,thickness,1.9581,2.42136,"lambda of the stream, DSMC of momentFoamKinetic",136.8,0.0e+00
+"normal shock Mach 8, hard spheres",quadraticEFP,320,largest stress,0.185902,0.19484,"p2, DSMC of momentFoamKinetic",136.8,0.0e+00
+"normal shock Mach 8, hard spheres",quadraticEFP,320,largest heat flux,0.458719,0.423864,"p2 sqrt(R T2), DSMC of momentFoamKinetic",136.8,0.0e+00
+"normal shock Mach 8, hard spheres",quadraticEFP,320,rho,1.4,,"% of range, DSMC of momentFoamKinetic",136.8,0.0e+00
+"normal shock Mach 8, hard spheres",quadraticEFP,320,ux,2.31,,"% of range, DSMC of momentFoamKinetic",136.8,0.0e+00
+"normal shock Mach 8, hard spheres",quadraticEFP,320,T,4.99,,"% of range, DSMC of momentFoamKinetic",136.8,0.0e+00
+"normal shock Mach 8, hard spheres",quadraticEFP,320,sxx,4.49,,"% of range, DSMC of momentFoamKinetic",136.8,0.0e+00
+"normal shock Mach 8, hard spheres",quadraticEFP,320,qx,9.25,,"% of range, DSMC of momentFoamKinetic",136.8,0.0e+00
+"normal shock Mach 8, hard spheres",quadraticEFP-G26,320,thickness,1.99172,2.42136,"lambda of the stream, DSMC of momentFoamKinetic",156.3,0.0e+00
+"normal shock Mach 8, hard spheres",quadraticEFP-G26,320,largest stress,0.185731,0.19484,"p2, DSMC of momentFoamKinetic",156.3,0.0e+00
+"normal shock Mach 8, hard spheres",quadraticEFP-G26,320,largest heat flux,0.471502,0.423864,"p2 sqrt(R T2), DSMC of momentFoamKinetic",156.3,0.0e+00
+"normal shock Mach 8, hard spheres",quadraticEFP-G26,320,rho,1.15,,"% of range, DSMC of momentFoamKinetic",156.3,0.0e+00
+"normal shock Mach 8, hard spheres",quadraticEFP-G26,320,ux,0.81,,"% of range, DSMC of momentFoamKinetic",156.3,0.0e+00
+"normal shock Mach 8, hard spheres",quadraticEFP-G26,320,T,3.1,,"% of range, DSMC of momentFoamKinetic",156.3,0.0e+00
+"normal shock Mach 8, hard spheres",quadraticEFP-G26,320,sxx,3.39,,"% of range, DSMC of momentFoamKinetic",156.3,0.0e+00
+"normal shock Mach 8, hard spheres",quadraticEFP-G26,320,qx,6.35,,"% of range, DSMC of momentFoamKinetic",156.3,0.0e+00
+"normal shock Mach 8, hard spheres",ESFP,320,thickness,2.16737,2.42136,"lambda of the stream, DSMC of momentFoamKinetic",98.7,0.0e+00
+"normal shock Mach 8, hard spheres",ESFP,320,largest stress,0.186913,0.19484,"p2, DSMC of momentFoamKinetic",98.7,0.0e+00
+"normal shock Mach 8, hard spheres",ESFP,320,largest heat flux,0.430583,0.423864,"p2 sqrt(R T2), DSMC of momentFoamKinetic",98.7,0.0e+00
+"normal shock Mach 8, hard spheres",ESFP,320,rho,1.11,,"% of range, DSMC of momentFoamKinetic",98.7,0.0e+00
+"normal shock Mach 8, hard spheres",ESFP,320,ux,2.15,,"% of range, DSMC of momentFoamKinetic",98.7,0.0e+00
+"normal shock Mach 8, hard spheres",ESFP,320,T,2.97,,"% of range, DSMC of momentFoamKinetic",98.7,0.0e+00
+"normal shock Mach 8, hard spheres",ESFP,320,sxx,5.91,,"% of range, DSMC of momentFoamKinetic",98.7,0.0e+00
+"normal shock Mach 8, hard spheres",ESFP,320,qx,4.67,,"% of range, DSMC of momentFoamKinetic",98.7,0.0e+00

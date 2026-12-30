@@ -2,7 +2,8 @@
 
 Steady rarefied gas flow by the nonlinear regularized moment equations, with 13 moments (R13) and with 26 (R26), on any OpenFOAM mesh, in two or three
 dimensions. You give a geometry, a mesh and the conditions on its patches, as for any OpenFOAM solver; the programs `momentFoamR13` and `momentFoamR26` give
-density, velocity, temperature, pressure, stress and heat flux, and the force and the heat on every wall. Both read the same case.
+density, velocity, temperature, pressure, stress and heat flux, and the force and the heat on every wall. Both read the same case. A third program, `momentFoamKinetic`, solves it with particles, by Fokker-Planck
+and BGK models or DSMC.
 
 They take meshes of blockMesh, snappyHexMesh or a converter (gmshToFoam, fluentMeshToFoam), with cells of any shape. Slow
 flow, flow driven by pressure or by moving walls, bodies in subsonic and supersonic streams, and normal shocks are solved by the same programs.
@@ -27,7 +28,7 @@ and 28 % at Mach 4. R26 costs two to ten times the time and three to four times 
     git clone https://github.com/Ehsan-Roohi/momentFoam.git
     cd momentFoam
     source <OpenFOAM>/etc/bashrc          # openfoam.com; tried with v1912 and v2412, version 0.2 with v2512 too
-    applications/Allwmake                 # both programs, two to three minutes; one: applications/Allwmake momentFoamR26
+    applications/Allwmake                 # all three programs, two to three minutes; one: applications/Allwmake momentFoamR26
 
 The headers of Eigen 3 are needed (package `libeigen3-dev`, or `EIGEN_INC=<folder>`). Install Intel's MKL as well, before `Allwmake`: `pip install mkl mkl-include`. The build looks for it where pip, conda, oneAPI and Ubuntu put it,
 and in `MKL_DIR` and `MKLROOT`. It does the direct factorisation of planar flow, wedges and flow in one dimension. Without it Eigen does this with the same results, but it takes about 20 times as long, and the default settings use it on small meshes only.
@@ -35,6 +36,7 @@ On two cores `sphereSlow` with R26 takes 3 s with MKL and 34 s without, `rampMac
 or to `bin` in this folder if that cannot be written to.
 
     tests/Alltest                         # thirteen cases with R13 and twelve with R26 against reference loads, two to seven minutes on two cores
+    tests/kinetic/Alltest                 # the particles of momentFoamKinetic against exact answers, three minutes (g++)
     python3 tests/equations/equations.py  # the R26 equations against integration over the molecular velocity (g++, numpy)
     python3 validation/run.py             # both programs in cavities, channels, over a step, around cylinders and a grain, against DSMC and other solutions, about an hour and a half (numpy, scipy)
 
@@ -199,6 +201,83 @@ A `startMach` of your own, which may lie above the speed, replaces this search; 
 - `postProcessing/momentFoamR13/<time>/patches.csv` (or `momentFoamR26`): area, force of the gas, heat and mass flow of every patch. For planar flow per unit depth. The heat
   of a wall is q_n plus the work of the shear stress on the slip, as DSMC counts it.
 - `postProcessing/momentFoamR13/<time>/surface.csv`: position, normal, pressure, traction, heat, velocity and temperature on every face.
+
+## Particles on the same cases: momentFoamKinetic
+
+`momentFoamKinetic` solves the same cases with particles: the Fokker-Planck models, the relaxation models (BGK and its two extensions with the right Prandtl number) and, as a control, DSMC of variable
+hard spheres. It reads the same mesh and the same `constant/momentProperties`. The model comes from the sub-dictionary `kinetic` or from the command line:
+
+    kinetic { model ESFP; particlesPerCell 100; startSteps 4000; steps 10000; }
+
+    momentFoamKinetic -model SBGK            # the same case with another model
+
+| `model` | what a time step does to the particles of a cell | Prandtl number |
+|---|---|---|
+| `linearFP` | friction in proportion to the velocity, noise equal in all directions (Jenny, Torrilhon and Heinz 2010) | 3/2 |
+| `ESFP` | the same friction, noise along the stress (Mathiaud and Mieussens 2016) | 2/3 |
+| `cubicFP` | friction with quadratic and cubic terms (Gorji, Torrilhon and Jenny 2011) | 2/3 |
+| `quadraticEFP` | quadratic friction, diffusion from the entropy law (Gorji and Torrilhon 2021); `production Maxwell`, `G13` or `G26`: decay of stress and heat flux as in Maxwell molecules, or as in variable hard spheres with the distribution of Grad's 13 or 26 moments (Kim and Jun 2022) | 2/3 |
+| `BGK` | a part of the particles is drawn anew from a Maxwellian | 1 |
+| `ESBGK` | from a Gaussian stretched along the stress | 2/3 |
+| `SBGK` | from Shakhov's distribution, whose negative part is cut and whose heat flux is raised by what the cut takes away | 2/3 |
+| `DSMC` | pairs of variable hard spheres (no-time-counter method) | 2/3 |
+
+BGK is no Fokker-Planck model: there a molecule loses its velocity at once, here little by little. With `viscosityExponent 1` (Maxwell molecules) the three productions are the same.
+
+| entry of `kinetic` | meaning | default |
+|---|---|---|
+| `particlesPerCell` | in a cell of medium volume at the density of `reference`. The mass of a particle follows the volume of its cell in steps of two | 100 |
+| `startSteps`, `steps` | time steps before the means, and for them | 2000, 10000 |
+| `blocks` | parts of `steps`, whose scatter gives the standard errors | 10 |
+| `timeStep` | fixed time step; without it `relaxationShare` of the shortest mu/p and `cellShare` of the shortest time through a cell or a third of a mean free path, whichever of these two is longer; at most 3 % of the way through the domain | 0.2; 0.3 |
+| `coefficientMean` | steps in the running means of stress, heat flux and higher moments that the models use; 1: those of the particles at that moment | 50 |
+| `sampleEvery`, `seed` | steps from one sample of the cells to the next; start of the random numbers. The particles do not depend on the number of threads | 5; 1 |
+
+Boundary conditions are those of the moment programs. `freeStream` and `kineticInlet` send in the molecules of the stream, `vacuum` none. `pressureInlet` takes its velocity from the gas, `pressureOutlet` its density and velocity from the waves that arrive there.
+With `fixedMass on` the outlet holds the mass. Results: `rho p T U q sigma R Delta mx my mz`, the standard errors `rhoError TError UError qError sigmaError`, and `patches.csv` and `surface.csv` in `postProcessing/momentFoamKinetic/<time>`, the former with the standard errors of the loads.
+Cells may have any shape. Those with warped faces or a re-entrant corner, as snappyHexMesh makes them, are followed triangle by triangle.
+
+**Against DSMC**, stored in this repository, Maxwell molecules, differences in %. The first line is DSMC inside `momentFoamKinetic`: flight, walls and means are the same in all lines, only the collisions differ.
+
+| model | cavity, lid at Mach 1: force on the lid, heat into it, heat into the other walls | cylinder, Mach 2, Kn 0.25: drag, heat | cylinder, Mach 5, Kn 0.25: drag, heat | cavity heated from below: heat | square duct: mass flow | shock, Mach 4: thickness, stress, heat flux | shock, Mach 8 |
+|---|---|---|---|---|---|---|---|
+| `DSMC` | +0.6, +0.5, +0.7 | -0.1, +0.2 | -0.4, -1.0 | 0.0 | -0.4 | -0.5, +0.9, +0.4 | -0.3, +1.0, +0.4 |
+| `ESFP` | -1.9, -3.5, +1.1 | -0.2, -1.4 | +0.3, -1.4 | -0.5 | +2.5 | +2.5, -2.4, +0.7 | +2.2, -2.1, -1.2 |
+| `cubicFP` | -1.0, -1.5, -0.2 | 0.0, +1.1 | -1.6, -3.1 | -0.5 | +1.1 | -21.8, -2.9, +4.8 | -29.3, -2.0, +4.4 |
+| `quadraticEFP` | -1.7, -2.8, +0.5 | -0.4, -0.3 | -1.7, -1.1 | +0.4 | +1.9 | -5.7, -3.3, +6.4 | -9.2, -1.8, +5.9 |
+| `linearFP` | +0.3, +7.4, -13.2 | +0.5, -11.5 |  | -30.1 |  | -25.1, +32.8, -28.8 | -27.4, +35.3, -26.2 |
+| `SBGK` | +0.1, -0.4, +1.1 | +0.6, +0.6 | +0.6, +1.0 | +0.1 | -0.1 | -4.1, -0.6, +1.1 | -6.4, +1.9, -1.6 |
+| `ESBGK` | -1.0, -1.5, -0.1 | -0.1, -0.5 | -0.6, -1.4 | 0.0 | +0.6 | -14.7, +3.6, -3.6 | -16.7, +5.5, -4.0 |
+| `BGK` | +0.4, +4.2, -6.8 | +0.5, -5.0 |  | -15.3 |  | -22.6, +20.3, -18.6 | -23.8, +23.5, -18.0 |
+
+- Loads: every model with the right Prandtl number is within 4 %. `BGK` and `linearFP` miss the heat by up to 30 %, because their Prandtl number is wrong.
+- Shocks: take `ESFP` or `SBGK`. The shock of `cubicFP` is 29 % too thin at Mach 8.
+- A step of one particle takes 34 ns with `DSMC`, 50 to 70 with the BGK models and 55 to 90 with the Fokker-Planck models, times threads, in the cavity on the cloud machine named above.
+
+`G26` differs from `Maxwell` only where the viscosity is not proportional to the temperature. Shock of hard spheres at Mach 8 (`spheres8`), differences from DSMC of this program in %; temperature: root mean square, in % of its range:
+
+| model | thickness | largest stress | largest heat flux | temperature |
+|---|---|---|---|---|
+| `quadraticEFP` | -19.1 | -4.6 | +8.2 | 5.0 |
+| `quadraticEFP`, `production G26` | -17.7 | -4.7 | +11.2 | 3.1 |
+| `ESFP` | -10.5 | -4.1 | +1.6 | 3.0 |
+
+**Against the same model solved without particles.** The BGK shock at Mach 8 agrees with the discrete-velocity solution of the same equation within 0.5 % in thickness, largest stress and largest heat flux, and within 0.5 % of the range in density, velocity and temperature.
+`SBGK` differs from the solution of Shakhov's equation there by 3.6 % in thickness and stress and 2.3 % in heat flux: ahead of the shock Shakhov's target is negative for 8 % of the molecules, and particles cannot be negative.
+In slow flow along a channel (body force 0.1 RT/L) the flow rate agrees with the linearised equation of the same model: `BGK` at the viscosity 0.7071: 1.0855 against 1.0882 (-0.2 %); `SBGK` at the viscosity 0.1: 1.6199 against 1.6398 (-1.2 %); `SBGK` at the viscosity 0.4: 1.1192 against 1.1241 (-0.4 %).
+
+Without collisions (`cylinderFree`) drag and heat of the cylinder at Mach 2 are 0.2 % above the exact values.
+
+**Few particles.** Every step keeps momentum and energy of a cell to rounding. That is not enough: with the usual algorithms a gas at rest between walls of temperature 1 does not have the temperature 1. With 25 particles in a cell it was 1.024 with `ESFP`, 0.982 with `cubicFP`, 0.984 with `quadraticEFP` and 1.006 with `BGK`,
+with 100 particles 1.007, 0.991, 0.995 and 1.003. In a cavity whose lid moves at Mach 0.3 the temperature varies by 2 % in all. Here the steps are built so that the equilibrium of any number of particles stays what it is (`src/collide.H` says how), and the temperature is 1 within 0.003 for all models with 25 particles. Small cells hold lighter particles: one that enters is doubled, and its copy goes on up to 50 steps later, since two side by side
+with the same velocity change the temperature around them too.
+The rates at which stress and heat flux decay are right within 1 % with 100 particles in a cell; with 25 the heat flux of the BGK models decays 5 to 8 % too fast, that of the others within 2 % of its rate.
+
+**Tests.** `tests/kinetic/Alltest` (no OpenFOAM, three minutes): decay of stress and heat flux with every model, gas at rest with every model, exact solutions without collisions (heat and friction between two plates, streams through openings, a vacuum), moments up to the fourth order.
+`python3 validation/run.py cavity0.1_Ma1 shock8 --models DSMC ESFP SBGK` compares with DSMC: `cavity0.1_Ma1`, `cylinder0.25`, `cylinder0.25_Ma5`, `heated`, `duct`, `shock4`, `shock8`, `spheres8`, `channelForce`, `cylinderFree`. The numbers of these runs are in `validation/kinetic.csv`.
+
+**What it does not do.** Wedge meshes, more than one node, mixtures and molecules that rotate. The cells have to be smaller than the mean free path and the time step shorter than the collision time, as in DSMC: second-order steps for large cells are not in yet.
+Flow much slower than the molecules is lost in noise; take R13 or R26 there.
 
 ## Equations
 
@@ -754,3 +833,8 @@ endorsed by OpenCFD Limited.
 20. W. Yang, X.-J. Gu, L. Wu, D. R. Emerson, Y. Zhang, S. Tang, A hybrid approach to couple the discrete velocity method and Method of Moments for rarefied gas flows, J. Comput. Phys. 410 (2020) 109397.
 21. W. Yang, X.-J. Gu, D. R. Emerson, Y. Zhang, S. Tang, Modelling thermally induced non-equilibrium gas flows by coupling kinetic and extended thermodynamic methods, Entropy 21 (2019) 816.
 22. W. Yang, J. Men, J. Li, Rarefied Gas Flows, Springer, Singapore (2026).
+23. P. Jenny, M. Torrilhon, S. Heinz, A solution algorithm for the fluid dynamic equations based on a stochastic model for molecular motion, J. Comput. Phys. 229 (2010) 1077.
+24. M. H. Gorji, M. Torrilhon, P. Jenny, Fokker-Planck model for computational studies of monatomic rarefied gas flows, J. Fluid Mech. 680 (2011) 574.
+25. J. Mathiaud, L. Mieussens, A Fokker-Planck model of the Boltzmann equation with correct Prandtl number, J. Stat. Phys. 162 (2016) 397.
+26. M. H. Gorji, M. Torrilhon, Entropic Fokker-Planck kinetic model, J. Comput. Phys. 430 (2021) 110034.
+27. S. Kim, E. Jun, A stochastic particle Fokker-Planck method with nonlinear production terms for a variable hard-sphere gas, Phys. Fluids 34 (2022) 086111.

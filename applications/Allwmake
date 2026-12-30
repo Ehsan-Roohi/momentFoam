@@ -1,5 +1,5 @@
 #!/bin/bash
-# Build momentFoamR13 and momentFoamR26 into $FOAM_USER_APPBIN:   ./Allwmake   (one of them: ./Allwmake momentFoamR26)
+# Build momentFoamR13, momentFoamR26 and momentFoamKinetic into $FOAM_USER_APPBIN:   ./Allwmake   (one of them: ./Allwmake momentFoamR26)
 #
 # Needs OpenFOAM of openfoam.com (tried with v1912, v2412 and v2512) and the headers of Eigen 3. With Intel's MKL the direct
 # factorisation is that of PARDISO, otherwise Eigen's SparseLU, which takes about 20 times as long. The MKL of pip will do:
@@ -53,7 +53,7 @@ if [ -z "$FOAM_USER_APPBIN" ] || ! mkdir -p "$FOAM_USER_APPBIN" 2>/dev/null || [
     echo "momentFoam: the programs go to $FOAM_USER_APPBIN; add this folder to PATH"
 fi
 r=0
-for p in ${*:-momentFoamR13 momentFoamR26}; do
+for p in ${*:-momentFoamR13 momentFoamR26 momentFoamKinetic}; do
     ( cd "$p" && wclean >/dev/null 2>&1; wmake ) && echo "momentFoam: built as $FOAM_USER_APPBIN/$p" || { echo "momentFoam: $p not built"; r=1; }
 done
 exit $r
