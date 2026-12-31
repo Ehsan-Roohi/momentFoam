@@ -8,7 +8,8 @@ are compared with solutions of kinetic models by discrete velocities, those of j
     python3 validation/run.py cavity0.1_Ma1 shock4 shock8 cylinder0.25 cylinder0.25_Ma5 heated duct --models DSMC BGK ESBGK SBGK linearFP ESFP cubicFP quadraticEFP quadraticEFP-G26 [--effort 1]
 
 flows: cavity0.05 cavity0.1 cavity0.2 cavity0.4 cavity0.7 cavity1 cavity2 cavity5 cavity0.1_Ma1 cavity0.4_Ma1 cavity1_Ma1 cylinder0.25 cylinder0.4 cylinder0.5 cylinder1 cylinder0.25_Ma5 subsonic0.05 subsonic0.07 cylinderFree slow shock2 shock4 shock6 shock8 spheres8 heated cube duct step grain grain_slow grain_Ma2 yang0.01 yang0.1 channel channelForce couette heatedLinear stepLinear
-       in jun_flows.py jun2 jun10 jun25 jun10plane30 jun10plane200 jun10plane800 jun10coarse junplate juncavity, for the models of momentFoamKinetic (juncavity: R13 and R26 too), and in yang_flows.py pressure lid0.1 lid0.3 lid0.5 lid1 gradient0.01 gradient0.1 gradient0.5 beam0.1 beam0.5 beam1 radiometer0.1 radiometer0.5 radiometer1 square squares0.02 squares0.04 squares0.06 squares0.09  (all: about an hour and a half on two cores, 33 minutes of them for grain_Ma2 with R26)
+       in jun_flows.py jun2 jun10 jun25 jun10plane30 jun10plane200 jun10plane800 jun10coarse junplate juncavity juncavity1600, for the models of momentFoamKinetic (juncavity: R13 and R26 too), in body_flows.py cylinder0.1_Ma0.8
+       cylinder0.1_Ma1.2 cylinder0.1_Ma1.8 cylinder0.1_Ma2 cylinder0.1_Ma5 cylinder0.1_Ma10 sphere0.1_Ma2 ramp, for the same models, and in yang_flows.py pressure lid0.1 lid0.3 lid0.5 lid1 gradient0.01 gradient0.1 gradient0.5 beam0.1 beam0.5 beam1 radiometer0.1 radiometer0.5 radiometer1 square squares0.02 squares0.04 squares0.06 squares0.09  (all: about an hour and a half on two cores, 33 minutes of them for grain_Ma2 with R26)
 
 Units of all results: length L, density rho0, temperature T0, velocity sqrt(R T0), pressure and stress p0, heat flux p0 sqrt(R T0).
 Kn = lambda/L with lambda = mu sqrt(pi R T/2)/p, so that the entry `viscosity` is Kn sqrt(2/pi).
@@ -71,26 +72,33 @@ def particles(perCell, start, steps):
 
 
 SOLVED = {}
+ALLRUN = '#!/bin/sh\n# ./Allrun [threads]\ncd "${0%%/*}" || exit 1\n%smomentFoamKinetic -threads "${1:-${SLURM_CPUS_PER_TASK:-2}}" > log.momentFoamKinetic 2>&1\n'
 def solve(name, model, mesh, properties, stl=None, inside=None, solution='', start=None, snappy=None, kinetic=None):
     """makes the case, the mesh, runs the program; returns the fields and the loads of the patches, None if it does not converge. stl: a body that snappyHexMesh cuts out of the
     block mesh, with cells of half the size at its surface (or as snappy says); inside: a point in the gas; solution: entries of system/momentSolution;
-    start: a solution on the same mesh to begin with; kinetic: numbers of particles and steps for the models of momentFoamKinetic"""
+    start: a solution on the same mesh to begin with; kinetic: numbers of particles and steps for the models of momentFoamKinetic.
+    With --write a case of momentFoamKinetic is only written, with a script Allrun; with --finished nothing is solved"""
     if model in KINETIC: properties += 'kinetic { %s %s }\n' % (KINETIC[model], kinetic or particles(100, 4000, 10000))
     exe = 'momentFoam' + ('Kinetic' if model in KINETIC else model.rstrip('g')); case = os.path.join(OPT.keep, name + '_' + model); done = r'%s converged: ([\d.eE+-]+) s, max\|r\| ([\d.eE+-]+)' % exe
     if case in SOLVED: return SOLVED[case]
     if OPT.reuse and os.path.exists(case + '/log.' + exe):
         m = re.search(done, open(case + '/log.' + exe).read())
         if m: return dict(read_case(case, exe), seconds=float(m.group(1)) + (start['seconds'] if start else 0), residual=float(m.group(2)))
+    if OPT.finished: print('   %s: %s has not finished in %s' % (name, model, OPT.keep)); return None
     shutil.rmtree(case, ignore_errors=True)
     os.makedirs(case + '/system'); os.makedirs(case + '/constant')
     for f, t in SYSTEM.items(): open(case + '/system/' + f, 'w').write(HEAD % f + t)
     if not callable(mesh): open(case + '/system/blockMeshDict', 'w').write(HEAD % 'blockMeshDict' + mesh)
     open(case + '/constant/momentProperties', 'w').write(HEAD % 'momentProperties' + properties)
     if solution: open(case + '/system/momentSolution', 'w').write(HEAD % 'momentSolution' + solution)
-    if stl:
-        os.makedirs(case + '/constant/triSurface'); shutil.copy(stl, case + '/constant/triSurface/body.stl'); open(case + '/system/snappyHexMeshDict', 'w').write(HEAD % 'snappyHexMeshDict' + (snappy or SNAPPY) % inside)
+    if stl: os.makedirs(case + '/constant/triSurface'); shutil.copy(stl, case + '/constant/triSurface/body.stl')
+    if stl or snappy: open(case + '/system/snappyHexMeshDict', 'w').write(HEAD % 'snappyHexMeshDict' + ((snappy or SNAPPY) % inside if inside else snappy))
     if callable(mesh): mesh(case)
-    for c in ['blockMesh']*(not callable(mesh)) + ['snappyHexMesh -overwrite']*bool(stl) + ['%s -threads %d' % (exe, OPT.threads)]:
+    make = ['blockMesh']*(not callable(mesh)) + ['snappyHexMesh -overwrite']*bool(stl or snappy)
+    if OPT.write and model in KINETIC:
+        if start: shutil.copytree(os.path.join(start['case'], last(start['case'])), case + '/0')
+        open(case + '/Allrun', 'w').write(ALLRUN % ''.join('%s > log.%s 2>&1 || exit 1\n' % (c, c.split()[0]) for c in make)); os.chmod(case + '/Allrun', 0o755); return None
+    for c in make + ['%s -threads %d' % (exe, OPT.threads)]:
         with open(case + '/log.' + c.split()[0], 'w') as f: subprocess.run(c.split(), cwd=case, stdout=f, stderr=subprocess.STDOUT)
         if start and not os.path.isdir(case + '/0'): shutil.copytree(os.path.join(start['case'], last(start['case'])), case + '/0')
     m = re.search(done, open(case + '/log.' + exe).read())
@@ -149,8 +157,24 @@ def channel(model):
         result('channel Kn %g' % Kn, model, N, r, 'u against DVM', rms, unit='% of the middle velocity')
 
 
+def couette_particles(model):
+    """plates at -+0.209825 sqrt(RT), 40 cells between them: the heat fluxes across and along the plates against the DSMC of Gu & Emerson 2009, fig. 3. Their unit, W/m^2, is not known in ours: the factor is the one
+    that fits the heat flux across, and the flux along the plates is compared with the same factor"""
+    N = OPT.cells or 40; y = centres(N)
+    for Kn in (0.1, 0.25, 0.5, 0.75, 1.0):
+        r = solve('couetteDSMC%g' % Kn, model, box(2, N, 1, 2/N, 1, 0.1, SLAB), 'gas { viscosity %.12g; }\nmeanDensity 1;\nboundary { top { type wall; T 1; U (0.209825 0 0); } bottom { type wall; T 1; U (-0.209825 0 0); } }\n' % mu(Kn), kinetic=particles(2500, 4000, 100000))
+        if not r: continue
+        X, Y = (np.loadtxt(REF + '/couette_dsmc_Kn%g_q%s.csv' % (Kn, c), delimiter=',', comments='#') for c in 'xy'); at = lambda c, p: np.interp(p + .5, y, cells(r, c, (N, 2)).mean(1)); flow = 'couette Kn %g' % Kn
+        a = at('qy', Y[:, 0]); f = (a*Y[:, 1]).sum()/(Y[:, 1]**2).sum(); sign = -1 if (at('qx', X[:, 0])*X[:, 1]).sum() < 0 else 1; b = sign*at('qx', X[:, 0]); k = (b*X[:, 1]).sum()/(X[:, 1]**2).sum(); o = []
+        e = {c: np.sqrt(np.mean(r['f']['qError'][''][:, i]**2)/2) for c, i in (('qx', 0), ('qy', 1))}                                      # standard error of the mean of two cells
+        for q, v, w, c in (('q_y', a, Y[:, 1], 'qy'), ('q_x', b, X[:, 1], 'qx')):
+            d, n = difference(v, f*w), 100*e[c]/np.ptp(f*w); o.append('%s %.1f (%.1f)' % (q, d, n)); result(flow, model, N, r, q + ' across the gap', d, unit='% of range, DSMC, one factor for both'); result(flow, model, N, r, q + ' across the gap, standard error of the particles', n, unit='% of range')
+        result(flow, model, N, r, 'q_x over that of DSMC, with the factor of q_y', k/f, 1, 'DSMC'); line('couette', model, N, r, 'Kn %-4g heat flux along the plates %.3f times that of DSMC; profiles, %%: %s; in brackets the standard error of the particles' % (Kn, k/f, ' '.join(o)))
+
+
 def couette(model):
     """plates at -+0.209825 sqrt(RT). Exact linear R26; tangential heat flux against the DSMC of Gu & Emerson 2009, fig. 3"""
+    if model in KINETIC: return couette_particles(model)
     N = OPT.cells or 128; exact = {0.1: (0.12346, 0.8550), 0.25: (0.10860, 0.7144), 0.5: (0.07157, 0.5714), 0.75: (0.04786, 0.4801), 1.0: (0.03389, 0.4151)}
     for Kn, e in exact.items():
         P = lambda U: 'gas { viscosity %.12g; }\nmeanDensity 1;\nboundary { top { type wall; T 1; U (%g 0 0); } bottom { type wall; T 1; U (%g 0 0); } }\n' % (mu(Kn), U, -U); M = box(2, N, 1, 0.25, 1, 0.1, SLAB)
@@ -438,15 +462,17 @@ def step(model):
     two: the pressures of the ports are corrected once, on 32 cells, so that the mean pressures at x = 0.3 and 4.7 are those of DSMC.
     Means over 0.1 L along the channel, against the scatter of DSMC"""
     N = OPT.cells or 64; R = reference('step'); X, Y = np.meshgrid(R['x'], R['y']); solid = (X < 1.5) & (Y < 0.5); pin, pout = float(R['p_in']), float(R['p_out']); pD = np.nanmean(R['rho']*R['T'], 0)
-    for n in (32, N):
-        r = solve('step' if n == N else 'step32', model, step_mesh(n), 'gas { viscosity %.12g; }\ninitial { p 0.75; }\nboundary { inlet { type pressureInlet; p %.8g; T %.8g; } outlet { type pressureOutlet; p %.8g; } walls { type wall; T 1; } }\n' % (mu(0.05), pin, R['T_in'], pout))
+    if model in KINETIC: pin, pout = pin + .0125, pout + .0026                                  # the same correction, found once with the model DSMC on 32 cells, for all models of particles
+    for n in (N,) if model in KINETIC else (32, N):
+        r = solve('step' if n == N else 'step32', model, step_mesh(n), 'gas { viscosity %.12g; }\ninitial { p 0.75; }\nboundary { inlet { type pressureInlet; p %.8g; T %.8g; } outlet { type pressureOutlet; p %.8g; } walls { type wall; T 1; } }\n' % (mu(0.05), pin, R['T_in'], pout),
+                  kinetic=particles(100, 10000, 24000))
         if not r: return
         h, a, b = n//2, 3*n//2, 7*n//2
 
         def G(c):
             f, i = COMP[c]; v = r['f'][f][''][:, i]; g = np.full((n, a + b), np.nan); g[h:, :a] = v[:a*h].reshape(h, a); g[:h, a:] = v[a*h:a*h + b*h].reshape(h, b); g[h:, a:] = v[a*h + b*h:].reshape(h, b); return g
         x = centres(5*n, 5.0); pM = np.nanmean(G('rho')*G('T'), 0)
-        if n == 32: pin += np.interp(0.3, R['x'], pD) - np.interp(0.3, x, pM); pout += np.interp(4.7, R['x'], pD) - np.interp(4.7, x, pM)
+        if n == 32 and model not in KINETIC: pin += np.interp(0.3, R['x'], pD) - np.interp(0.3, x, pM); pout += np.interp(4.7, R['x'], pD) - np.interp(4.7, x, pM)
 
     def ext(c):                                                                      # inside the step: the values of the gas above it, or in front of its face, for the interpolation next to them
         g = G(c).copy(); g[:h, :a] = g[h, :a][None]; g[:h, a-1] = g[:h, a]; return g
@@ -462,7 +488,7 @@ def step(model):
 def cube(model):
     """lid-driven cube, Kn 0.1, lid at 0.40019 sqrt(RT); half of it with a plane of symmetry. Means over blocks of 1/20 (2 x 2 x 2 cells of DSMC), which halves its scatter and more"""
     N = OPT.cells or 32; r = solve('cube', model, box(N, N, N//2, 1, 1, 0.5, dict(lid=('wall', 'y1'), walls=('wall', 'x0 x1 y0 z0'), middle=('symmetryPlane', 'z1'))),
-                                   'gas { viscosity %.12g; }\nmeanDensity 1;\nboundary { lid { type wall; T 1; U (0.40019264 0 0); } walls { type wall; T 1; } }\n' % mu(0.1))
+                                   'gas { viscosity %.12g; }\nmeanDensity 1;\nboundary { lid { type wall; T 1; U (0.40019264 0 0); } walls { type wall; T 1; } }\n' % mu(0.1), kinetic=particles(100, 4000, 40000))
     if not r: return
     R = reference('cube'); Z, Y, X = np.meshgrid(centres(20, 0.5), centres(40), centres(40), indexing='ij'); o = []
     for c in ('rho', 'ux', 'uy', 'T', 'sxx', 'sxy', 'syy', 'qx', 'qy'):
@@ -495,9 +521,9 @@ def scattered(C, V, P, k=14):
 def grain(model):
     """the grain of tutorials/particle, at 4/3 of the temperature of the walls, held in a square tube of width 2.4 whose walls slide along it at 0.40019 sqrt(RT); Kn 0.1 with the length
     of the grain, period 2.4 along the tube. Closed system: no ports, so that the force and the heat on the grain can be compared. Mesh of snappyHexMesh. Means over 2 x 2 x 2 cells of DSMC"""
-    N = OPT.cells or 24; H = 1.2; body = os.path.join(HERE, '..', 'tutorials', 'particle', 'constant', 'triSurface', 'particle.stl')
+    N = OPT.cells or (36 if model in KINETIC else 24); H = 1.2; body = os.path.join(HERE, '..', 'tutorials', 'particle', 'constant', 'triSurface', 'particle.stl')
     r = solve('grain', model, box(N, N, N, 2*H, 2*H, 2*H, dict(left=('cyclic; neighbourPatch right', 'x0'), right=('cyclic; neighbourPatch left', 'x1'), tube=('wall', 'y0 y1 z0 z1')), -H),
-              'gas { viscosity %.12g; }\nmeanDensity 1;\nboundary { body { type wall; T 1.3333333333333333; } tube { type wall; T 1; U (0.40019264 0 0); } }\n' % mu(0.1), body, '1.13 1.07 1.03')
+              'gas { viscosity %.12g; }\nmeanDensity 1;\nboundary { body { type wall; T 1.3333333333333333; } tube { type wall; T 1; U (0.40019264 0 0); } }\n' % mu(0.1), body, '1.13 1.07 1.03', kinetic=particles(60, 4000, 24000))
     if not r: return
     R = reference('grain'); g = r['patches']['body']; o, l = [], []
     for name, v, ref, e in (('drag', g['Fx'], R['force'][0], R['forceError'][0]), ('force y', g['Fy'], R['force'][1], R['forceError'][1]), ('force z', g['Fz'], R['force'][2], R['forceError'][2]), ('heat', -g['heat'], R['heat'], R['heatError'])):
@@ -537,7 +563,7 @@ def grain_slow(model):
 def grain_fast(model):
     """Mach 2, on a mesh whose cells follow the surface (grain_mesh.py). R26 did not converge here without first-order dissipation and keeps 7 % of it; on 11 400 cells (--cells 10) it does so with 5 %, which is as much per length"""
     import grain_mesh; n = OPT.cells or 14; e = .05*n/10
-    if model in ('R13', 'R26'): in_a_stream('grain_Ma2', model, 2*np.sqrt(5/3), lambda case: grain_mesh.mesh(case, n, .012*14/n, 1.16**(14/n)), solution='dissipationStages (2 1 0.3 0.1 %.3g); fill 2; krylovSteps 200;' % e if model == 'R26' else '')
+    if model != 'R26g': in_a_stream('grain_Ma2', model, 2*np.sqrt(5/3), lambda case: grain_mesh.mesh(case, n, .012*14/n, 1.16**(14/n)), solution='dissipationStages (2 1 0.3 0.1 %.3g); fill 2; krylovSteps 200;' % e if model == 'R26' else '', kinetic=particles(100, 6000, 8000))
 
 
 def share(v, r, s): return 100*np.sqrt(np.mean((v - r)[s]**2)/np.mean(r[s]**2))
@@ -581,18 +607,25 @@ def step_linear(model):
 FLOWS = {**{'cavity%g' % k: (lambda m, k=k: cavity(m, k)) for k in CAVITY}, **{'cavity%g_Ma%g' % k: (lambda m, k=k: cavity(m, *k)) for k in FAST}, **{'cylinder%g' % k + ('' if M == 2 else '_Ma%g' % M): (lambda m, k=k, M=M: cylinder(m, k, M)) for k, M in CYLINDER}, **{'subsonic%g' % k: (lambda m, k=k: subsonic(m, k)) for k in SUBSONIC}, 'slow': slow, **{'shock%d' % M: (lambda m, M=M: shock(m, M)) for M in (2, 4, 6, 8)}, 'spheres8': shock_spheres, 'cylinderFree': free_cylinder, 'heated': heated, 'cube': cube, 'duct': duct, 'step': step, 'grain': grain, 'grain_slow': grain_slow, 'grain_Ma2': grain_fast, 'yang0.01': lambda m: yang(m, 0.01), 'yang0.1': lambda m: yang(m, 0.1), 'channel': channel, 'channelForce': channel_particles, 'couette': couette, 'heatedLinear': heated_linear, 'stepLinear': step_linear}
 import yang_flows
 FLOWS.update(yang_flows.flows(sys.modules[__name__]))                                                                         # against the kinetic solutions of W. Yang and others
+import body_flows
+FLOWS.update(body_flows.flows(sys.modules[__name__]))                                                                         # bodies and the ramp of results/ and tutorials/, for the models of momentFoamKinetic
 import jun_flows
 FLOWS.update(jun_flows.flows(sys.modules[__name__]))                                                                          # against the results of the short course of E. Jun
+# flows that the models of momentFoamKinetic do not run, with the reason
+NO_PARTICLES = {r'subsonic.*|slow|grain_slow|square|squares.*': 'a slow stream whose outer boundary is 20 to 400 lengths away, with cells much wider than the mean free path there', r'yang.*|lid.*|pressure|radiometer.*|channel': 'too slow for means over particles',
+                r'heatedLinear|stepLinear': 'linear equations'}
 if __name__ == '__main__':
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter); p.add_argument('flows', nargs='*')
     p.add_argument('--models', nargs='+', default=['R13', 'R26', 'R26g']); p.add_argument('--cells', type=int); p.add_argument('--threads', type=int, default=2); p.add_argument('--keep', help='folder for the cases; without it they go to a temporary one')
     p.add_argument('--effort', type=float, default=1, help='steps in the means of momentFoamKinetic over those given here for every flow')
     p.add_argument('--reuse', action='store_true', help='with --keep: do not solve again what has converged in that folder'); p.add_argument('--csv', default='validation.csv')
-    OPT = p.parse_args(); unknown = [f for f in OPT.flows if f not in FLOWS]
+    p.add_argument('--write', action='store_true', help='with --keep: write the cases of momentFoamKinetic and do not run them (unity/)'); p.add_argument('--finished', action='store_true', help='with --keep: compare what has converged in that folder and run nothing')
+    OPT = p.parse_args(); OPT.reuse = OPT.reuse or OPT.finished; unknown = [f for f in OPT.flows if f not in FLOWS]
     if unknown: sys.exit('no such flow: %s; there are %s' % (' '.join(unknown), ' '.join(FLOWS)))
     OPT.keep = os.path.abspath(OPT.keep or tempfile.mkdtemp(prefix='momentFoam_')); os.makedirs(OPT.keep, exist_ok=True); print('cases in', OPT.keep); t0 = time.time()
     for f in OPT.flows or FLOWS:
         for m in OPT.models:
+            if m in KINETIC and any(re.fullmatch(x, f) for x in NO_PARTICLES): print('  %-11s %-4s not for particles: %s' % (f, m, next(NO_PARTICLES[x] for x in NO_PARTICLES if re.fullmatch(x, f)))); continue
             if m != 'R26g' or f.startswith('cavity'): FLOWS[f](m)
     with open(OPT.csv, 'w', newline='') as fh: w = csv.DictWriter(fh, list(ROWS[0]) if ROWS else ['flow']); w.writeheader(); w.writerows(ROWS)
     print('%.0f s; numbers in %s' % (time.time() - t0, OPT.csv))

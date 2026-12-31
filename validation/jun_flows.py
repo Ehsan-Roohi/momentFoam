@@ -148,18 +148,20 @@ def plate(model):
     run.line(name, model, (nx + nu)*ny, r, ', '.join(o))
 
 
-def lid(model):
+def lid(model, perCell=400):
     """square cavity of slide 105, after J. Kim, S. Kim and E. Jun, Phys. Fluids 36 (2024) 127171: argon at Reynolds number 1000 and Kn 0.0004, here with walls of 273 K and a lid at 100 m/s, on 50 x 50 cells, each of them
     50 mean free paths wide. Velocity over that of the lid along the two centre lines: normalized L2 norm of the difference from the circles of the slide (DSMC on 2000 x 2000 cells), as in the table of the slide, whose
     number for the same method is the reference, and from the Navier-Stokes equations (reference/cavity_Re1000.csv). R13 and R26 solve the flow on the same cells, and the particles begin from the solution of R13. The slide
     names no time step, and on cells as large as these it matters: half a cell of flight at the speed sqrt(R T), 24 mu/p, for polynomials, a quarter of a cell for the gradients of the cells and for random points, which have twice the
     difference or more with the longer step. The thermal noise of few particles stirs the gas like a larger viscosity, hence 400 of them in a cell"""
     if model not in ('R13', 'R26') and model not in run.KINETIC: return
-    N = 50; U = 100/np.sqrt(R*273); x = run.centres(N); flow = 'cavity of the short course, Re 1000'; props = 'gas { viscosity %.12g; viscosityExponent 0.81; }\nmeanDensity 1;\nboundary { lid { type wall; T 1; U (%.12g 0 0); } walls { type wall; T 1; } }\n' % (U/1000, U)
-    mesh = run.box(N, N, 1, 1, 1, 0.1, dict(lid=('wall', 'y1'), walls=('wall', 'x0 x1 y0'), frontAndBack=('empty', 'z0 z1'))); r = run.solve('juncavity', 'R13', mesh, props, solution='preconditioner lu;\n')
-    if r and model != 'R13':
-        n, dt, t = (400, .005 if model in ('ESFP-2', 'ESFP-2-gradient') else .01, 60) if 'order 2' in run.KINETIC.get(model, '') else (50, .01, 30)                      # t: time until the means and in them, in L/sqrt(R T)
-        r = run.solve('juncavity', model, mesh, props, solution='preconditioner lu;\n', start=r, kinetic='particlesPerCell %d; timeStep %g; startSteps %d; steps %d; blocks 10; coefficientMean 200;' % (n, dt, round(t/dt), max(round(t/dt*run.OPT.effort), 100)))
+    more = '' if perCell == 400 else '%d' % perCell                                          # juncavity1600: four times as many particles, half of the scatter
+    if more and 'order 2' not in run.KINETIC.get(model, ''): return
+    N = 50; U = 100/np.sqrt(R*273); x = run.centres(N); flow = 'cavity of the short course, Re 1000' + ', %s particles in a cell'*bool(more) % ((more,)*bool(more)); props = 'gas { viscosity %.12g; viscosityExponent 0.81; }\nmeanDensity 1;\nboundary { lid { type wall; T 1; U (%.12g 0 0); } walls { type wall; T 1; } }\n' % (U/1000, U)
+    mesh = run.box(N, N, 1, 1, 1, 0.1, dict(lid=('wall', 'y1'), walls=('wall', 'x0 x1 y0'), frontAndBack=('empty', 'z0 z1'))); r = None if run.OPT.finished and model != 'R13' else run.solve('juncavity', 'R13', mesh, props, solution='preconditioner lu;\n')
+    if model != 'R13' and (r or run.OPT.finished):
+        n, dt, t = (perCell, .005 if model in ('ESFP-2', 'ESFP-2-gradient') else .01, 60) if 'order 2' in run.KINETIC.get(model, '') else (50, .01, 30)                      # t: time until the means and in them, in L/sqrt(R T)
+        r = run.solve('juncavity' + more, model, mesh, props, solution='preconditioner lu;\n', start=r, kinetic='particlesPerCell %d; timeStep %g; startSteps %d; steps %d; blocks 10; coefficientMean 200;' % (n, dt, round(t/dt), max(round(t/dt*run.OPT.effort), 100)))
     if not r: return
     G = {c: run.cells(r, c, (N, N))/U for c in ('ux', 'uy')}; m = slice(N//2 - 1, N//2 + 1); line = dict(ux=G['ux'][:, m].mean(1), uy=G['uy'][m].mean(0)); o = []
     ns = np.genfromtxt([l for l in open(os.path.join(run.REF, 'cavity_Re1000.csv')) if l[0] != '#'], delimiter=',', names=True); name = SLIDE105.get(model)
@@ -169,10 +171,10 @@ def lid(model):
         run.result(flow, model, N*N, r, '%s along the %s centre line, L2 norm of the difference from the DSMC of slide 105' % (c, way), a, w['value'][0] if w else np.nan, 'of the norm' + ', the same method on the slide'*bool(w))
         run.result(flow, model, N*N, r, '%s along the %s centre line, L2 norm of the difference from Navier-Stokes' % (c, way), b, unit='of the norm'); o.append('%s %.3f' % (c, a) + (' (%.3f)' % w['value'][0] if w else '') + ', Navier-Stokes %.3f' % b)
         for q, v in (('least', line[c].min()), ('largest', line[c].max()))[:1 if c == 'ux' else 2]: run.result(flow, model, N*N, r, '%s %s on the %s centre line' % (q, c, way), v, getattr(ns[c.capitalize()], 'min' if q == 'least' else 'max')(), 'U of the lid, Navier-Stokes')
-    run.line('juncavity', model, N*N, r, 'L2 norms of the velocity on the centre lines (slide): ' + '; '.join(o))
+    run.line('juncavity' + more, model, N*N, r, 'L2 norms of the velocity on the centre lines (slide): ' + '; '.join(o))
 SLIDE105 = {'DSMC': 'DSMC', 'ESFP-2-constant': 'FP constant', 'ESFP-2-polynomial1': 'FP polynomial 1', 'ESFP-2-polynomial2': 'FP polynomial 2', 'ESFP-2-polynomial4': 'FP polynomial 4'}
 
 
 def flows(module):
     global run
-    run = module; return {**{'jun%g' % Ma: (lambda model, Ma=Ma: cylinder(model, Ma)) for Ma in CASES}, 'jun10coarse': coarse, 'junplate': plate, 'juncavity': lid, **{'jun10plane%d' % N: (lambda model, N=N: plane(model, N)) for N in (30, 200, 800)}}
+    run = module; return {**{'jun%g' % Ma: (lambda model, Ma=Ma: cylinder(model, Ma)) for Ma in CASES}, 'jun10coarse': coarse, 'junplate': plate, 'juncavity': lid, 'juncavity1600': (lambda model: lid(model, 1600)), **{'jun10plane%d' % N: (lambda model, N=N: plane(model, N)) for N in (30, 200, 800)}}

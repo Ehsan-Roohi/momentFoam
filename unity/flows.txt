@@ -1,0 +1,11 @@
+# flows of validation/run.py : models of momentFoamKinetic. Read by write_cases.sh and compare.sh. The flows that were run before are in validation/kinetic.csv
+shock2 shock6 couette : DSMC BGK ESBGK SBGK linearFP ESFP cubicFP quadraticEFP
+cavity0.05 cavity0.1 cavity0.2 cavity0.4 cavity0.7 cavity1 cavity2 cavity5 cavity0.4_Ma1 cavity1_Ma1 : DSMC BGK ESBGK SBGK linearFP ESFP cubicFP quadraticEFP
+cylinder0.4 cylinder0.5 cylinder1 : DSMC BGK ESBGK SBGK linearFP ESFP cubicFP quadraticEFP
+cylinder0.1_Ma0.8 cylinder0.1_Ma1.2 cylinder0.1_Ma1.8 cylinder0.1_Ma2 cylinder0.1_Ma5 cylinder0.1_Ma10 : DSMC BGK ESBGK SBGK linearFP ESFP cubicFP quadraticEFP
+step cube sphere0.1_Ma2 grain grain_Ma2 : DSMC BGK ESBGK SBGK linearFP ESFP cubicFP quadraticEFP
+duct cylinder0.25_Ma5 : BGK linearFP
+gradient0.1 gradient0.5 : BGK
+beam0.1 beam1 : SBGK
+ramp : DSMC ESFP ESFP-2 ESFP-2-gradient ESFP-2-polynomial2
+juncavity1600 : ESFP-2 ESFP-2-gradient ESFP-2-polynomial1 ESFP-2-polynomial2 ESFP-2-polynomial4

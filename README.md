@@ -390,6 +390,7 @@ The thermal noise of few particles stirs the gas like an additional viscosity, w
 the step of second order on large cells, the polynomials.
 `python3 validation/run.py cavity0.1_Ma1 shock8 --models DSMC ESFP SBGK` compares with DSMC: `cavity0.1_Ma1`, `cylinder0.25`, `cylinder0.25_Ma5`, `heated`, `duct`, `shock4`, `shock8`, `spheres8`, `channelForce`, `cylinderFree`. The flows of the short course are `jun10`, `jun25` (run with `--effort 0.5`), `jun2` (`--effort 0.3`), `jun10coarse`, `junplate`, `juncavity` and the plane shocks;
 `validation/jun_figures.py` draws the three figures. The numbers of all these runs are in `validation/kinetic.csv`.
+The other flows of momentFoam are ready for a cluster with Slurm: `unity/` writes the cases of all models without running them (`--write`), submits them and compares what has converged (`--finished`), 266 cases and about 220 core hours; see `unity/START_HERE.md`.
 
 **What it does not do.** Wedge meshes, more than one node, mixtures and molecules that rotate. The cells have to be smaller than the mean free path and the time step shorter than the collision time, as in DSMC, but for `ESFP` with `order 2`.
 Flow much slower than the molecules is lost in noise; take R13 or R26 there.

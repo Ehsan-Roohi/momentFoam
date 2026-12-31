@@ -87,8 +87,9 @@ def beam_mesh(n):
 
 def beam(model, Kn):
     """hot beam at 500 K in a chamber at 300 K: T0 = 400 K, L = 1 micrometre"""
+    if model in run.KINETIC and model != 'SBGK': return                                                                                    # the model of the article is that of Shakhov
     mesh, xe, ye = beam_mesh((run.OPT.cells or 32)/32)
-    r = run.solve('beam%g' % Kn, model, mesh, gas(Kn, 400) + 'meanDensity 1;\nboundary { chamber { type wall; T 0.75; } beam { type wall; T 1.25; } }\n')
+    r = run.solve('beam%g' % Kn, model, mesh, gas(Kn, 400) + 'meanDensity 1;\nboundary { chamber { type wall; T 0.75; } beam { type wall; T 1.25; } }\n', kinetic=run.particles(200, 6000, 30000))
     if not r: return
     x, nn, t, _ = surface(r, ('beam',)); s = way(x, (1, 1, 5, 3)); k = np.argsort(s); s, nn, t = s[k], nn[k], t[k]; pn = (t*nn).sum(1); sxy = np.where(abs(nn[:, 0]) > .5, t[:, 1]*nn[:, 0], -t[:, 0]*nn[:, 1]); o = []; N = len(run.cells(r, 'ux', (len(r['f']['U']['']),)))
     side = lambda q: np.searchsorted((2, 6, 8), q)
@@ -144,9 +145,10 @@ def square_series(model, Kn):
 
 def gradient(model, Kn):
     """cavity whose upper and lower wall are at 263 K in the corners and at 283 K in the middle, linear between, the others at 263 K, T0 = 273 K; a quarter of it"""
+    if model in run.KINETIC and (model != 'BGK' or Kn < .1): return                                                                        # the model of the article is BGK
     N = run.OPT.cells or 48; e, g = ratio(6, N, '-'); x = (e[1:] + e[:-1])/4; flow = 'cavity with temperature gradients Kn %g' % Kn; o = []
     r = run.solve('gradient%g' % Kn, model, run.box(N, N, 1, .5, .5, .1, dict(cold=('wall', 'x0'), rising=('wall', 'y0'), middleX=('symmetryPlane', 'x1'), middleY=('symmetryPlane', 'y1'), frontAndBack=('empty', 'z0 z1')), grading=g + ' ' + g + ' 1'),
-                  gas(Kn, 273, 'BGK') + 'meanDensity 1;\nboundary { cold { type wall; T %.12g; } rising { type wall; T %.12g; gradT (%.12g 0 0); } }\n' % (263/273, 263/273, 40/273))
+                  gas(Kn, 273, 'BGK') + 'meanDensity 1;\nboundary { cold { type wall; T %.12g; } rising { type wall; T %.12g; gradT (%.12g 0 0); } }\n' % (263/273, 263/273, 40/273), kinetic=run.particles(400, 6000, 40000))
     if not r: return
     G = run.cells(r, 'T', (N, N)); wall = {'Tx': run.wall(r, 'T', 'cold')[-1], 'Ty': run.wall(r, 'T', 'rising')[-1]}
     for c, v in (('Tx', G[-1]), ('Ty', G[:, -1])):
