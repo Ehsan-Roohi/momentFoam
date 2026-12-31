@@ -356,7 +356,7 @@ difference in velocity along the two centre lines from DSMC on 2000 x 2000 cells
 | `momentFoamR13` |  | 0.074 |  | 0.068 |  | 0.040, 0.049 | -0.386 | 43 |
 | `momentFoamR26` |  | 0.075 |  | 0.070 |  | 0.042, 0.051 | -0.386 | 47 |
 
-- The scatter of the means along the centre lines is 0.004 to 0.008 of the lid velocity, 0.015 with `DSMC`. In the norms that makes 0.02 to 0.03, so that those between 0.07 and 0.1 do not rank the methods.
+- The scatter of the means along the centre lines is 0.004 to 0.008 of the lid velocity and makes 0.02 to 0.03 in the norms, so that those between 0.07 and 0.1 do not rank the methods. With `DSMC` it is 0.015 and 0.06.
 - Polynomials behave as on the slide: degree 2 has half the difference of degree 1, and degree 4 brings no more. With the degrees 1 and 2 the largest and least velocities differ by 2 to 6 % from those on the slide. With degree 4 they are 12 to 14 % larger than there and within 3 % of the reference DSMC.
 - `gradient` is as good as the best method of the slide, `random` lies between the degrees 1 and 2. Both need the shorter step: with half a cell per step `gradient` has 0.186 and 0.194.
 - With the means of the cells and with `DSMC` the gas moves as at a Reynolds number of 30 or less: on cells like these a shear wave decays 50 times too fast with `constant` (below). On the slide the vortex is weaker still: the least U_x is -0.13 and -0.09 there, -0.20 and -0.19 here, and for the
