@@ -1,0 +1,524 @@
+# lid-driven cavity of slide 105 of the DSMC25 short course of E. Jun (KAIST, Santa Fe 2025): argon, Re 1000, Kn 0.0004, 50 x 50 cells; after J. Kim, S. Kim, E. Jun, Phys. Fluids 36 (2024) 127171.
+# vertical: Ux over the lid velocity along the vertical centre line, s = y/L; horizontal: Uy along the horizontal centre line, s = x/L. Read off the pictures: circles (DSMC on 2000 x 2000 cells) to 0.002, curves on the
+# middles of the cells to 0.003, where another curve does not cover them. s = L2: the number in the table of the slide, normalized L2 norm of the difference from the circles along the line
+curve,line,s,value
+DSMC 2000 x 2000 cells,vertical,0.04225,-0.1328
+DSMC 2000 x 2000 cells,vertical,0.08475,-0.2373
+DSMC 2000 x 2000 cells,vertical,0.12725,-0.3258
+DSMC 2000 x 2000 cells,vertical,0.16975,-0.3734
+DSMC 2000 x 2000 cells,vertical,0.21225,-0.3611
+DSMC 2000 x 2000 cells,vertical,0.25475,-0.3161
+DSMC 2000 x 2000 cells,vertical,0.29725,-0.2642
+DSMC 2000 x 2000 cells,vertical,0.33975,-0.2172
+DSMC 2000 x 2000 cells,vertical,0.38225,-0.1739
+DSMC 2000 x 2000 cells,vertical,0.42475,-0.1378
+DSMC 2000 x 2000 cells,vertical,0.46725,-0.0922
+DSMC 2000 x 2000 cells,vertical,0.50975,-0.0562
+DSMC 2000 x 2000 cells,vertical,0.55225,-0.0116
+DSMC 2000 x 2000 cells,vertical,0.59475,0.0309
+DSMC 2000 x 2000 cells,vertical,0.63725,0.0738
+DSMC 2000 x 2000 cells,vertical,0.67975,0.1222
+DSMC 2000 x 2000 cells,vertical,0.72225,0.1697
+DSMC 2000 x 2000 cells,vertical,0.76475,0.2197
+DSMC 2000 x 2000 cells,vertical,0.80725,0.2738
+DSMC 2000 x 2000 cells,vertical,0.84975,0.3249
+DSMC 2000 x 2000 cells,vertical,0.89225,0.3642
+DSMC 2000 x 2000 cells,vertical,0.93475,0.4088
+DSMC 2000 x 2000 cells,vertical,0.97725,0.6635
+DSMC,vertical,0.05,-0.0312
+DSMC,vertical,0.07,-0.0373
+DSMC,vertical,0.09,-0.0449
+DSMC,vertical,0.11,-0.0509
+DSMC,vertical,0.13,-0.0539
+DSMC,vertical,0.15,-0.0570
+DSMC,vertical,0.17,-0.0585
+DSMC,vertical,0.19,-0.0600
+DSMC,vertical,0.21,-0.0615
+DSMC,vertical,0.23,-0.0630
+DSMC,vertical,0.25,-0.0630
+DSMC,vertical,0.27,-0.0660
+DSMC,vertical,0.29,-0.0660
+DSMC,vertical,0.31,-0.0691
+DSMC,vertical,0.33,-0.0691
+DSMC,vertical,0.35,-0.0691
+DSMC,vertical,0.37,-0.0721
+DSMC,vertical,0.39,-0.0721
+DSMC,vertical,0.41,-0.0751
+DSMC,vertical,0.43,-0.0751
+DSMC,vertical,0.45,-0.0781
+DSMC,vertical,0.47,-0.0777
+DSMC,vertical,0.51,-0.0811
+DSMC,vertical,0.53,-0.0842
+DSMC,vertical,0.55,-0.0852
+DSMC,vertical,0.57,-0.0872
+DSMC,vertical,0.59,-0.0872
+DSMC,vertical,0.61,-0.0902
+DSMC,vertical,0.63,-0.0902
+DSMC,vertical,0.65,-0.0902
+DSMC,vertical,0.67,-0.0902
+DSMC,vertical,0.69,-0.0902
+DSMC,vertical,0.73,-0.0839
+DSMC,vertical,0.75,-0.0751
+DSMC,vertical,0.77,-0.0630
+DSMC,vertical,0.79,-0.0479
+DSMC,vertical,0.81,-0.0277
+DSMC,vertical,0.83,-0.0010
+DSMC,vertical,0.85,0.0400
+DSMC,vertical,0.87,0.0913
+DSMC,vertical,0.89,0.1598
+DSMC,vertical,0.91,0.2443
+DSMC,vertical,0.93,0.3574
+FP constant,vertical,0.01,-0.0192
+FP constant,vertical,0.03,-0.0253
+FP constant,vertical,0.05,-0.0371
+FP constant,vertical,0.07,-0.0462
+FP constant,vertical,0.09,-0.0530
+FP constant,vertical,0.11,-0.0602
+FP constant,vertical,0.13,-0.0660
+FP constant,vertical,0.15,-0.0707
+FP constant,vertical,0.17,-0.0763
+FP constant,vertical,0.19,-0.0811
+FP constant,vertical,0.21,-0.0854
+FP constant,vertical,0.23,-0.0887
+FP constant,vertical,0.25,-0.0921
+FP constant,vertical,0.27,-0.0961
+FP constant,vertical,0.29,-0.1004
+FP constant,vertical,0.31,-0.1034
+FP constant,vertical,0.33,-0.1067
+FP constant,vertical,0.35,-0.1097
+FP constant,vertical,0.37,-0.1127
+FP constant,vertical,0.39,-0.1156
+FP constant,vertical,0.41,-0.1175
+FP constant,vertical,0.43,-0.1205
+FP constant,vertical,0.47,-0.1254
+FP constant,vertical,0.49,-0.1281
+FP constant,vertical,0.51,-0.1306
+FP constant,vertical,0.53,-0.1313
+FP constant,vertical,0.55,-0.1325
+FP constant,vertical,0.57,-0.1311
+FP constant,vertical,0.59,-0.1294
+FP constant,vertical,0.61,-0.1278
+FP constant,vertical,0.63,-0.1235
+FP constant,vertical,0.65,-0.1172
+FP constant,vertical,0.67,-0.1099
+FP constant,vertical,0.69,-0.1008
+FP constant,vertical,0.71,-0.0889
+FP constant,vertical,0.73,-0.0737
+FP constant,vertical,0.75,-0.0546
+FP constant,vertical,0.77,-0.0311
+FP constant,vertical,0.79,-0.0014
+FP constant,vertical,0.81,0.0341
+FP constant,vertical,0.83,0.0783
+FP constant,vertical,0.85,0.1326
+FP constant,vertical,0.87,0.1965
+FP constant,vertical,0.89,0.2739
+FP constant,vertical,0.95,0.5976
+FP polynomial 1,vertical,0.07,-0.1915
+FP polynomial 1,vertical,0.09,-0.2334
+FP polynomial 1,vertical,0.11,-0.2699
+FP polynomial 1,vertical,0.13,-0.3033
+FP polynomial 1,vertical,0.15,-0.3336
+FP polynomial 1,vertical,0.17,-0.3578
+FP polynomial 1,vertical,0.19,-0.3759
+FP polynomial 1,vertical,0.21,-0.3849
+FP polynomial 1,vertical,0.23,-0.3847
+FP polynomial 1,vertical,0.25,-0.3731
+FP polynomial 1,vertical,0.27,-0.3560
+FP polynomial 1,vertical,0.29,-0.3350
+FP polynomial 1,vertical,0.31,-0.3109
+FP polynomial 1,vertical,0.33,-0.2829
+FP polynomial 1,vertical,0.35,-0.2530
+FP polynomial 1,vertical,0.37,-0.2231
+FP polynomial 1,vertical,0.39,-0.1965
+FP polynomial 1,vertical,0.41,-0.1728
+FP polynomial 1,vertical,0.43,-0.1500
+FP polynomial 1,vertical,0.45,-0.1310
+FP polynomial 1,vertical,0.47,-0.1116
+FP polynomial 1,vertical,0.49,-0.0918
+FP polynomial 1,vertical,0.51,-0.0730
+FP polynomial 1,vertical,0.53,-0.0533
+FP polynomial 1,vertical,0.57,-0.0101
+FP polynomial 1,vertical,0.69,0.1290
+FP polynomial 1,vertical,0.73,0.1913
+FP polynomial 1,vertical,0.75,0.2183
+FP polynomial 1,vertical,0.77,0.2483
+FP polynomial 1,vertical,0.79,0.2801
+FP polynomial 1,vertical,0.81,0.3084
+FP polynomial 1,vertical,0.83,0.3328
+FP polynomial 1,vertical,0.85,0.3541
+FP polynomial 1,vertical,0.87,0.3709
+FP polynomial 1,vertical,0.89,0.3852
+FP polynomial 1,vertical,0.91,0.4096
+FP polynomial 1,vertical,0.93,0.4618
+FP polynomial 1,vertical,0.95,0.5586
+FP polynomial 1,vertical,0.97,0.7049
+FP polynomial 1,vertical,0.99,0.8340
+FP polynomial 2,vertical,0.01,-0.0537
+FP polynomial 2,vertical,0.03,-0.0900
+FP polynomial 2,vertical,0.05,-0.1376
+FP polynomial 2,vertical,0.07,-0.1809
+FP polynomial 2,vertical,0.09,-0.2229
+FP polynomial 2,vertical,0.11,-0.2595
+FP polynomial 2,vertical,0.13,-0.2927
+FP polynomial 2,vertical,0.15,-0.3207
+FP polynomial 2,vertical,0.17,-0.3451
+FP polynomial 2,vertical,0.19,-0.3607
+FP polynomial 2,vertical,0.21,-0.3663
+FP polynomial 2,vertical,0.23,-0.3619
+FP polynomial 2,vertical,0.25,-0.3505
+FP polynomial 2,vertical,0.27,-0.3306
+FP polynomial 2,vertical,0.29,-0.3047
+FP polynomial 2,vertical,0.31,-0.2789
+FP polynomial 2,vertical,0.33,-0.2534
+FP polynomial 2,vertical,0.35,-0.2308
+FP polynomial 2,vertical,0.37,-0.2097
+FP polynomial 2,vertical,0.43,-0.1423
+FP polynomial 2,vertical,0.45,-0.1190
+FP polynomial 2,vertical,0.47,-0.1001
+FP polynomial 2,vertical,0.49,-0.0826
+FP polynomial 2,vertical,0.51,-0.0660
+FP polynomial 2,vertical,0.53,-0.0373
+FP polynomial 2,vertical,0.55,-0.0174
+FP polynomial 2,vertical,0.57,0.0050
+FP polynomial 2,vertical,0.59,0.0254
+FP polynomial 2,vertical,0.61,0.0474
+FP polynomial 2,vertical,0.63,0.0709
+FP polynomial 2,vertical,0.65,0.0927
+FP polynomial 2,vertical,0.67,0.1144
+FP polynomial 2,vertical,0.69,0.1366
+FP polynomial 2,vertical,0.71,0.1591
+FP polynomial 2,vertical,0.73,0.1835
+FP polynomial 2,vertical,0.75,0.2105
+FP polynomial 2,vertical,0.77,0.2377
+FP polynomial 2,vertical,0.79,0.2670
+FP polynomial 2,vertical,0.81,0.2943
+FP polynomial 2,vertical,0.83,0.3155
+FP polynomial 2,vertical,0.85,0.3311
+FP polynomial 2,vertical,0.87,0.3409
+FP polynomial 2,vertical,0.89,0.3497
+FP polynomial 2,vertical,0.91,0.3665
+FP polynomial 2,vertical,0.93,0.4093
+FP polynomial 2,vertical,0.95,0.4958
+FP polynomial 2,vertical,0.97,0.6477
+FP polynomial 2,vertical,0.99,0.7857
+FP polynomial 4,vertical,0.01,-0.0343
+FP polynomial 4,vertical,0.03,-0.0700
+FP polynomial 4,vertical,0.05,-0.1186
+FP polynomial 4,vertical,0.07,-0.1661
+FP polynomial 4,vertical,0.09,-0.2094
+FP polynomial 4,vertical,0.11,-0.2478
+FP polynomial 4,vertical,0.13,-0.2806
+FP polynomial 4,vertical,0.15,-0.3054
+FP polynomial 4,vertical,0.17,-0.3218
+FP polynomial 4,vertical,0.19,-0.3320
+FP polynomial 4,vertical,0.21,-0.3352
+FP polynomial 4,vertical,0.23,-0.3322
+FP polynomial 4,vertical,0.25,-0.3207
+FP polynomial 4,vertical,0.27,-0.3045
+FP polynomial 4,vertical,0.29,-0.2844
+FP polynomial 4,vertical,0.31,-0.2639
+FP polynomial 4,vertical,0.33,-0.2433
+FP polynomial 4,vertical,0.35,-0.2245
+FP polynomial 4,vertical,0.37,-0.2029
+FP polynomial 4,vertical,0.39,-0.1833
+FP polynomial 4,vertical,0.41,-0.1614
+FP polynomial 4,vertical,0.43,-0.1352
+FP polynomial 4,vertical,0.45,-0.1083
+FP polynomial 4,vertical,0.47,-0.0867
+FP polynomial 4,vertical,0.49,-0.0721
+FP polynomial 4,vertical,0.51,-0.0591
+FP polynomial 4,vertical,0.53,-0.0449
+FP polynomial 4,vertical,0.55,-0.0257
+FP polynomial 4,vertical,0.57,-0.0039
+FP polynomial 4,vertical,0.59,0.0172
+FP polynomial 4,vertical,0.61,0.0384
+FP polynomial 4,vertical,0.63,0.0604
+FP polynomial 4,vertical,0.65,0.0791
+FP polynomial 4,vertical,0.67,0.0970
+FP polynomial 4,vertical,0.69,0.1184
+FP polynomial 4,vertical,0.71,0.1453
+FP polynomial 4,vertical,0.73,0.1711
+FP polynomial 4,vertical,0.75,0.1975
+FP polynomial 4,vertical,0.77,0.2249
+FP polynomial 4,vertical,0.79,0.2517
+FP polynomial 4,vertical,0.81,0.2749
+FP polynomial 4,vertical,0.83,0.2939
+FP polynomial 4,vertical,0.85,0.3111
+FP polynomial 4,vertical,0.87,0.3255
+FP polynomial 4,vertical,0.89,0.3356
+FP polynomial 4,vertical,0.91,0.3489
+FP polynomial 4,vertical,0.93,0.3851
+FP polynomial 4,vertical,0.95,0.4604
+FP polynomial 4,vertical,0.97,0.6034
+FP polynomial 4,vertical,0.99,0.7401
+DSMC,vertical,L2,0.7026
+FP constant,vertical,L2,0.6419
+FP polynomial 1,vertical,L2,0.1247
+FP polynomial 2,vertical,L2,0.0736
+FP polynomial 4,vertical,L2,0.0915
+DSMC 2000 x 2000 cells,horizontal,0.03925,0.2013
+DSMC 2000 x 2000 cells,horizontal,0.07875,0.2918
+DSMC 2000 x 2000 cells,horizontal,0.11825,0.3434
+DSMC 2000 x 2000 cells,horizontal,0.15775,0.3629
+DSMC 2000 x 2000 cells,horizontal,0.19725,0.3543
+DSMC 2000 x 2000 cells,horizontal,0.23675,0.3211
+DSMC 2000 x 2000 cells,horizontal,0.27625,0.2762
+DSMC 2000 x 2000 cells,horizontal,0.31575,0.2286
+DSMC 2000 x 2000 cells,horizontal,0.35525,0.1833
+DSMC 2000 x 2000 cells,horizontal,0.39475,0.1370
+DSMC 2000 x 2000 cells,horizontal,0.43425,0.0967
+DSMC 2000 x 2000 cells,horizontal,0.47375,0.0555
+DSMC 2000 x 2000 cells,horizontal,0.51325,0.0107
+DSMC 2000 x 2000 cells,horizontal,0.55275,-0.0293
+DSMC 2000 x 2000 cells,horizontal,0.59225,-0.0678
+DSMC 2000 x 2000 cells,horizontal,0.63175,-0.1143
+DSMC 2000 x 2000 cells,horizontal,0.67125,-0.1591
+DSMC 2000 x 2000 cells,horizontal,0.71075,-0.2029
+DSMC 2000 x 2000 cells,horizontal,0.75025,-0.2489
+DSMC 2000 x 2000 cells,horizontal,0.78975,-0.2942
+DSMC 2000 x 2000 cells,horizontal,0.82925,-0.3613
+DSMC 2000 x 2000 cells,horizontal,0.86875,-0.4508
+DSMC 2000 x 2000 cells,horizontal,0.90825,-0.5108
+DSMC 2000 x 2000 cells,horizontal,0.94775,-0.3702
+DSMC 2000 x 2000 cells,horizontal,0.98725,-0.0830
+DSMC,horizontal,0.07,0.0744
+DSMC,horizontal,0.09,0.0837
+DSMC,horizontal,0.11,0.0887
+DSMC,horizontal,0.13,0.0910
+DSMC,horizontal,0.15,0.0910
+DSMC,horizontal,0.17,0.0892
+DSMC,horizontal,0.19,0.0856
+DSMC,horizontal,0.21,0.0819
+DSMC,horizontal,0.23,0.0782
+DSMC,horizontal,0.25,0.0746
+DSMC,horizontal,0.27,0.0709
+DSMC,horizontal,0.29,0.0654
+DSMC,horizontal,0.31,0.0618
+DSMC,horizontal,0.33,0.0567
+DSMC,horizontal,0.35,0.0520
+DSMC,horizontal,0.37,0.0472
+DSMC,horizontal,0.39,0.0417
+DSMC,horizontal,0.41,0.0362
+DSMC,horizontal,0.43,0.0314
+DSMC,horizontal,0.45,0.0271
+DSMC,horizontal,0.47,0.0215
+DSMC,horizontal,0.49,0.0161
+DSMC,horizontal,0.51,0.0106
+DSMC,horizontal,0.55,-0.0031
+DSMC,horizontal,0.59,-0.0162
+DSMC,horizontal,0.61,-0.0236
+DSMC,horizontal,0.63,-0.0309
+DSMC,horizontal,0.65,-0.0381
+DSMC,horizontal,0.67,-0.0461
+DSMC,horizontal,0.69,-0.0534
+DSMC,horizontal,0.71,-0.0625
+DSMC,horizontal,0.73,-0.0708
+DSMC,horizontal,0.75,-0.0790
+DSMC,horizontal,0.77,-0.0863
+DSMC,horizontal,0.79,-0.0944
+DSMC,horizontal,0.81,-0.1009
+DSMC,horizontal,0.83,-0.1060
+DSMC,horizontal,0.85,-0.1091
+DSMC,horizontal,0.87,-0.1101
+DSMC,horizontal,0.89,-0.1082
+DSMC,horizontal,0.91,-0.1023
+DSMC,horizontal,0.93,-0.0918
+DSMC,horizontal,0.95,-0.0761
+DSMC,horizontal,0.97,-0.0533
+FP constant,horizontal,0.01,0.0307
+FP constant,horizontal,0.03,0.0452
+FP constant,horizontal,0.05,0.0636
+FP constant,horizontal,0.07,0.0801
+FP constant,horizontal,0.09,0.0934
+FP constant,horizontal,0.11,0.1034
+FP constant,horizontal,0.13,0.1102
+FP constant,horizontal,0.15,0.1156
+FP constant,horizontal,0.17,0.1177
+FP constant,horizontal,0.19,0.1192
+FP constant,horizontal,0.21,0.1184
+FP constant,horizontal,0.23,0.1166
+FP constant,horizontal,0.25,0.1139
+FP constant,horizontal,0.27,0.1104
+FP constant,horizontal,0.29,0.1068
+FP constant,horizontal,0.31,0.1024
+FP constant,horizontal,0.33,0.0968
+FP constant,horizontal,0.35,0.0903
+FP constant,horizontal,0.37,0.0846
+FP constant,horizontal,0.39,0.0773
+FP constant,horizontal,0.41,0.0688
+FP constant,horizontal,0.43,0.0616
+FP constant,horizontal,0.45,0.0535
+FP constant,horizontal,0.47,0.0443
+FP constant,horizontal,0.49,0.0335
+FP constant,horizontal,0.51,0.0261
+FP constant,horizontal,0.53,0.0142
+FP constant,horizontal,0.55,0.0024
+FP constant,horizontal,0.57,-0.0096
+FP constant,horizontal,0.59,-0.0220
+FP constant,horizontal,0.61,-0.0355
+FP constant,horizontal,0.63,-0.0493
+FP constant,horizontal,0.65,-0.0627
+FP constant,horizontal,0.67,-0.0772
+FP constant,horizontal,0.69,-0.0905
+FP constant,horizontal,0.71,-0.1047
+FP constant,horizontal,0.73,-0.1176
+FP constant,horizontal,0.75,-0.1293
+FP constant,horizontal,0.77,-0.1402
+FP constant,horizontal,0.79,-0.1487
+FP constant,horizontal,0.81,-0.1555
+FP constant,horizontal,0.83,-0.1602
+FP constant,horizontal,0.85,-0.1603
+FP constant,horizontal,0.87,-0.1550
+FP constant,horizontal,0.89,-0.1463
+FP constant,horizontal,0.91,-0.1320
+FP constant,horizontal,0.93,-0.1126
+FP constant,horizontal,0.95,-0.0889
+FP constant,horizontal,0.97,-0.0612
+FP constant,horizontal,0.99,-0.0388
+FP polynomial 1,horizontal,0.05,0.2207
+FP polynomial 1,horizontal,0.07,0.2715
+FP polynomial 1,horizontal,0.09,0.3063
+FP polynomial 1,horizontal,0.11,0.3334
+FP polynomial 1,horizontal,0.13,0.3533
+FP polynomial 1,horizontal,0.15,0.3701
+FP polynomial 1,horizontal,0.17,0.3808
+FP polynomial 1,horizontal,0.19,0.3844
+FP polynomial 1,horizontal,0.21,0.3789
+FP polynomial 1,horizontal,0.23,0.3667
+FP polynomial 1,horizontal,0.25,0.3481
+FP polynomial 1,horizontal,0.27,0.3264
+FP polynomial 1,horizontal,0.29,0.3026
+FP polynomial 1,horizontal,0.31,0.2775
+FP polynomial 1,horizontal,0.33,0.2503
+FP polynomial 1,horizontal,0.35,0.2203
+FP polynomial 1,horizontal,0.37,0.1899
+FP polynomial 1,horizontal,0.39,0.1597
+FP polynomial 1,horizontal,0.41,0.1335
+FP polynomial 1,horizontal,0.43,0.1135
+FP polynomial 1,horizontal,0.45,0.0927
+FP polynomial 1,horizontal,0.47,0.0700
+FP polynomial 1,horizontal,0.53,-0.0104
+FP polynomial 1,horizontal,0.55,-0.0329
+FP polynomial 1,horizontal,0.57,-0.0551
+FP polynomial 1,horizontal,0.59,-0.0784
+FP polynomial 1,horizontal,0.61,-0.1037
+FP polynomial 1,horizontal,0.63,-0.1283
+FP polynomial 1,horizontal,0.65,-0.1536
+FP polynomial 1,horizontal,0.67,-0.1786
+FP polynomial 1,horizontal,0.69,-0.2023
+FP polynomial 1,horizontal,0.71,-0.2264
+FP polynomial 1,horizontal,0.73,-0.2542
+FP polynomial 1,horizontal,0.75,-0.2837
+FP polynomial 1,horizontal,0.77,-0.3173
+FP polynomial 1,horizontal,0.79,-0.3537
+FP polynomial 1,horizontal,0.81,-0.3933
+FP polynomial 1,horizontal,0.83,-0.4374
+FP polynomial 1,horizontal,0.85,-0.4768
+FP polynomial 1,horizontal,0.87,-0.5030
+FP polynomial 1,horizontal,0.89,-0.5036
+FP polynomial 1,horizontal,0.91,-0.4716
+FP polynomial 1,horizontal,0.97,-0.1822
+FP polynomial 1,horizontal,0.99,-0.0987
+FP polynomial 2,horizontal,0.01,0.0869
+FP polynomial 2,horizontal,0.05,0.2144
+FP polynomial 2,horizontal,0.07,0.2589
+FP polynomial 2,horizontal,0.09,0.2947
+FP polynomial 2,horizontal,0.11,0.3189
+FP polynomial 2,horizontal,0.13,0.3370
+FP polynomial 2,horizontal,0.15,0.3498
+FP polynomial 2,horizontal,0.17,0.3570
+FP polynomial 2,horizontal,0.19,0.3571
+FP polynomial 2,horizontal,0.21,0.3516
+FP polynomial 2,horizontal,0.23,0.3387
+FP polynomial 2,horizontal,0.25,0.3205
+FP polynomial 2,horizontal,0.27,0.3001
+FP polynomial 2,horizontal,0.29,0.2777
+FP polynomial 2,horizontal,0.31,0.2533
+FP polynomial 2,horizontal,0.33,0.2280
+FP polynomial 2,horizontal,0.35,0.2023
+FP polynomial 2,horizontal,0.37,0.1770
+FP polynomial 2,horizontal,0.39,0.1541
+FP polynomial 2,horizontal,0.43,0.1084
+FP polynomial 2,horizontal,0.45,0.0873
+FP polynomial 2,horizontal,0.47,0.0654
+FP polynomial 2,horizontal,0.49,0.0435
+FP polynomial 2,horizontal,0.51,0.0152
+FP polynomial 2,horizontal,0.53,-0.0040
+FP polynomial 2,horizontal,0.55,-0.0250
+FP polynomial 2,horizontal,0.57,-0.0478
+FP polynomial 2,horizontal,0.59,-0.0714
+FP polynomial 2,horizontal,0.61,-0.0955
+FP polynomial 2,horizontal,0.63,-0.1201
+FP polynomial 2,horizontal,0.65,-0.1430
+FP polynomial 2,horizontal,0.67,-0.1659
+FP polynomial 2,horizontal,0.69,-0.1860
+FP polynomial 2,horizontal,0.71,-0.2060
+FP polynomial 2,horizontal,0.73,-0.2268
+FP polynomial 2,horizontal,0.75,-0.2507
+FP polynomial 2,horizontal,0.77,-0.2788
+FP polynomial 2,horizontal,0.79,-0.3119
+FP polynomial 2,horizontal,0.81,-0.3527
+FP polynomial 2,horizontal,0.83,-0.3963
+FP polynomial 2,horizontal,0.85,-0.4375
+FP polynomial 2,horizontal,0.87,-0.4693
+FP polynomial 2,horizontal,0.89,-0.4798
+FP polynomial 2,horizontal,0.91,-0.4613
+FP polynomial 2,horizontal,0.93,-0.4086
+FP polynomial 2,horizontal,0.95,-0.3171
+FP polynomial 2,horizontal,0.97,-0.2036
+FP polynomial 2,horizontal,0.99,-0.1121
+FP polynomial 4,horizontal,0.01,0.0773
+FP polynomial 4,horizontal,0.03,0.1369
+FP polynomial 4,horizontal,0.05,0.2032
+FP polynomial 4,horizontal,0.07,0.2462
+FP polynomial 4,horizontal,0.09,0.2721
+FP polynomial 4,horizontal,0.11,0.2909
+FP polynomial 4,horizontal,0.13,0.3057
+FP polynomial 4,horizontal,0.15,0.3182
+FP polynomial 4,horizontal,0.17,0.3254
+FP polynomial 4,horizontal,0.19,0.3256
+FP polynomial 4,horizontal,0.21,0.3204
+FP polynomial 4,horizontal,0.23,0.3122
+FP polynomial 4,horizontal,0.25,0.2995
+FP polynomial 4,horizontal,0.27,0.2832
+FP polynomial 4,horizontal,0.29,0.2648
+FP polynomial 4,horizontal,0.31,0.2429
+FP polynomial 4,horizontal,0.33,0.2174
+FP polynomial 4,horizontal,0.35,0.1935
+FP polynomial 4,horizontal,0.37,0.1706
+FP polynomial 4,horizontal,0.39,0.1470
+FP polynomial 4,horizontal,0.41,0.1234
+FP polynomial 4,horizontal,0.43,0.1019
+FP polynomial 4,horizontal,0.45,0.0801
+FP polynomial 4,horizontal,0.47,0.0582
+FP polynomial 4,horizontal,0.49,0.0380
+FP polynomial 4,horizontal,0.51,0.0207
+FP polynomial 4,horizontal,0.53,0.0041
+FP polynomial 4,horizontal,0.55,-0.0150
+FP polynomial 4,horizontal,0.57,-0.0372
+FP polynomial 4,horizontal,0.59,-0.0581
+FP polynomial 4,horizontal,0.61,-0.0808
+FP polynomial 4,horizontal,0.63,-0.1062
+FP polynomial 4,horizontal,0.65,-0.1335
+FP polynomial 4,horizontal,0.67,-0.1582
+FP polynomial 4,horizontal,0.69,-0.1781
+FP polynomial 4,horizontal,0.71,-0.1981
+FP polynomial 4,horizontal,0.73,-0.2184
+FP polynomial 4,horizontal,0.75,-0.2417
+FP polynomial 4,horizontal,0.77,-0.2682
+FP polynomial 4,horizontal,0.79,-0.2991
+FP polynomial 4,horizontal,0.81,-0.3332
+FP polynomial 4,horizontal,0.83,-0.3707
+FP polynomial 4,horizontal,0.85,-0.4119
+FP polynomial 4,horizontal,0.87,-0.4481
+FP polynomial 4,horizontal,0.89,-0.4682
+FP polynomial 4,horizontal,0.91,-0.4508
+FP polynomial 4,horizontal,0.93,-0.3879
+FP polynomial 4,horizontal,0.95,-0.2808
+FP polynomial 4,horizontal,0.97,-0.1552
+FP polynomial 4,horizontal,0.99,-0.0654
+DSMC,horizontal,L2,0.7469
+FP constant,horizontal,L2,0.6483
+FP polynomial 1,horizontal,L2,0.1234
+FP polynomial 2,horizontal,L2,0.0713
+FP polynomial 4,horizontal,L2,0.0939

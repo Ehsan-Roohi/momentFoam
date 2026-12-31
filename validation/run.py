@@ -8,7 +8,7 @@ are compared with solutions of kinetic models by discrete velocities, those of j
     python3 validation/run.py cavity0.1_Ma1 shock4 shock8 cylinder0.25 cylinder0.25_Ma5 heated duct --models DSMC BGK ESBGK SBGK linearFP ESFP cubicFP quadraticEFP quadraticEFP-G26 [--effort 1]
 
 flows: cavity0.05 cavity0.1 cavity0.2 cavity0.4 cavity0.7 cavity1 cavity2 cavity5 cavity0.1_Ma1 cavity0.4_Ma1 cavity1_Ma1 cylinder0.25 cylinder0.4 cylinder0.5 cylinder1 cylinder0.25_Ma5 subsonic0.05 subsonic0.07 cylinderFree slow shock2 shock4 shock6 shock8 spheres8 heated cube duct step grain grain_slow grain_Ma2 yang0.01 yang0.1 channel channelForce couette heatedLinear stepLinear
-       in jun_flows.py jun2 jun10 jun25 jun10plane30 jun10plane200 jun10plane800 jun10coarse junplate, for the models of momentFoamKinetic, and in yang_flows.py pressure lid0.1 lid0.3 lid0.5 lid1 gradient0.01 gradient0.1 gradient0.5 beam0.1 beam0.5 beam1 radiometer0.1 radiometer0.5 radiometer1 square squares0.02 squares0.04 squares0.06 squares0.09  (all: about an hour and a half on two cores, 33 minutes of them for grain_Ma2 with R26)
+       in jun_flows.py jun2 jun10 jun25 jun10plane30 jun10plane200 jun10plane800 jun10coarse junplate juncavity, for the models of momentFoamKinetic (juncavity: R13 and R26 too), and in yang_flows.py pressure lid0.1 lid0.3 lid0.5 lid1 gradient0.01 gradient0.1 gradient0.5 beam0.1 beam0.5 beam1 radiometer0.1 radiometer0.5 radiometer1 square squares0.02 squares0.04 squares0.06 squares0.09  (all: about an hour and a half on two cores, 33 minutes of them for grain_Ma2 with R26)
 
 Units of all results: length L, density rho0, temperature T0, velocity sqrt(R T0), pressure and stress p0, heat flux p0 sqrt(R T0).
 Kn = lambda/L with lambda = mu sqrt(pi R T/2)/p, so that the entry `viscosity` is Kn sqrt(2/pi).
@@ -63,7 +63,8 @@ mergeTolerance 1e-6;
 
 
 # models of momentFoamKinetic: entries of the sub-dictionary kinetic; quadraticEFP also with the production terms of Grad's 13 and 26 moments for variable hard spheres, ESFP also with the step of second order
-KINETIC = dict({m: 'model %s;' % m for m in ('DSMC', 'BGK', 'ESBGK', 'SBGK', 'linearFP', 'ESFP', 'cubicFP', 'quadraticEFP')}, **{'quadraticEFP-' + g: 'model quadraticEFP; production %s;' % g for g in ('G13', 'G26')}, **{'ESFP-2': 'model ESFP; order 2;'})
+# and its interpolations
+KINETIC = dict({m: 'model %s;' % m for m in ('DSMC', 'BGK', 'ESBGK', 'SBGK', 'linearFP', 'ESFP', 'cubicFP', 'quadraticEFP')}, **{'quadraticEFP-' + g: 'model quadraticEFP; production %s;' % g for g in ('G13', 'G26')}, **{'ESFP-2' + k: 'model ESFP; order 2;' + v for k, v in (('', ''), ('-constant', ' interpolation constant;'), ('-gradient', ' interpolation gradient;'), *(('-polynomial%d' % n, ' interpolation polynomial; degree %d;' % n) for n in (1, 2, 4)))})
 def particles(perCell, start, steps):
     """numbers of particles per cell and of time steps before and during the means, the latter times --effort"""
     return 'particlesPerCell %d; startSteps %d; steps %d; blocks 10;' % (perCell, start, max(int(steps*OPT.effort), 100))

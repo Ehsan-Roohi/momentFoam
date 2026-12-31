@@ -119,6 +119,67 @@ int main()
         check("sum of all differences", e, 0, 1e-10, 1);
     }
 
+    printf("polynomials through the means of cells, on cells whose widths change by the factor of 3\n");
+    for (int n = 1; n <= 4; ++n)
+    {
+        const Geometry g = box(7, 6, 3, "0011");
+        const Polynomials P(g, n);
+        auto power = [](double a, double b, int k) { return (std::pow(b, k + 1) - std::pow(a, k + 1))/((k + 1)*(b - a)); };         // mean of x^k
+        double point = 0, mean = 0, f[42], m[42];
+        Rng r(5, n, 1);
+        for (int i = 0; i <= n; ++i) for (int j = 0; j <= n; ++j)
+        {
+            for (int c = 0; c < g.N; ++c) { const Vec &a = g.simplex[2*c][0], &b = g.simplex[2*c][2]; f[c] = power(a[0], b[0], i)*power(a[1], b[1], j); }
+            for (int k = 0; k < 2000; ++k)
+            {
+                const int c = int(g.N*r.u());
+                const Vec x = g.pointInCell(c, r);
+                double v = 0;
+                P(c, x.data(), [&](int q, double w) { v += w*f[q]; });
+                point = std::max(point, std::fabs(v - std::pow(x[0], i)*std::pow(x[1], j)));
+            }
+        }
+        // any numbers: the polynomials of a cell have its mean (for odd degrees each half has its own ones, whose mean over the whole cell is another)
+        for (double& v : m) v = r.u();
+        const double at[3] = {-std::sqrt(0.6), 0, std::sqrt(0.6)}, share[3] = {5/18.0, 8/18.0, 5/18.0};                            // exact up to the fifth power
+        for (int c = 0; n % 2 == 0 && c < g.N; ++c)
+        {
+            const Vec &a = g.simplex[2*c][0], &b = g.simplex[2*c][2];
+            double v = 0;
+            for (int i = 0; i < 3; ++i) for (int j = 0; j < 3; ++j)
+            {
+                const double x[3] = {0.5*(a[0] + b[0] + at[i]*(b[0] - a[0])), 0.5*(a[1] + b[1] + at[j]*(b[1] - a[1])), 0};
+                P(c, x, [&](int q, double w) { v += share[i]*share[j]*w*m[q]; });
+            }
+            mean = std::max(mean, std::fabs(v - m[c]));
+        }
+        char what[60];
+        snprintf(what, sizeof what, "degree %d: products of powers up to it, at any point", n); check(what, point, 0, 1e-10, 1);
+        if (n % 2 == 0) check("          mean over a cell of any other field", mean, 0, 1e-11, 1);
+        double e[2];
+        for (int l = 0; l < 2; ++l)
+        {
+            const int N = l ? 24 : 12;
+            const Geometry h = box(N, N, 1, "cc00");
+            const Polynomials Q(h, n);
+            std::vector<double> y(h.N);
+            auto S = [&](double a, double b) { return (std::cos(2*pi*a) - std::cos(2*pi*b))/(2*pi*(b - a)); };
+            for (int c = 0; c < h.N; ++c) { const Vec &a = h.simplex[2*c][0], &b = h.simplex[2*c][2]; y[c] = S(a[0], b[0])*(std::exp(b[1]) - std::exp(a[1]))/(b[1] - a[1]); }
+            double sum = 0;
+            for (int k = 0; k < 20000; ++k)
+            {
+                const int c = int(h.N*r.u());
+                const Vec x = h.pointInCell(c, r);
+                double v = 0;
+                Q(c, x.data(), [&](int q, double w) { v += w*y[q]; });
+                v -= std::sin(2*pi*x[0])*std::exp(x[1]);
+                sum += v*v;
+            }
+            e[l] = std::sqrt(sum/20000);
+        }
+        check("          order with sin(2 pi x) exp(y), 12 and 24 cells", std::log2(e[0]/e[1]), n + 1, 0.15, 1);
+    }
+
     printf("gas at rest between walls, cells of unequal size\n");
     for (const double chi : {1.0, 0.4})
     {
@@ -150,28 +211,58 @@ int main()
     }
 
     printf("ESFP of second order on 10 cells of 5.6 mean free paths with steps of 1.5 mu/p, against first order on 160 cells with steps of 0.3 mu/p\n");
-    for (const bool heat : {false, true})
+    for (const char* how : {"random", "gradient", "polynomial"})
     {
-        const Geometry g = box(1, 10, 1, "cc01");
-        Gas gas; gas.mu0 = std::sqrt(2.0)/100;
-        Cloud c(g, Collisions(Model::ESFP, Production::Maxwell, gas, 2), 400);
-        const double T0 = heat ? 0.8 : 1, T1 = heat ? 1.2 : 1, f = heat ? 0 : 0.04;
-        c.patch = {wall(T0, 0), wall(T1, 0)};
-        c.force[0] = f;
-        c.fill([&](int i) { GasState s; const double y = (i + 0.5)/10; s.u[0] = f/(2*gas.mu0)*y*(1 - y) + 0.72*f; s.th = T0 + (T1 - T0)*y; s.r = 1/s.th; return s; });
-        c.dt = 1.5*gas.mu0;
-        const auto r = means(c, 1000, 10, 2000, 2, [&](double* v) { v[0] = total(c, 1)/total(c, 0); v[1] = 0.5*(load(c, 0, 4) - load(c, 1, 4)); });
-        if (heat) check("heat flux between plates of 0.8 and 1.2", r[1][0], 0.0200, r[1][1] + 0.0004);
-        else check("mean velocity in a channel, body force 0.04", r[0][0], 0.2588, r[0][1] + 0.0025);
-    }
-    {
+        printf("  interpolation %s\n", how);
+        for (const bool heat : {false, true})
+        {
+            const Geometry g = box(1, 10, 1, "cc01");
+            Gas gas; gas.mu0 = std::sqrt(2.0)/100;
+            Cloud c(g, Collisions(Model::ESFP, Production::Maxwell, gas, 2), 400);
+            c.interpolate(how, 2);
+            const double T0 = heat ? 0.8 : 1, T1 = heat ? 1.2 : 1, f = heat ? 0 : 0.04;
+            c.patch = {wall(T0, 0), wall(T1, 0)};
+            c.force[0] = f;
+            c.fill([&](int i) { GasState s; const double y = (i + 0.5)/10; s.u[0] = f/(2*gas.mu0)*y*(1 - y) + 0.72*f; s.th = T0 + (T1 - T0)*y; s.r = 1/s.th; return s; });
+            c.dt = 1.5*gas.mu0;
+            const auto r = means(c, 1000, 10, 2000, 2, [&](double* v) { v[0] = total(c, 1)/total(c, 0); v[1] = 0.5*(load(c, 0, 4) - load(c, 1, 4)); });
+            if (heat) check("heat flux between plates of 0.8 and 1.2", r[1][0], 0.0200, r[1][1] + 0.0004);
+            else check("mean velocity in a channel, body force 0.04", r[0][0], 0.2588, r[0][1] + 0.0025);
+        }
         const Geometry g = box(16, 12, 1, "0000");
         Cloud c(g, Collisions(Model::ESFP, Production::Maxwell, dense, 2), 25);
+        c.interpolate(how, 4);
         c.patch = {wall(1, 0)};
         c.fill([](int) { return GasState(); });
         c.dt = 0.075;
         const auto r = means(c, 200, 20, 400, 1, [&](double* v) { v[0] = (total(c, 4) + total(c, 7) + total(c, 9))/total(c, 0)/3; });
         check("gas at rest with 25 particles in a cell: temperature", r[0][0], 1, r[0][1] + 0.0005, 5);
+    }
+
+    printf("shear wave over ten cells of 38 mean free paths, steps of 12 mu/p: viscosity over that of the gas\n");
+    for (const char* how : {"constant", "gradient"})
+    {
+        const Geometry g = box(1, 10, 1, "cccc");
+        Gas gas; gas.mu0 = 2.1e-3;
+        Cloud c(g, Collisions(Model::ESFP, Production::Maxwell, gas, 2), 20000);
+        c.interpolate(how, 2);
+        c.stateMean = c.coefficientMean = 5;                                      // the wave decays: no long means
+        const double k = 2*pi, rate = gas.mu0*k*k;
+        c.fill([&](int i) { GasState s; s.u[0] = 0.2*std::sin(k*(i + 0.5)/10); return s; });
+        c.dt = 12*gas.mu0;
+        double s0 = 0, s1 = 0, s2 = 0, a0 = 0, a1 = 0;
+        for (int n = 0; n < 300; ++n)
+        {
+            c.advance(false, false);
+            double a = 0;
+            for (const Particle& q : c.p) a += 2*q.v[0]*std::sin(k*q.x[1])/c.p.size();
+            if (n < 5 || a < 0.02) continue;
+            const double w = a*a, l = std::log(a), t = n*c.dt;                    // straight line through ln a, whose errors go as 1/a
+            s0 += w; s1 += w*t; s2 += w*t*t; a0 += w*l; a1 += w*l*t;
+        }
+        const double v = -(s0*a1 - s1*a0)/(s0*s2 - s1*s1)/rate;
+        if (std::string(how) == "gradient") check("gradients of the cells", v, 1, 0.04);
+        else printf("  %-58s %11.6f\n", "means of the cells", v);
     }
 
     printf("no collisions between two plates: temperatures 1 and 2, velocities -0.5 and 0.5\n");

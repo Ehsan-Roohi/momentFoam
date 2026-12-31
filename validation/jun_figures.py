@@ -4,10 +4,12 @@
     python3 validation/run.py jun10 --models DSMC ESFP cubicFP quadraticEFP SBGK ESBGK BGK --keep cases
     python3 validation/run.py jun25 --models DSMC ESFP cubicFP quadraticEFP --effort 0.5 --keep cases
     python3 validation/run.py jun2 --models DSMC ESFP cubicFP quadraticEFP --effort 0.3 --keep cases
+    python3 validation/run.py juncavity --models R13 DSMC ESFP-2-constant ESFP-2-polynomial1 ESFP-2-polynomial2 ESFP-2-polynomial4 ESFP-2-gradient --keep cases
     python3 validation/jun_figures.py cases [folder for the figures]
 
 jun_mach10.png   cylinder at Mach 10: temperature on the line in front of it, shock of the BGK models, heat flux and shear stress on it; symbols: slides 98 and 122
-jun_slide68.png  temperature around the cylinder at Mach 2, 10 and 25 with three Fokker-Planck models below and DSMC above, at the levels of slide 68"""
+jun_slide68.png  temperature around the cylinder at Mach 2, 10 and 25 with three Fokker-Planck models below and DSMC above, at the levels of slide 68
+jun_cavity.png   cavity at Reynolds number 1000 on 50 x 50 cells: velocity along the centre lines, on slide 105 and here"""
 import os, sys
 import numpy as np
 import matplotlib
@@ -89,7 +91,36 @@ def slide68(get, path, numbers=(2, 10, 25), models=(('cubicFP', 'Cubic-FP'), ('E
     fig.savefig(path); return fig
 
 
+# method -> colour, dashes, name; name of its curve on slide 105 (reference/jun_cavity.csv)
+LID = [('DSMC', '#6B7280', '-', 'DSMC'), ('ESFP-2-constant', '#DC2626', '-', 'means of the cells'), ('ESFP-2-polynomial1', '#15803D', (0, (4, 1.5)), 'polynomials, degree 1'), ('ESFP-2-polynomial2', '#1D4ED8', '-', 'polynomials, degree 2'),
+       ('ESFP-2-polynomial4', '#A21CAF', (0, (1, 1)), 'polynomials, degree 4'), ('ESFP-2-gradient', '#EA580C', '-', 'gradients of the cells'), ('R13', 'black', (0, (5, 2)), 'R13')]
+
+
+def cavity(get, path, N=50):
+    x = (np.arange(N) + .5)/N; U = 100/np.sqrt(J.R*273); m = slice(N//2 - 1, N//2 + 1); fig, axs = plt.subplots(2, 2, figsize=(7.2, 6.6), sharex='row', sharey='row')
+    for row, (c, way) in enumerate((('ux', 'vertical'), ('uy', 'horizontal'))):
+        ref = J.table('jun_cavity', line=way, curve='DSMC 2000 x 2000 cells')
+        for col, ax in enumerate(axs[row]):
+            pair = (lambda s, v: (v, s)) if row == 0 else (lambda s, v: (s, v)); ax.axhline(0, color='#D1D5DB', lw=.6, zorder=0); ax.axvline(0, color='#D1D5DB', lw=.6, zorder=0)
+            ax.plot(*pair(ref['s'], ref['value']), 'o', mfc='white', mec='black', ms=4, mew=.8, lw=0, zorder=5)
+            for name, colour, dash, _ in LID:
+                if col == 0:
+                    if name not in J.SLIDE105: continue
+                    t = J.table('jun_cavity', line=way, curve=J.SLIDE105[name]); k = np.array([isinstance(q, (int, float)) or str(q).replace('.', '').isdigit() for q in t['s']]); s, v = t['s'][k].astype(float), t['value'][k].astype(float)
+                else: v = run.cells(get('juncavity_' + name), c, (N, N))/U; s, v = x, v[:, m].mean(1) if c == 'ux' else v[m].mean(0)
+                ax.plot(*pair(s, v), color=colour, ls=dash, lw=1.3, zorder=4 if name == 'ESFP-2-gradient' else 3)
+        axs[row, 0].set_ylabel('y / L' if row == 0 else 'U$_y$ / U of the lid')
+        for ax in axs[row]: ax.set_xlabel('U$_x$ / U of the lid' if row == 0 else 'x / L')
+    axs[0, 0].set_title('Slide 105, vertical centre line'); axs[0, 1].set_title('momentFoam, vertical centre line'); axs[1, 0].set_title('Slide 105, horizontal centre line'); axs[1, 1].set_title('momentFoam, horizontal centre line')
+    for ax, l in zip(axs.flat, 'abcd'): ax.text(-.13, 1.02, l, transform=ax.transAxes, fontsize=10, fontweight='bold', ha='left', va='bottom')
+    h = [Line2D([], [], color='black', marker='o', mfc='white', ms=4, mew=.8, lw=0)] + [Line2D([], [], color=q[1], ls=q[2], lw=1.3) for q in LID]
+    fig.tight_layout(w_pad=1.6, h_pad=1.6, rect=(0, .1, 1, 1)); fig.legend(h, ['DSMC, 2000 x 2000 cells (slide)'] + [q[3] for q in LID], loc='lower center', ncol=3, handlelength=2.6, columnspacing=1.8); fig.savefig(path); return fig
+
+
 if __name__ == '__main__':
     if len(sys.argv) < 2: sys.exit(__doc__)
     folder, out = sys.argv[1], sys.argv[2] if len(sys.argv) > 2 else run.HERE; plt.rcParams.update(STYLE); get = lambda name: run.read_case(os.path.join(folder, name), 'momentFoamKinetic')
-    mach10(get, os.path.join(out, 'jun_mach10.png')); slide68(get, os.path.join(out, 'jun_slide68.png'))
+    has = lambda *names: all(os.path.isdir(os.path.join(folder, n)) for n in names)
+    if has('jun10_DSMC'): mach10(get, os.path.join(out, 'jun_mach10.png'))
+    if has('jun25_ESFP'): slide68(get, os.path.join(out, 'jun_slide68.png'))
+    if has(*('juncavity_' + q[0] for q in LID)): cavity(lambda n: run.read_case(os.path.join(folder, n), 'momentFoamR13' if n.endswith('R13') else 'momentFoamKinetic'), os.path.join(out, 'jun_cavity.png'))

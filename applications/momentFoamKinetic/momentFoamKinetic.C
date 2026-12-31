@@ -257,12 +257,13 @@ int main(int argc, char *argv[])
     // ---- model and numbers
     if (!kd.found("model")) FatalIOErrorInFunction(props) << "no model: give kinetic { model ESFP; } or the option -model ESFP" << exit(FatalIOError);
     const word model(kd.get<word>("model")), production(kd.getOrDefault<word>("production", "Maxwell"));
-    const label order = kd.getOrDefault<label>("order", 1);
+    const label order = kd.getOrDefault<label>("order", 1), degree = kd.getOrDefault<label>("degree", 2);
+    const word interpolation(kd.getOrDefault<word>("interpolation", "random"));
     const scalar perCell = kd.getOrDefault<scalar>("particlesPerCell", 100);
     const label startSteps = kd.getOrDefault<label>("startSteps", 2000), steps = kd.getOrDefault<label>("steps", 10000), blocks = max(kd.getOrDefault<label>("blocks", 10), label(2)),
         every = max(kd.getOrDefault<label>("sampleEvery", 5), label(1));
     std::unique_ptr<kin::Cloud> own;
-    try { own.reset(new kin::Cloud(geo, kin::Collisions(kin::modelOf(model), kin::productionOf(production), k.gas, order), perCell)); }
+    try { own.reset(new kin::Cloud(geo, kin::Collisions(kin::modelOf(model), kin::productionOf(production), k.gas, order), perCell)); own->interpolate(interpolation, degree); }
     catch (const std::runtime_error& e) { FatalIOErrorInFunction(kd) << e.what() << exit(FatalIOError); }
     kin::Cloud& cloud = *own;
     cloud.patch = k.patch;
@@ -286,7 +287,7 @@ int main(int argc, char *argv[])
     }
     cloud.dt = given > 0 ? given/unit : cloud.longestStep(ofRelaxation, ofCell);
     const int threads = omp_get_max_threads();
-    Info<< nl << "momentFoamKinetic: model " << model << (order == 2 ? " of second order" : "") << (model == "quadraticEFP" ? (", production " + production).c_str() : "") << ", " << geo.N << " cells, " << label(cloud.p.size()) << " particles, "
+    Info<< nl << "momentFoamKinetic: model " << model << (order == 2 ? " of second order" : "") << (interpolation == "random" ? "" : interpolation == "polynomial" ? (", polynomials of degree " + Foam::name(degree)).c_str() : interpolation == "gradient" ? ", gradients of the cells" : ", means of the cells") << (model == "quadraticEFP" ? (", production " + production).c_str() : "") << ", " << geo.N << " cells, " << label(cloud.p.size()) << " particles, "
         << perCell << " per cell" << (weights == "mass" ? "" : " of medium volume at the density of reference") << ", time step " << cloud.dt*unit << ", " << threads << " threads" << nl << endl;
 
     const double t0 = omp_get_wtime();

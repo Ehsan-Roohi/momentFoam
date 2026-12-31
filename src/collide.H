@@ -350,9 +350,8 @@ public:
     }
 
     /*  The step of second order. In time: stress and heat flux fall by (2 - x)/(2 + x) and (2 - Pr x)/(2 + Pr x). Flight for dt and such a step in turn have the
-        viscosity mu and the conductivity 5 mu/(2 Pr) for x of any size. In space: a particle does not meet the gas of its own cell but that of the cell in which a point
-        beside it lies, chosen at random within the size of the cell (Fei and others 2021), next to a wall also the gas at the wall; on average velocity and temperature
-        then change linearly from the middle of one cell to that of the next and to the wall. They are means over time, so that few particles do no harm.  */
+        viscosity mu and the conductivity 5 mu/(2 Pr) for x of any size. In space: a particle does not meet the mean of the gas of its own cell but the gas at its own place
+        (Cloud::interpolate says which). Velocity, temperature and stress there are means over time, so that few particles do no harm.  */
     struct Local { double u[3], th, al, l[6]; };        // of the gas at the centre of the mass of a cell, or at a wall: velocity and temperature; friction and shape of the noise
     struct Met                                          // the gas that a particle meets, and the mirrors in which it sees it
     {
@@ -362,17 +361,18 @@ public:
         void turn(double* a) const { for (int i = n - 1; i >= 0; --i) { const double *m = mirror[i], t = 2*(a[0]*m[0] + a[1]*m[1] + a[2]*m[2]); for (int d = 0; d < 3; ++d) a[d] -= t*m[d]; } }
     };
 
-    // friction and noise for a cell with N particles, whose pressure over time is pr
-    void local(const Particle* p, int N, double pr, double dt, Moments& keep, double share, Local& o, Counters& count) const
+    // friction and noise for a cell with N particles, whose pressure over time is pr; G: gradient of the velocity in the cell, which is no part of the stress
+    void local(const Particle* p, int N, double pr, double dt, Moments& keep, double share, Local& o, Counters& count, const double (*G)[3] = nullptr) const
     {
         if (N > 1)
         {
             double m[3] = {0, 0, 0};
             Moments M = {};
-            for (int i = 0; i < N; ++i) for (int d = 0; d < 3; ++d) m[d] += p[i].v[d]/N;
+            auto along = [&](const Particle& a, int d) { return G ? G[d][0]*a.x[0] + G[d][1]*a.x[1] + G[d][2]*a.x[2] : 0.0; };
+            for (int i = 0; i < N; ++i) for (int d = 0; d < 3; ++d) m[d] += (p[i].v[d] - along(p[i], d))/N;
             for (int i = 0; i < N; ++i)
             {
-                const double c[3] = {p[i].v[0] - m[0], p[i].v[1] - m[1], p[i].v[2] - m[2]};
+                const double c[3] = {p[i].v[0] - along(p[i], 0) - m[0], p[i].v[1] - along(p[i], 1) - m[1], p[i].v[2] - along(p[i], 2) - m[2]};
                 for (int k = 0; k < 6; ++k) M.S[k] += c[I2[k]]*c[J2[k]];
             }
             M.n = N;

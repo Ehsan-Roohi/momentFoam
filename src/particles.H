@@ -16,10 +16,12 @@
 
 #include <array>
 #include <functional>
+#include <memory>
 #include <omp.h>
 
 #include "mesh.H"
 #include "collide.H"
+#include "polynomials.H"
 
 namespace kin
 {
@@ -113,6 +115,8 @@ private:
     static int pick(int a, int b, const std::vector<double>& s, double u) { while (a < b - 1 && s[a] < u) ++a; return a; }
 };
 
+typedef PolynomialsOf<Geometry> Polynomials;
+
 struct GasState { double r = 1, th = 1; double u[3] = {0, 0, 0}; double s[6] = {0, 0, 0, 0, 0, 0}, q[3] = {0, 0, 0}; };
 
 class Cloud
@@ -167,6 +171,24 @@ public:
             }
         }
         clear();
+    }
+
+    /*  The gas that a particle meets in the step of second order.
+        random      of the cell in which a point beside it lies, chosen at random within the size of its cell (Fei and others 2021), next to a wall also the gas at the wall; on
+                    average velocity and temperature then change linearly from the middle of one cell to that of the next and to the wall
+        constant    the mean of its own cell
+        polynomial  at its place by polynomials through the means of the cells around, on meshes of blocks (Kim, Kim and Jun 2024, polynomials.H)
+        gradient    at its place with the gradients of velocity and temperature that the particles of its own cell have: the step then keeps these gradients as well as the means.
+                    For cells of any form; next to walls nothing is extrapolated  */
+    void interpolate(const std::string& how, int degree)
+    {
+        static const char* names[] = {"random", "constant", "polynomial", "gradient"};
+        const int k = int(std::find(names, names + 4, how) - names);
+        if (k == 4) throw std::runtime_error("interpolation " + how + ": random, constant, polynomial or gradient");
+        if (k > 0 && col.order != 2) throw std::runtime_error("interpolation " + how + " is for the step of second order: order 2");
+        way = Way(k);
+        polynomials.reset(way == Way::POLYNOMIAL ? new Polynomials(g, degree) : nullptr);
+        slope.assign(way == Way::GRADIENT ? g.N : 0, Slope());
     }
 
     // mass of a particle after the mass of the gas in its cell, again in steps of two: about n particles in every cell of that state. For gas that is dense in one place and thin in another
@@ -272,6 +294,12 @@ private:
     std::vector<Vec> centre;                            // of the mass in the cells, over time
     std::vector<std::array<double, 4>> above;           // what velocity and temperature there have above the mean of the cell
     std::vector<int> wallStart, walls;                  // boundary faces of a cell that are walls
+    enum class Way { RANDOM, CONSTANT, POLYNOMIAL, GRADIENT };
+    Way way = Way::RANDOM;                              // interpolate()
+    std::unique_ptr<Polynomials> polynomials;
+    // of a cell: sums over time of d d, (v - u) d and (c^2/3 - theta) d, d from the centre of the mass, and the gradients of velocity and temperature that follow
+    struct Slope { double m[6] = {0}, v[3][3] = {{0}}, t[3] = {0}, G[3][3] = {{0}}, h[3] = {0}; };
+    std::vector<Slope> slope;
     double extent = 0, mass0 = 0, tGather = 0, bias = 1, norm = 1, passed = 0; // passed: mass that enters cells with another w in a step
     bool closed = false;
     static constexpr int CHUNK = 8192;
@@ -639,6 +667,72 @@ private:
     // of this step in a mean over n steps, the first ones over fewer
     double share(int n, int more = 0) const { return 1.0/std::max(1l, std::min(long(n), step + 1 + more)); }
 
+    // the gradients of velocity and temperature in the cell c, by least squares over its own particles
+    void gradients(int c, double slow)
+    {
+        Slope& s = slope[c];
+        const GasState& a = state[c];
+        const Vec& o = centre[c];
+        double m[6] = {0}, v[3][3] = {{0}}, t[3] = {0};
+        for (size_t i = start[c]; i < start[c + 1]; ++i)
+        {
+            const double d[3] = {p[i].x[0] - o[0], p[i].x[1] - o[1], g.dim > 2 ? p[i].x[2] - o[2] : 0};
+            double e = 0;
+            for (int j = 0; j < 3; ++j)
+            {
+                const double w = p[i].v[j] - a.u[j], z = w - s.G[j][0]*d[0] - s.G[j][1]*d[1] - s.G[j][2]*d[2];
+                e += z*z;
+                for (int k = 0; k < 3; ++k) v[j][k] += w*d[k];
+            }
+            e = e/3 - a.th;
+            for (int k = 0; k < 3; ++k) t[k] += e*d[k];
+            for (int k = 0; k < 6; ++k) m[k] += d[I2[k]]*d[J2[k]];
+        }
+        for (int k = 0; k < 6; ++k) s.m[k] += slow*(m[k] - s.m[k]);
+        for (int k = 0; k < 3; ++k) { s.t[k] += slow*(t[k] - s.t[k]); for (int j = 0; j < 3; ++j) s.v[j][k] += slow*(v[j][k] - s.v[j][k]); }
+        const double e = 1e-9*(s.m[0] + s.m[3] + s.m[5]), A[6] = {s.m[0] + e, s.m[1], s.m[2], s.m[3] + e, s.m[4], g.dim > 2 ? s.m[5] + e : 1};
+        double l[6];
+        if (!cholesky(A, l)) return;
+        auto solve = [&](const double* b, double* x)
+        {
+            const double y0 = b[0]/l[0], y1 = (b[1] - l[1]*y0)/l[2], y2 = (b[2] - l[3]*y0 - l[4]*y1)/l[5];
+            x[2] = y2/l[5]; x[1] = (y1 - l[4]*x[2])/l[2]; x[0] = (y0 - l[1]*x[1] - l[3]*x[2])/l[0];
+        };
+        for (int j = 0; j < 3; ++j) solve(s.v[j], s.G[j]);
+        solve(s.t, s.h);
+    }
+
+    // the gas that a particle at x in the cell c meets; o: room for it
+    Collisions::Met meets(int c, const double x[3], Rng& r, Collisions::Local& o) const
+    {
+        if (way == Way::RANDOM) return beside(c, x, r);
+        const Collisions::Local& a = local[c];
+        Collisions::Met m;
+        m.q = way == Way::CONSTANT ? &a : &o;
+        if (way == Way::GRADIENT)
+        {
+            const Slope& s = slope[c];
+            const Vec& y = centre[c];
+            const double d[3] = {x[0] - y[0], x[1] - y[1], g.dim > 2 ? x[2] - y[2] : 0};
+            o = a;
+            for (int j = 0; j < 3; ++j) o.u[j] += s.G[j][0]*d[0] + s.G[j][1]*d[1] + s.G[j][2]*d[2];
+            o.th += s.h[0]*d[0] + s.h[1]*d[1] + s.h[2]*d[2];
+        }
+        if (way == Way::POLYNOMIAL)                     // of velocity, temperature, friction and shape of the noise. The shape is a triangular matrix, whose square is a possible one whatever
+        {                                               // the polynomials give; its trace is made 3 again, or the scatter of the stress from cell to cell would cool the gas
+            enum { M = sizeof(Collisions::Local)/sizeof(double) };
+            double y[M] = {0}, t = 0;
+            (*polynomials)(c, x, [&](int j, double f) { const double* b = reinterpret_cast<const double*>(&local[j]); for (int k = 0; k < M; ++k) y[k] += f*b[k]; });
+            std::copy(y, y + M, reinterpret_cast<double*>(&o));
+            o.al = std::max(-1.0, std::min(1.0, o.al));
+            for (double l : o.l) t += l*l;
+            t = std::sqrt(3/t);
+            for (double& l : o.l) l *= t;
+        }
+        o.th = std::max(0.2*a.th, std::min(5*a.th, o.th));
+        return m;
+    }
+
     // sums of the particles before their collisions, and the running means of density, momentum and energy
     void before(int c, bool moments, double slow)
     {
@@ -688,9 +782,10 @@ private:
                         for (size_t i = start[c]; i < start[c + 1]; ++i) for (int d = 0; d < g.dim; ++d) m[d] += p[i].x[d];
                         for (int d = 0; d < g.dim; ++d) centre[c][d] += slow*(m[d]/double(start[c + 1] - start[c]) - centre[c][d]);
                     }
+                    if (way == Way::GRADIENT) gradients(c, slow);
                     for (int d = 0; d < 3; ++d) local[c].u[d] = state[c].u[d] + above[c][d];
                     local[c].th = state[c].th + above[c][3];
-                    col.local(p.data() + start[c], int(start[c + 1] - start[c]), state[c].r*state[c].th, dt, keep[c], part, local[c], n);
+                    col.local(p.data() + start[c], int(start[c + 1] - start[c]), state[c].r*state[c].th, dt, keep[c], part, local[c], n, way == Way::GRADIENT ? slope[c].G : nullptr);
                 }
                 #pragma omp for
                 for (int i = 0; i < g.NB; ++i)
@@ -721,11 +816,12 @@ private:
                 Rng r(seed, step, 0x200000000ull + c);
                 if (m > 1 && second)
                 {
-                    // the mean of the gas that the particles of a cell meet is made the mean of the cell
                     double met[4] = {0, 0, 0, 0};
-                    col.second(a, int(m), state[c].u, state[c].th, r, [&](const double x[3]) { return beside(c, x, r); }, met, n);
+                    Collisions::Local here;
+                    col.second(a, int(m), state[c].u, state[c].th, r, [&](const double x[3]) { return meets(c, x, r, here); }, met, n);
+                    // the mean of the gas beside the particles of a cell is made the mean of the cell
                     const double most[2] = {0.3*std::sqrt(state[c].th), 0.3*state[c].th};
-                    for (int d = 0; d < 4; ++d) above[c][d] = std::max(-most[d == 3], std::min(most[d == 3], above[c][d] + 0.02*((d < 3 ? state[c].u[d] : state[c].th) - met[d]/double(m))));
+                    for (int d = 0; way == Way::RANDOM && d < 4; ++d) above[c][d] = std::max(-most[d == 3], std::min(most[d == 3], above[c][d] + 0.02*((d < 3 ? state[c].u[d] : state[c].th) - met[d]/double(m))));
                 }
                 else if (m > 1) col(a, int(m), r1, dt, r, gmax[c], keep.empty() ? nullptr : &keep[c], part, n);
                 if (moments) add(&sum[size_t(c)*NM], a, m, 0.5*r1);
