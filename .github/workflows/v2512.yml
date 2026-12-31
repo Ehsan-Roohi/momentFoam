@@ -1,0 +1,74 @@
+name: OpenFOAM v2512
+on:
+  push:
+    branches: [check-v2512]
+permissions:
+  contents: read
+defaults:
+  run:
+    shell: bash --noprofile --norc {0}
+jobs:
+  v2512:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: OpenFOAM v2512 of openfoam.com, Eigen, MKL
+        run: |
+          cat > "$RUNNER_TEMP/say.sh" <<'E'
+          # say <title> [notice|error] < text: what a job prints here can be read through the interface of GitHub as well
+          say() { printf '::%s title=%s::%s\n' "${2:-notice}" "$1" "$(sed -e 's/%/%25/g' -e 's/\r//g' | sed -e ':a' -e 'N' -e '$!ba' -e 's/\n/%0A/g')"; }
+          OF=/usr/lib/openfoam/openfoam2512; [ -f $OF/etc/bashrc ] && source $OF/etc/bashrc
+          export PATH=$FOAM_USER_APPBIN:$PATH
+          E
+          curl -fsSL https://dl.openfoam.com/add-debian-repo.sh | sudo bash > apt.log 2>&1
+          sudo apt-get -q install -y openfoam2512-default libeigen3-dev >> apt.log 2>&1 || { tail -n 40 apt.log | say install error; exit 1; }
+          pip install --user --break-system-packages -q mkl mkl-include numpy || exit 1
+          . "$RUNNER_TEMP/say.sh"; { echo "OpenFOAM $WM_PROJECT_VERSION, $(foamVersion 2>/dev/null)"; g++ --version | head -1; nproc; } | say versions
+      - name: Build the three programs
+        run: |
+          . "$RUNNER_TEMP/say.sh"
+          applications/Allwmake > build.log 2>&1; e=$?
+          { grep -E "^momentFoam:" build.log; echo "exit $e, warnings: $(grep -c 'warning:' build.log)"; grep -E "error|warning:" build.log | head -n 12; } | say build "$([ $e = 0 ] && echo notice || echo error)"
+          [ $e = 0 ] || tail -n 60 build.log | say "end of the build" error
+          exit $e
+      - name: Tests of R13 and R26
+        run: |
+          . "$RUNNER_TEMP/say.sh"
+          s=$(date +%s); tests/Alltest > tests.log 2>&1; e=$?
+          { cut -c1-200 tests.log; echo "exit $e, $(($(date +%s) - s)) s"; } | say "tests/Alltest" "$([ $e = 0 ] && echo notice || echo error)"
+          exit $e
+      - name: Tests of the particles
+        if: always()
+        run: |
+          . "$RUNNER_TEMP/say.sh"
+          s=$(date +%s); tests/kinetic/Alltest > kinetic.log 2>&1; e=$?
+          { tail -n 45 kinetic.log | cut -c1-200; echo "exit $e, $(($(date +%s) - s)) s"; } | say "tests/kinetic/Alltest" "$([ $e = 0 ] && echo notice || echo error)"
+          exit $e
+      - name: The commands of the web page
+        if: always()
+        run: |
+          . "$RUNNER_TEMP/say.sh"
+          cd tutorials/cylinderMach2 && blockMesh > log.blockMesh 2>&1 && momentFoamKinetic -model ESFP > log.k 2>&1; e=$?
+          { grep -E "model|converged|cylinder: area" log.k | cut -c1-260; [ $e = 0 ] || tail -n 25 log.k; echo "exit $e"; } | say "cylinderMach2 with ESFP" "$([ $e = 0 ] && echo notice || echo error)"
+          exit $e
+      - name: One case of every flow of unity/ with a few steps
+        if: always()
+        run: |
+          . "$RUNNER_TEMP/say.sh"
+          s=$(date +%s); bad=0; : > short.txt
+          while IFS=: read -r flows models; do
+              m=$(echo $models | tr ' ' '\n' | grep -x ESFP || echo $models | cut -d' ' -f1)
+              python3 validation/run.py $flows --models $m --write --keep "$PWD/short" --csv /dev/null >> write.log 2>&1 || { echo "not written: $flows" >> short.txt; tail -n 12 write.log >> short.txt; bad=1; }
+          done < <(grep -v '^#' unity/flows.txt)
+          for d in short/*/; do
+              [ -f $d/Allrun ] || continue
+              sed -i -E 's/startSteps [0-9]+/startSteps 20/; s/([^t]|^)[sS]teps [0-9]+; blocks 10/\1steps 20; blocks 10/' $d/constant/momentProperties
+              bash $d/Allrun 4; l=$d/log.momentFoamKinetic
+              if grep -qs "momentFoamKinetic converged" $l; then echo "$(basename $d): $(grep -oE '[0-9]+ cells' $l | head -1), $(grep -E '^block' $l | tail -1 | grep -oE 'particles [0-9]+')$(grep -m1 'particles lost' $l)" >> short.txt
+              else echo "$(basename $d): FAILED"  >> short.txt; tail -n 6 $l | cut -c1-200 >> short.txt; bad=1; fi
+          done
+          { cat short.txt; echo "$(grep -c cells short.txt) cases ran, $(($(date +%s) - s)) s"; } | say "flows of unity/" "$([ $bad = 0 ] && echo notice || echo error)"
+          exit $bad
