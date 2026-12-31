@@ -42,7 +42,7 @@ When all jobs have ended, give Ehsan the file `results.tar.gz` and the text of `
 ## If something fails
 
 - **The job is refused** (partition, constraint, account): change only the `#SBATCH` lines. The account of the group is `pi_roohie_umass_edu`.
-- **The build fails**: the whole log is `logs/build_<job>.txt`. The programs of version 0.2 were built with these modules; momentFoamKinetic itself was built with OpenFOAM v2412 so far. If v2512 asks for a change in the code, make the smallest one, and give Ehsan the difference.
+- **The build fails**: the whole log is `logs/build_<job>.txt`. The programs of version 0.2 were built with these modules; momentFoamKinetic was built with OpenFOAM v2412 and, with g++ 13.3 on Ubuntu 24.04, with v2512: all tests passed there and one case of every flow started. It was not built on Unity yet. If Unity asks for a change in the code, make the smallest one, and give Ehsan the difference.
 - **A test fails** (`logs/tests.txt`): stop there and report it. The cases then do not start.
 - **numpy is missing** in `mfk-compare`: `python3 -m venv venv && venv/bin/pip install numpy` in this folder on the login node, then `sbatch compare.sbatch`.
 - **The array is refused** because the account may not have so many jobs in the queue: submit it in parts, `sbatch --array=1-100%40 run.sbatch`, then `101-200%40` and `201-266%40`, and at the end `sbatch compare.sbatch`.

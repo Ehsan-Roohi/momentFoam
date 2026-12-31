@@ -27,7 +27,7 @@ and 28 % at Mach 4. R26 costs two to ten times the time and three to four times 
 
     git clone https://github.com/Ehsan-Roohi/momentFoam.git
     cd momentFoam
-    source <OpenFOAM>/etc/bashrc          # openfoam.com; tried with v1912 and v2412, version 0.2 with v2512 too
+    source <OpenFOAM>/etc/bashrc          # openfoam.com; tried with v2412 and v2512, the two moment programs with v1912 too
     applications/Allwmake                 # all three programs, two to three minutes; one: applications/Allwmake momentFoamR26
 
 The headers of Eigen 3 are needed (package `libeigen3-dev`, or `EIGEN_INC=<folder>`). Install Intel's MKL as well, before `Allwmake`: `pip install mkl mkl-include`. The build looks for it where pip, conda, oneAPI and Ubuntu put it,
