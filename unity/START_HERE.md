@@ -73,4 +73,4 @@ The difference of any other model is then the error of its collisions. `BGK` and
 
 The flows that were run before are in `momentFoam/validation/kinetic.csv` and are not repeated. Left out, because particles cannot do them well: `subsonic*`, `slow`, `grain_slow`, `square*` (slow streams whose outer boundary is 20 to 400 lengths away, with cells much wider than the mean free path there), and `lid*`, `yang*`, `pressure`, `radiometer*` (velocities or differences too small for means over particles).
 
-The code is the branch `kinetic-models` of https://github.com/Ehsan-Roohi/momentFoam, folder `momentFoam/` here. Please push nothing to `main`.
+The code is that of https://github.com/Ehsan-Roohi/momentFoam (version 0.3.0), folder `momentFoam/` here. Please push nothing there.

@@ -10,13 +10,15 @@ authors:
 repository-code: "https://github.com/Ehsan-Roohi/momentFoam"
 url: "https://ehsan-roohi.github.io/Boltzmann-SI/momentFoam/"
 license: GPL-3.0-or-later
-version: "0.2.4"
-date-released: "2026-12-29"
+version: "0.3.0"
+date-released: "2026-12-31"
 keywords:
   - regularized 13-moment equations
   - R13
   - regularized 26-moment equations
   - R26
+  - Fokker-Planck model
+  - BGK model
   - rarefied gas dynamics
   - moment method
   - OpenFOAM
