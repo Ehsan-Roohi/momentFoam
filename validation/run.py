@@ -80,7 +80,7 @@ def solve(name, model, mesh, properties, stl=None, inside=None, solution='', sta
     if case in SOLVED: return SOLVED[case]
     if OPT.reuse and os.path.exists(case + '/log.' + exe):
         m = re.search(done, open(case + '/log.' + exe).read())
-        if m: return dict(read_case(case, exe), seconds=float(m.group(1)), residual=float(m.group(2)))
+        if m: return dict(read_case(case, exe), seconds=float(m.group(1)) + (start['seconds'] if start else 0), residual=float(m.group(2)))
     shutil.rmtree(case, ignore_errors=True)
     os.makedirs(case + '/system'); os.makedirs(case + '/constant')
     for f, t in SYSTEM.items(): open(case + '/system/' + f, 'w').write(HEAD % f + t)

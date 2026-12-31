@@ -229,6 +229,7 @@ BGK is no Fokker-Planck model: there a molecule loses its velocity at once, here
 | `particlesPerCell` | in a cell of medium volume at the density of `reference`. The mass of a particle follows the volume of its cell in steps of two | 100 |
 | `weights` | `mass`: the mass of a particle follows the mass of the gas in its cell in the fields that the run begins from. All cells then hold about `particlesPerCell`, also where the gas is much denser than elsewhere, as in front of a body in a fast stream | `volume` |
 | `order` | 2, with `ESFP`: the step of second order for cells and time steps longer than the mean free path and the collision time (below) | 1 |
+| `interpolation`, `degree` | with `order 2`: the gas that a particle meets, `random`, `gradient`, `polynomial` of the degree 1 to 4, or `constant` (below) | `random`; 2 |
 | `startSteps`, `steps` | time steps before the means, and for them | 2000, 10000 |
 | `blocks` | parts of `steps`, whose scatter gives the standard errors | 10 |
 | `timeStep` | fixed time step; without it `relaxationShare` of the shortest mu/p and `cellShare` of the shortest time through a cell or a third of a mean free path, whichever of these two is longer; at most 3 % of the way through the domain | 0.2; 0.3 |
@@ -270,7 +271,7 @@ In slow flow along a channel (body force 0.1 RT/L) the flow rate agrees with the
 
 Without collisions (`cylinderFree`) drag and heat of the cylinder at Mach 2 are 0.2 % above the exact values.
 
-**Against the short course of E. Jun** (KAIST; "Kinetic modeling", DSMC25, Santa Fe 2025 [28]): argon at Kn 0.01 across a cylinder of 0.3048 m at Mach 2, 10 and 25 and along a flat plate at Mach 5. The slides show loads, lines and pictures from [27, 30, 31, 33, 34]; the numbers and the points read from the pictures are in
+**Against the short course of E. Jun** (KAIST; "Kinetic modeling", DSMC25, Santa Fe 2025 [28]): argon at Kn 0.01 across a cylinder of 0.3048 m at Mach 2, 10 and 25 and along a flat plate at Mach 5, and in a cavity whose lid moves, at Reynolds number 1000. The slides show loads, lines and pictures from [27, 30, 31, 33, 34, 35]; the numbers and the points read from the pictures are in
 `validation/reference/jun_*.csv`, the flows in `validation/jun_flows.py`. The slides do not name pressure, temperatures and molecules. For the cylinder they are taken from Lofthouse, Boyd and Wright [29], whose case it is: 200 K, 2.818e-5 kg/m^3, wall at 500 K (at Mach 25 1500 K, at Mach 2 300 K after
 the colours), variable hard spheres of 3.595e-10 m at 1000 K with omega 0.734. For the plate, 300 K for stream and plate and the argon of SPARTA's file `ar.vhs` give the loads that the slide has for DSMC within 0.2 %; with the molecules of the cylinder both are 7 % lower.
 
@@ -330,16 +331,42 @@ Slide 98 also has a coarse grid, cells of 4 mm and steps of 1e-6 s (`jun10coarse
 | method | drag, N/m | on the slide | heat flux in front, kW/m^2 | on the slide |
 |---|---|---|---|---|
 | `ESFP` with `order 2` | 39.98 | 39.50 | 37.9 | 37.95 |
+| the same, `interpolation gradient` | 39.87 | | 37.4 | |
 | `ESFP` | 40.77 | 39.12 | 51.1 | 43.68 |
 | `DSMC` | 41.67 | 39.80 | 53.5 | 40.87 |
 
-The step of second order gives the loads of the fine grid, and for the same time of flow it needs 4.8 times less computing time than `DSMC` there; slide 98 has 3.6 times. The two methods of first order put more heat into the cylinder here than on the slide, which does not say how its cells lie at the wall.
+The step of second order gives the loads of the fine grid within 1 %, with `gradient` within 2.1 %, and for the same time of flow it needs 4.8 times less computing time than `DSMC` there; slide 98 has 3.6 times. The two methods of first order put more heat into the cylinder here than on the slide, which does not say how its cells lie at the wall.
 
 ![Cylinder at Mach 10 against slides 98 and 122: temperature in front of it, shock of the BGK models, heat flux and shear stress](validation/jun_mach10.png)
 
 ![Temperature around the cylinder at Mach 2, 10 and 25 with three Fokker-Planck models below and DSMC above, as on slide 68](validation/jun_slide68.png)
 
-Not compared: the slides on mixtures, diatomic gases, the hybrid of DSMC and Fokker-Planck and the cavity at Reynolds number 1000 with reconstruction by polynomials (78 to 89, 105 to 115, 127, 128), for which the program has no models.
+**Cavity at Reynolds number 1000** (slide 105, after [35]; flow `juncavity`): argon at Kn 0.0004 on 50 x 50 cells, each of them 50 mean free paths wide. On such cells it matters which gas a particle meets in the step of second order (entry `interpolation`, below). The slide gives the normalized L2 norm of the
+difference in velocity along the two centre lines from DSMC on 2000 x 2000 cells; here the same against the points of that DSMC on the slide, and against the Navier-Stokes equations. 400 particles in a cell; time step as part of a cell that a molecule with the speed sqrt(RT) flies through:
+
+| method | step | U_x | on the slide | U_y | on the slide | U_x, U_y from Navier-Stokes | least U_x (Navier-Stokes -0.389) | core seconds |
+|---|---|---|---|---|---|---|---|---|
+| `DSMC` | 1/2 | 0.644 | 0.703 | 0.573 | 0.747 | 0.640, 0.588 | -0.187 | 1658 |
+| `ESFP`, `order 2`, `interpolation constant` | 1/2 | 0.678 | 0.642 | 0.598 | 0.648 | 0.667, 0.611 | -0.200 | 1647 |
+| `polynomial`, `degree 1` | 1/2 | 0.191 | 0.125 | 0.195 | 0.123 | 0.185, 0.197 | -0.394 | 2647 |
+| `polynomial`, `degree 2` | 1/2 | 0.090 | 0.074 | 0.088 | 0.071 | 0.071, 0.087 | -0.372 | 3480 |
+| `polynomial`, `degree 4` | 1/2 | 0.096 | 0.092 | 0.069 | 0.094 | 0.090, 0.069 | -0.383 | 3596 |
+| `random` (default) | 1/4 | 0.146 |  | 0.126 |  | 0.138, 0.128 | -0.389 | 4413 |
+| `gradient` | 1/4 | 0.070 |  | 0.074 |  | 0.071, 0.091 | -0.373 | 3338 |
+| `momentFoamR13` |  | 0.074 |  | 0.068 |  | 0.040, 0.049 | -0.386 | 43 |
+| `momentFoamR26` |  | 0.075 |  | 0.070 |  | 0.042, 0.051 | -0.386 | 47 |
+
+- The scatter of the means along the centre lines is 0.004 to 0.008 of the lid velocity, 0.015 with `DSMC`. In the norms that makes 0.02 to 0.03, so that those between 0.07 and 0.1 do not rank the methods.
+- Polynomials behave as on the slide: degree 2 has half the difference of degree 1, and degree 4 brings no more. With the degrees 1 and 2 the largest and least velocities differ by 2 to 6 % from those on the slide. With degree 4 they are 12 to 14 % larger than there and within 3 % of the reference DSMC.
+- `gradient` is as good as the best method of the slide, `random` lies between the degrees 1 and 2. Both need the shorter step: with half a cell per step `gradient` has 0.186 and 0.194.
+- With the means of the cells and with `DSMC` the gas moves as at a Reynolds number of 30 or less: on cells like these a shear wave decays 50 times too fast with `constant` (below). On the slide the vortex is weaker still: the least U_x is -0.13 and -0.09 there, -0.20 and -0.19 here, and for the
+Navier-Stokes equations at most -0.21, whether the Reynolds number is 1, 30, 100 or 1000. The slide names neither time step nor number of particles, and no step tried here gives its two curves.
+- The DSMC of the slide on 2000 x 2000 cells of 1.25 mean free paths is itself 0.037 and 0.035 away from the Navier-Stokes equations.
+- R13 and R26 solve this flow on the same cells in less than a minute on one core, without noise.
+
+![Cavity at Reynolds number 1000 on 50 x 50 cells: velocity along the centre lines on slide 105 and from momentFoam](validation/jun_cavity.png)
+
+Not compared: the slides on mixtures, diatomic gases and the hybrid of DSMC and Fokker-Planck (78 to 89, 106 to 115, 127, 128), for which the program has no models.
 
 **Few particles.** Every step keeps momentum and energy of a cell to rounding. That is not enough: with the usual algorithms a gas at rest between walls of temperature 1 does not have the temperature 1. With 25 particles in a cell it was 1.024 with `ESFP`, 0.982 with `cubicFP`, 0.984 with `quadraticEFP` and 1.006 with `BGK`,
 with 100 particles 1.007, 0.991, 0.995 and 1.003. In a cavity whose lid moves at Mach 0.3 the temperature varies by 2 % in all. Here the steps are built so that the equilibrium of any number of particles stays what it is (`src/collide.H` says how), and the temperature is 1 within 0.003 for all models with 25 particles. Small cells hold lighter particles: one that enters is doubled, and its copy goes on up to 50 steps later, since two side by side
@@ -347,14 +374,22 @@ with the same velocity change the temperature around them too.
 The rates at which stress and heat flux decay are right within 1 % with 100 particles in a cell; with 25 the heat flux of the BGK models decays 5 to 8 % too fast, that of the others within 2 % of its rate.
 The drift of `cubicFP` grows with the square and the cube of the velocity. In the usual step it throws molecules that are much faster than the others beyond their aim, and with 30 to 100 particles in a cell these warm the undisturbed stream ahead of a strong shock (230 to 270 K instead of 200 K in front of a cylinder at Mach 10). Here that drift is bounded.
 
-**Large cells and long steps.** `kinetic { model ESFP; order 2; }` with a `timeStep` or a larger `relaxationShare` takes the scheme of Kim, Park and Jun [31]: stress and heat flux fall in a step x = p dt/mu by (2 - x)/(2 + x) and (2 - Pr x)/(2 + Pr x), and a particle
-meets the gas of the cell in which a random point beside it lies [32]. Added here: next to a wall it also meets the gas at the wall, and velocity and temperature at the centre of mass of a cell are such that the mean over its particles is that of the cell. In a channel with a body
-force on ten cells of 5.6 mean free paths, with steps of 1.5 mu/p, the mean velocity is within 2 % of the solution on fine cells, and so is the heat between two plates; first order has 43 % less velocity and 51 % more heat. For the cylinder at Mach 10 see `jun10coarse` above.
+**Large cells and long steps.** `kinetic { model ESFP; order 2; }` with a `timeStep` or a larger `relaxationShare` takes the scheme of Kim, Park and Jun [31]: stress and heat flux fall in a step x = p dt/mu by (2 - x)/(2 + x) and (2 - Pr x)/(2 + Pr x). The cells may then be much wider than the mean free path,
+but a particle must not meet the mean of the gas in its cell. `interpolation` says what it meets:
+
+- `random`: the gas of the cell in which a random point beside it lies [32]. Added here: next to a wall it also meets the gas at the wall, and velocity and temperature at the centre of mass of a cell are such that the mean over its particles is that of the cell.
+- `gradient`: the gas at its own place, with the gradients of velocity and temperature that the particles of its cell have themselves. The step then keeps these gradients as well as the means. It asks for nothing from other cells, so that cells may have any shape and nothing is extrapolated to a wall.
+- `polynomial`: the gas at its own place by polynomials through the means of the cells around, as on slides 99 to 105 [35]; on meshes of blocks. They have exactly the means of n + 1 cells in every direction, also where the widths of the cells change.
+- `constant`: the mean of its cell, for comparison.
+
+A shear wave over ten cells of 38 mean free paths, with steps of 12 mu/p, decays as with 50 times the viscosity of the gas with `constant`, 3.5 and 2.9 times with polynomials of degree 1 and 2, 1.4 times with `random`, 0.86 times with degree 4 and 1.01 times with `gradient`.
+In a channel with a body force on ten cells of 5.6 mean free paths, with steps of 1.5 mu/p, the mean velocity is within 2 % of the solution on fine cells with the first three, and the heat between two plates within 3 %; first order has 43 % less velocity and 51 % more heat. For the cylinder at Mach 10 see `jun10coarse` above.
+The thermal noise of few particles stirs the gas like an additional viscosity, which shows where the viscosity itself is small: a channel of 20 x 20 cells of 38 mean free paths lets 11 to 20 % less gas through with 100 particles in a cell, 9 % with 200 and 1 % with 400.
 
 **Tests.** `tests/kinetic/Alltest` (no OpenFOAM, three minutes): decay of stress and heat flux with every model, gas at rest with every model, exact solutions without collisions (heat and friction between two plates, streams through openings, a vacuum), moments up to the fourth order,
-the step of second order on large cells.
-`python3 validation/run.py cavity0.1_Ma1 shock8 --models DSMC ESFP SBGK` compares with DSMC: `cavity0.1_Ma1`, `cylinder0.25`, `cylinder0.25_Ma5`, `heated`, `duct`, `shock4`, `shock8`, `spheres8`, `channelForce`, `cylinderFree`. The flows of the short course are `jun10`, `jun25` (run with `--effort 0.5`), `jun2` (`--effort 0.3`), `jun10coarse`, `junplate` and the plane shocks;
-`validation/jun_figures.py` draws the two figures. The numbers of all these runs are in `validation/kinetic.csv`.
+the step of second order on large cells, the polynomials.
+`python3 validation/run.py cavity0.1_Ma1 shock8 --models DSMC ESFP SBGK` compares with DSMC: `cavity0.1_Ma1`, `cylinder0.25`, `cylinder0.25_Ma5`, `heated`, `duct`, `shock4`, `shock8`, `spheres8`, `channelForce`, `cylinderFree`. The flows of the short course are `jun10`, `jun25` (run with `--effort 0.5`), `jun2` (`--effort 0.3`), `jun10coarse`, `junplate`, `juncavity` and the plane shocks;
+`validation/jun_figures.py` draws the three figures. The numbers of all these runs are in `validation/kinetic.csv`.
 
 **What it does not do.** Wedge meshes, more than one node, mixtures and molecules that rotate. The cells have to be smaller than the mean free path and the time step shorter than the collision time, as in DSMC, but for `ESFP` with `order 2`.
 Flow much slower than the molecules is lost in noise; take R13 or R26 there.
@@ -925,3 +960,4 @@ endorsed by OpenCFD Limited.
 32. F. Fei, Y. Ma, J. Wu, J. Zhang, An efficient algorithm of the unified stochastic particle Bhatnagar-Gross-Krook method for the simulation of multi-scale gas flows, Adv. Aerodyn. 3 (2021) 18.
 33. W. Park, S. Kim, M. Pfeiffer, E. Jun, Evaluation of stochastic particle Bhatnagar-Gross-Krook methods with a focus on velocity distribution function, Phys. Fluids 36 (2024) 027113.
 34. S. Kim, W. Park, E. Jun, A comparative study of CFD and kinetic models for rarefied gas flows, J. Korean Soc. Aeronaut. Space Sci. 51 (2023) 849.
+35. J. Kim, S. Kim, E. Jun, A spatial interpolation for a stochastic particle Fokker-Planck model using a polynomial reconstruction, Phys. Fluids 36 (2024) 127171.
