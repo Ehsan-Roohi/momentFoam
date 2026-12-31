@@ -26,7 +26,7 @@ On Ehsan's computer, with the alias he uses for Unity (`unity` below), then on t
 | job | what it does | size |
 |---|---|---|
 | `mfk-build` | builds the program into `bin/` of this folder with the modules `openmpi/4.1.6 openfoam/2512`, tests it against exact answers, runs one small case for a few steps | 4 cores, about 10 minutes |
-| `mfk` | array of 266 cases, one for each line of `cases.csv`, at most 40 at a time | 4 cores and 8 GB each; 220 core hours in all, the longest case about an hour and a half |
+| `mfk` | array of 266 cases, one for each line of `cases.csv`, at most 40 at a time | 4 cores and 8 GB each; about 235 core hours in all, the longest case about an hour and a half |
 | `mfk-compare` | writes `results.csv`, `results.txt`, `missing.txt` and `results.tar.gz` | 1 core, minutes |
 
 With 40 cases at a time the whole takes about two to three hours after the build, plus the time in the queue. `AT_ONCE=20 ./submit.sh` asks for fewer at a time.
@@ -52,7 +52,7 @@ When all jobs have ended, give Ehsan the file `results.tar.gz` and the text of `
 
 Look at the rows of `DSMC` first. They show how well flight, walls, mesh and time step hold in a flow. Drag, force, heat and mass flow should be within 1 to 2 % of the reference. Where they are not, compare the other models of that flow with the row of `DSMC` and not with the reference, and tell Ehsan first.
 
-This is to be expected for `cylinder0.1_*` and `sphere0.1_*`. Their stored DSMC has coarse cells: at Mach 2 0.04 diameters, about 1.5 mean free paths in the dense gas at the front. A short trial of the control at Mach 2, with thinner cells at the wall, gave 1.4 % less drag and 3.8 % less heat (standard errors 0.4 and 0.5 %).
+This is to be expected for the heat of `cylinder0.1_Ma0.8` to `cylinder0.1_Ma2` and of `sphere0.1_Ma2`: their stored DSMC has cells of 0.04 to 0.05 diameters, about a mean free path of the dense gas at the front. Short trials of the control with thin cells at the wall gave 1.4 % less drag and 3.8 % less heat at Mach 2 (standard errors 0.4 and 0.5 %), and at Mach 10, where the stored DSMC has finer cells, its drag and heat within 0.1 % (standard errors 0.5 and 0.6 %).
 
 The difference of any other model is then the error of its collisions. `BGK` and `linearFP` have a wrong Prandtl number, so their heat is wrong by 5 to 30 %; that is expected. Numbers after "standard error of the particles" or in brackets are the scatter: a difference that is not larger means nothing.
 
